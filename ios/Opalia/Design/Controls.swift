@@ -97,28 +97,16 @@ struct PillPicker<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [(value: Value, title: LocalizedStringKey)]
     var compact = false
-    @Namespace private var space
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(options, id: \.value) { option in
-                Button { withAnimation(.spring(duration: 0.32)) { selection = option.value } } label: {
-                    Text(option.title)
-                        .font(.rounded(compact ? 14 : 16, .bold))
-                        .foregroundStyle(selection == option.value ? Color.night : .muted)
-                        .lineLimit(1)
-                        .fixedSize(horizontal: compact, vertical: false) // dar satırda kısalan başka bir metin olsun
-                        .padding(.horizontal, compact ? 13 : 4)
-                        .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 36 : 40)
-                        .background {
-                            if selection == option.value { Capsule().fill(Color.ink).matchedGeometryEffect(id: "pill", in: space) }
-                        }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selection == option.value ? .isSelected : [])
-            }
-        }
+        SlidingPicker(selection: $selection, options: options.map(\.value), tint: .night, capsule: .ink, label: { value in
+            Text(options.first { $0.value == value }?.title ?? "")
+                .font(.rounded(compact ? 14 : 16, .bold))
+                .lineLimit(1)
+                .fixedSize(horizontal: compact, vertical: false) // dar satırda kısalan başka bir metin olsun
+                .padding(.horizontal, compact ? 13 : 4)
+                .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 36 : 40)
+        })
         .padding(4)
         .background(.white.opacity(0.11), in: Capsule())
     }

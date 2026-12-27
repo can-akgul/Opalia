@@ -137,6 +137,14 @@ final class FeatureTour: TourCase {
         tap("close-panel")
     }
 
+    func testDraggingTheTabBarAndThePages() {
+        launch("-demo", "-demoToday")
+        element("tab-today").press(forDuration: 0.05, thenDragTo: element("tab-library"))
+        XCTAssertTrue(app.buttons["Takvim"].waitForExistence(timeout: 5))
+        app.buttons["Takvim"].press(forDuration: 0.05, thenDragTo: app.buttons["İksirler"])
+        XCTAssertTrue(app.buttons["İksirler"].isSelected)
+    }
+
     // MARK: Profil
 
     func testProfile() {
