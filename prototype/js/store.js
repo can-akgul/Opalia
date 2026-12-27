@@ -28,6 +28,7 @@ export class Store {
     this.now = new Date(); this.today = key(this.now);
     this.theme = 'kozmik'; this.lastTex = 0; this.scope = 'yil'; this.sound = true; this.unlock = false;
     this.partner = 'ben'; this.paired = true; this.days = {}; this.potions = [];
+    this.person = null; this.stage = 'done'; // ilk açılış: welcome → orb → done. Ad ve yaş cihazdan çıkmaz.
     this.resetPotions();
     if (!this.load()) this.demo();
   }
@@ -113,7 +114,7 @@ export class Store {
     this.save();
   }
   /* ---------- kalıcılık (yalnızca bu tarayıcı) ---------- */
-  save() { try { const { days, potions, theme, lastTex, scope, sound, unlock, partner, paired } = this; localStorage.setItem(SAVE, JSON.stringify({ days, potions, theme, lastTex, scope, sound, unlock, partner, paired })); } catch { /* depolama yoksa oturumla sınırlı */ } }
+  save() { try { const { days, potions, theme, lastTex, scope, sound, unlock, partner, paired, person, stage } = this; localStorage.setItem(SAVE, JSON.stringify({ days, potions, theme, lastTex, scope, sound, unlock, partner, paired, person, stage })); } catch { /* depolama yoksa oturumla sınırlı */ } }
   load() { try { const s = JSON.parse(localStorage.getItem(SAVE)); if (!s) return false; Object.assign(this, s); return true; } catch { return false; } }
 }
 export { MAX_COLORS };
