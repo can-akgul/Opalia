@@ -6,10 +6,10 @@ iOS native (Swift / SwiftUI) görsel duygu günlüğü: kullanıcı iksir şişe
 
 ## Aşama kapıları (REFERENCE.md, Bölüm 0)
 1. Soru ve netleştirme (bitti, bkz. `docs/DECISIONS.md`)
-2. Tasarım çıktısı ve geri bildirim  ← şu anki aşama, `prototype/` altındaki HTML prototip
-3. Geliştirme
+2. Tasarım çıktısı ve geri bildirim (bitti, `prototype/` altındaki HTML prototip)
+3. Geliştirme  ← şu anki aşama, `ios/`. Kullanıcı 27 Aralık 2026'da Swift'e geçişi onayladı.
 
-Kullanıcı tasarımı açıkça "başla / onaylıyorum" diyerek onaylamadan üretim kodu yazma. Aşama değişince bu bölümü güncelle.
+Widget'lar şimdilik kapsam dışı.
 
 **Kararlar: `docs/DECISIONS.md`.** REFERENCE.md ile çelişirse kararlar geçerlidir.
 
@@ -24,7 +24,12 @@ Kullanıcı tasarımı açıkça "başla / onaylıyorum" diyerek onaylamadan ür
 ## Ortam
 Bu depo Linux'ta açıldı; burada Swift ve Xcode yok. iOS derlemesi, simülatör ve imzalama macOS gerektirir.
 
+## iOS
+Yapı kök `README.md` içinde. Klasörler Xcode'a otomatik yansır (senkron gruplar), dosya eklerken `project.pbxproj` değişmez.
+Derleme ve ekran turu: `.github/workflows/ios.yml` (PR açılınca ya da elle). macOS dakikaları pahalı; az ve dolu çalıştır.
+Yeni arayüz metni eklenince İngilizcesini `ios/Scripts/english.json` içine yaz ve `python3 ios/Scripts/strings.py` çalıştır.
+
 ## Prototip
 Kütüphanesiz ES modülleri; derleme adımı yok. Çalıştırma: `python3 -m http.server -d prototype 8123`.
-`js/field.js` (renk alanı) ve `js/pour.js` (döküm) görünümden bağımsızdır ve Swift'e taşınacak mantıktır; `js/orbgl.js`, `js/bottlegl.js` ve ortak `js/light.js` içindeki shader'lar Metal'e çevrilecek. Gökyüzünü `js/sky.js` çizer.
+Tasarım referansıdır; mantığı `OpaliaCore`a, shader'ları `ios/Opalia/Rendering` altına taşındı.
 Ekran testlerinde aynı anda en fazla 3 tarayıcı çalıştır; yazılım GPU'su fazlasında zaman aşımına uğruyor.

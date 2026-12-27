@@ -1,9 +1,82 @@
 # Opalia
 
-Uzay temalı, gizlilik öncelikli görsel duygu günlüğü ve küre koleksiyonu. iOS, Swift / SwiftUI. (Opalia geçici çalışma adıdır.)
+A space-themed, privacy-first visual mood diary. Pour the colours of your day from potion bottles into a glass orb, stir them with your finger and keep the result. iPhone, iOS 17+, Swift / SwiftUI / Metal. (Opalia is a working title.)
 
-Durum: tasarım aşaması. HTML prototip var, iOS kodu henüz yok.
+## Screens
 
-- [Ürün ve ekran mimarisi](docs/REFERENCE.md)
-- [Kararlar](docs/DECISIONS.md)
-- Prototip: `python3 -m http.server -d prototype 8123`, ardından http://localhost:8123
+### Today
+Press and hold a bottle to pour, stir with your finger, save. The orb flies to its place in the week strip.
+
+| Empty day | Pouring | Saved |
+|---|---|---|
+| ![](docs/screenshots/01-today-empty.jpg) | ![](docs/screenshots/02-pouring.jpg) | ![](docs/screenshots/03-today-saved.jpg) |
+
+### Day panel
+Tapping the orb opens it read-only. The pencil unlocks the note, texture, music and photo. Past days have no pencil.
+
+| Today, read-only | Editing | Past day |
+|---|---|---|
+| ![](docs/screenshots/04-day-panel.jpg) | ![](docs/screenshots/05-day-editing.jpg) | ![](docs/screenshots/18-past-day.jpg) |
+
+### Library: Calendar
+When the month changes, the page curls up and over the rings.
+
+| Month | Page turning | Orb of the Month | Share card |
+|---|---|---|---|
+| ![](docs/screenshots/06-calendar.jpg) | ![](docs/screenshots/07-calendar-flip.jpg) | ![](docs/screenshots/08-month-summary.jpg) | ![](docs/screenshots/09-share-card.jpg) |
+
+### Library: Dome
+Every orb in a glass dome, with physics. Shake it, zoom in, line the orbs up as a constellation, or tap one to open its day.
+
+| Dome | Constellation |
+|---|---|
+| ![](docs/screenshots/10-dome.jpg) | ![](docs/screenshots/11-constellation.jpg) |
+
+### Library: Potions
+12 built-in emotions, 5 palettes and your own potions.
+
+| Shelf | Palettes | New potion |
+|---|---|---|
+| ![](docs/screenshots/12-potions.jpg) | ![](docs/screenshots/19-palettes.jpg) | ![](docs/screenshots/13-potion-editor.jpg) |
+
+### Profile and pairing
+Streak, unlocked textures, pairing and settings.
+
+| Profile | Settings | Veiled partner orb | English |
+|---|---|---|---|
+| ![](docs/screenshots/14-profile.jpg) | ![](docs/screenshots/15-settings.jpg) | ![](docs/screenshots/16-partner-veiled.jpg) | ![](docs/screenshots/17-english.jpg) |
+
+The streak, orbs and partner in these screenshots are sample data. A normal launch starts empty, and entries stay on that phone. Screenshots are taken by the `ios/OpaliaUITests` tour on an iPhone 16 Pro simulator in GitHub Actions.
+
+## Structure
+
+```
+ios/
+  Packages/OpaliaCore   Business rules: colour field, pouring, journal, streaks, dome physics. No UI, also tested on Linux.
+  Opalia/App            Launch, tabs and AppDependencies, the single place where dependencies are wired
+  Opalia/Features       Today, Day, Library, Summary, Profile
+  Opalia/Domain         JournalStore: the single source of truth for the archive and preferences
+  Opalia/Services       Storage, sound, haptics, motion, reminders, pairing; all behind protocols
+  Opalia/Rendering      Metal: orb, bottles, shelf, dome and the curling page
+  Opalia/Design         Shared visual components
+  OpaliaUITests         Screen tour
+prototype/              The approved HTML design prototype
+```
+
+## Running
+
+- **App:** open `ios/Opalia.xcodeproj` in Xcode 16+. To run on a phone, select your own team.
+- **Core tests:** `cd ios/Packages/OpaliaCore && swift test -c release -Xswiftc -enable-testing`
+- **Translations:** Turkish strings live in the code, English ones in `ios/Scripts/english.json`. After adding a string, run `python3 ios/Scripts/strings.py`; it reports missing translations.
+- **Sample data:** launch options `-demo`, `-demoToday`, `-demoPairing poured`, `-empty`. Sample data is never written to disk.
+- **Prototype:** `python3 -m http.server -d prototype 8123`
+
+## Not there yet
+
+- Pairing backend and iCloud backup. Both need an Apple Developer account.
+- Home Screen widgets.
+
+## Documents (Turkish)
+
+- [Product and screen architecture](docs/REFERENCE.md)
+- [Decisions](docs/DECISIONS.md)

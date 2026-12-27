@@ -7,6 +7,7 @@ xcuserdata/
 *.xccheckout
 DerivedData/
 build/
+*.xcresult
 *.ipa
 *.dSYM.zip
 *.dSYM
