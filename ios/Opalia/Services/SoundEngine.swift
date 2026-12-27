@@ -3,6 +3,8 @@ import OpaliaCore
 
 enum SoundEffect {
     case pop, drop, chime, rustle
+    /// Kürenin koleksiyona oturduğu an.
+    case tick
     case clink(volume: Float = 0.12, pitch: Double = 2100)
 }
 
@@ -14,6 +16,10 @@ protocol SoundPlaying: AnyObject {
     func startPour()
     func updatePour(level: Double)
     func stopPour()
+    /// Küre okşanırken cam uğultusu ve sıvı hışırtısı.
+    func startStir()
+    func updateStir(energy: Double)
+    func stopStir()
     func toggle(_ ambience: Ambience)
     func stopAmbience()
 }
@@ -21,7 +27,7 @@ protocol SoundPlaying: AnyObject {
 /// Tüm sesler anlık sentezlenir; ses dosyası yoktur. Telefon sessizdeyse çalmaz.
 @MainActor @Observable
 final class SoundEngine: SoundPlaying {
-    var isEnabled = true { didSet { if !isEnabled { stopPour(); stopAmbience() } } }
+    var isEnabled = true { didSet { if !isEnabled { stopPour(); stopStir(); stopAmbience() } } }
     private(set) var playingAmbience: Ambience?
 
     @ObservationIgnored private let engine = AVAudioEngine()
@@ -29,6 +35,16 @@ final class SoundEngine: SoundPlaying {
     @ObservationIgnored private var nextVoice = 0
     @ObservationIgnored private let pourVoice = AVAudioPlayerNode()
     @ObservationIgnored private let pourFilter = AVAudioUnitEQ(numberOfBands: 1)
+    @ObservationIgnored private let humVoice = AVAudioPlayerNode()
+    @ObservationIgnored private let humPitch = AVAudioUnitVarispeed()
+    @ObservationIgnored private let humMixer = AVAudioMixerNode()
+    @ObservationIgnored private let washVoice = AVAudioPlayerNode()
+    @ObservationIgnored private let washFilter = AVAudioUnitEQ(numberOfBands: 1)
+    @ObservationIgnored private let washMixer = AVAudioMixerNode()
+    @ObservationIgnored private var stirLoops: (hum: AVAudioPCMBuffer, wash: AVAudioPCMBuffer)?
+    @ObservationIgnored private var stirTask: Task<Void, Never>?
+    @ObservationIgnored private var isStirring = false
+    @ObservationIgnored private var nextGlint = ContinuousClock.now
     @ObservationIgnored private let ambienceVoice = AVAudioPlayerNode()
     @ObservationIgnored private var ambienceTask: Task<Void, Never>?
     @ObservationIgnored private var lastBubble = ContinuousClock.now
@@ -57,6 +73,7 @@ final class SoundEngine: SoundPlaying {
             band.bypass = false
             engine.connect(pourVoice, to: pourFilter, format: format)
             engine.connect(pourFilter, to: engine.mainMixerNode, format: format)
+            connectStir()
             engine.mainMixerNode.outputVolume = 0.6
             pourLoop = Self.pourNoise(format)
             isPrepared = true
@@ -65,6 +82,34 @@ final class SoundEngine: SoundPlaying {
             do { try engine.start() } catch { return false }
         }
         return true
+    }
+
+    private func connectStir() {
+        for node in [humVoice, humPitch, humMixer, washVoice, washFilter, washMixer] { engine.attach(node) }
+        engine.connect(humVoice, to: humPitch, format: format)
+        engine.connect(humPitch, to: humMixer, format: format)
+        engine.connect(humMixer, to: engine.mainMixerNode, format: format)
+        let low = washFilter.bands[0]
+        low.filterType = .lowPass
+        low.frequency = 500
+        low.bypass = false
+        engine.connect(washVoice, to: washFilter, format: format)
+        engine.connect(washFilter, to: washMixer, format: format)
+        engine.connect(washMixer, to: engine.mainMixerNode, format: format)
+        // Döngüler arka planda hazırlanır; ilk dokunuş beklemez.
+        let rate = format.sampleRate
+        stirTask = Task {
+            let (hum, wash) = await Task.detached(priority: .userInitiated) { (GlassSynth.hum(sampleRate: rate), GlassSynth.wash(sampleRate: rate)) }.value
+            stirLoops = (buffer(hum), buffer(wash))
+            if isStirring { playStirLoops() }
+        }
+    }
+
+    private func buffer(_ samples: [Float]) -> AVAudioPCMBuffer {
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count))!
+        buffer.frameLength = AVAudioFrameCount(samples.count)
+        samples.withUnsafeBufferPointer { buffer.floatChannelData![0].update(from: $0.baseAddress!, count: samples.count) }
+        return buffer
     }
 
     private func buffer(seconds: Double, _ sample: (Double) -> Double) -> AVAudioPCMBuffer {
@@ -104,6 +149,10 @@ final class SoundEngine: SoundPlaying {
         case let .clink(volume, pitch):
             let v = Double(volume)
             play([Tone(pitch: pitch, volume: v, decay: 0.35), Tone(pitch: pitch * 1.52, volume: v * 0.5, decay: 0.22), Tone(pitch: pitch * 2.31, volume: v * 0.3, decay: 0.12)])
+        case .tick:
+            // Cama değen sert bir tık ve hemen ardından küçük bir sekme.
+            play([Tone(pitch: 3150, volume: 0.20, decay: 0.045), Tone(pitch: 1480, volume: 0.16, decay: 0.16), Tone(pitch: 620, volume: 0.12, decay: 0.07),
+                  Tone(pitch: 3300, volume: 0.07, decay: 0.035, start: 0.13), Tone(pitch: 1560, volume: 0.05, decay: 0.10, start: 0.13)])
         case .chime:
             play([523.25, 659.25, 783.99, 1046.5].enumerated().flatMap { i, pitch in
                 [Tone(pitch: pitch, volume: 0.11, decay: 1.3, start: Double(i) * 0.09), Tone(pitch: pitch * 2, volume: 0.03, decay: 0.7, start: Double(i) * 0.09)]
@@ -167,6 +216,44 @@ final class SoundEngine: SoundPlaying {
         pourVoice.stop()
     }
 
+    // MARK: Karıştırma
+
+    func startStir() {
+        guard prepare(), !isStirring else { return }
+        isStirring = true
+        updateStir(energy: 0)
+        playStirLoops()
+    }
+
+    private func playStirLoops() {
+        guard let stirLoops else { return }
+        humVoice.scheduleBuffer(stirLoops.hum, at: nil, options: .loops)
+        washVoice.scheduleBuffer(stirLoops.wash, at: nil, options: .loops)
+        humVoice.play()
+        washVoice.play()
+    }
+
+    /// Hızlanan parmak camı biraz inceltir, sıvıyı açar.
+    func updateStir(energy: Double) {
+        guard isStirring else { return }
+        humMixer.outputVolume = Float(0.34 * pow(energy, 1.3))
+        humPitch.rate = Float(0.94 + 0.14 * energy)
+        washMixer.outputVolume = Float(0.8 * energy)
+        washFilter.bands[0].frequency = Float(380 + 1500 * energy)
+        if energy > 0.22, ContinuousClock.now > nextGlint {
+            nextGlint = ContinuousClock.now.advanced(by: .milliseconds(Int.random(in: 260...820)))
+            let pitch = [1174.7, 1318.5, 1568, 1760, 2093].randomElement()!
+            play([Tone(pitch: pitch, volume: 0.018 + 0.022 * energy, decay: 0.55), Tone(pitch: pitch * 2.76, volume: 0.007, decay: 0.2)])
+        }
+    }
+
+    func stopStir() {
+        guard isStirring else { return }
+        isStirring = false
+        humVoice.stop()
+        washVoice.stop()
+    }
+
     // MARK: Ortam sesi
 
     func toggle(_ ambience: Ambience) {
@@ -182,10 +269,7 @@ final class SoundEngine: SoundPlaying {
     }
 
     private func loop(_ samples: [Float]) {
-        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count))!
-        buffer.frameLength = AVAudioFrameCount(samples.count)
-        samples.withUnsafeBufferPointer { buffer.floatChannelData![0].update(from: $0.baseAddress!, count: samples.count) }
-        ambienceVoice.scheduleBuffer(buffer, at: nil, options: .loops)
+        ambienceVoice.scheduleBuffer(buffer(samples), at: nil, options: .loops)
         ambienceVoice.play()
     }
 

@@ -17,6 +17,7 @@ final class DomeViewModel {
     @ObservationIgnored private let sound: SoundPlaying
     @ObservationIgnored private let haptics: HapticsPlaying
     @ObservationIgnored private let motion: MotionSensing
+    @ObservationIgnored private var arriving: DayRecord?
     @ObservationIgnored private var lastClink = ContinuousClock.now
 
     init(store: JournalStore, sound: SoundPlaying, haptics: HapticsPlaying, motion: MotionSensing) {
@@ -27,6 +28,7 @@ final class DomeViewModel {
         month = store.today.monthKey
         scene = DomeScene(motion: motion)
         scene.onCollisions = { [weak self] in self?.collide($0) }
+        scene.onLanding = { [weak self] in self?.land() }
     }
 
     // MARK: Dönem
@@ -65,6 +67,7 @@ final class DomeViewModel {
 
     func load() async {
         selected = nil
+        arriving = nil
         isLoading = true
         let journal = store.journal
         let next: [DayRecord] = switch scope {
@@ -77,6 +80,23 @@ final class DomeViewModel {
         records = next
         isLoading = false
         scene.isConstellation = isConstellation
+        welcomeArrival()
+    }
+
+    /// Son kaydedilen küre, fanus ilk açıldığında tepeden düşer.
+    private func welcomeArrival() {
+        guard let day = store.arrival, let record = records.first(where: { $0.day == day }) else { return }
+        store.arrival = nil
+        arriving = record
+        scene.drop(day)
+    }
+
+    private func land() {
+        sound.play(.tick)
+        haptics.tick()
+        guard let arriving else { return }
+        self.arriving = nil
+        withAnimation(.spring(duration: 0.35)) { selected = arriving }
     }
 
     // MARK: Etkileşim
@@ -103,6 +123,7 @@ final class DomeViewModel {
 
     func select(at point: CGPoint) {
         guard let record = scene.pick(at: point) else { return }
+        arriving = nil
         withAnimation(.spring(duration: 0.35)) { selected = record }
         sound.play(.clink(volume: 0.08, pitch: 2400))
         haptics.tap(0.6)

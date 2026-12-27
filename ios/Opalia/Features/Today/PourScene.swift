@@ -7,12 +7,14 @@ import SwiftUI
 /// Ne kaydedileceğine karar vermez; olan biteni `events` ile bildirir.
 @MainActor
 final class PourScene {
-    enum Event { case pourStarted, pouring(held: Double), pourEnded(isDrop: Bool), landed, flightEnded }
+    enum Event { case pourStarted, pouring(held: Double), pourEnded(isDrop: Bool), landed, flightLanded, flightEnded }
 
     var layout = StageLayout()
     var session: PourSession { didSet { stream = nil } }
     var texture = OrbTexture.glass
     var isCalm = false
+    /// Parmağın camdaki canlılığı; küre okşandıkça hafifçe ışıldar.
+    var touch = StirTouch()
     var events: (Event) -> Void = { _ in }
 
     private let motion: MotionSensing
@@ -173,35 +175,52 @@ final class PourScene {
         let from: SIMD2<Double>, to: SIMD2<Double>
         let startRadius: Double, endRadius: Double, duration: Double
         var progress = 0.0
+        var hasLanded = false
     }
 
-    /// Küre büyüyüp ışıldar, sonra kavisli bir yolla haftalık şeritteki yerine uçar.
+    /// Küre büyüyüp ışıldar, kavisli bir yolla haftalık şeridin üstüne yükselir ve yerine düşer.
     func flyOrb(to slot: CGRect) {
         glow = 1
         emit(24, at: center, color: HexColor(0xFFDF8E), speed: 170)
-        flight = Flight(from: center, to: SIMD2(Double(slot.midX), Double(slot.midY)), startRadius: radius, endRadius: Double(slot.width) / 2, duration: isCalm ? 0.05 : 1.25)
+        flight = Flight(from: center, to: SIMD2(Double(slot.midX), Double(slot.midY)), startRadius: radius, endRadius: Double(slot.width) / 2, duration: isCalm ? 0.05 : 1.65)
     }
 
+    /// Uçuşun evreleri: kabarma, şeridin üstüne yükselme, düşme ve sekme.
+    private enum FlightPhase { static let rise = 0.18, fall = 0.68, landing = 0.80 }
+
     private func flightPose(_ f: Flight) -> (point: SIMD2<Double>, radius: Double) {
-        let t = min(1, f.progress), linear = max(0, (t - 0.24) / 0.76), e = linear * linear * (3 - 2 * linear)
-        let swell = t < 0.24 ? 1 + 0.09 * sin(t / 0.24 * .pi) : 1
+        let t = min(1, f.progress), rise = FlightPhase.rise, fall = FlightPhase.fall, landing = FlightPhase.landing
+        let swell = t < rise ? 1 + 0.09 * sin(t / rise * .pi) : 1
+        let linear = min(1, max(0, (t - rise) / (fall - rise))), e = linear * linear * (3 - 2 * linear)
+        let hover = f.to - SIMD2(0, 38)
         let bend = SIMD2(f.from.x + (f.to.x > f.from.x ? -110 : 110), (f.from.y + f.to.y) / 2 - 20)
-        let point = f.from * ((1 - e) * (1 - e)) + bend * (2 * (1 - e) * e) + f.to * (e * e)
+        var point = f.from * ((1 - e) * (1 - e)) + bend * (2 * (1 - e) * e) + hover * (e * e)
+        if t > landing {
+            let k = (t - landing) / (1 - landing)
+            let bounce: Double = 9 * abs(sin(k * 2 * Double.pi)) * (1 - k) * (1 - k)
+            point = f.to - SIMD2(0, bounce)
+        } else if t > fall {
+            let k = (t - fall) / (landing - fall)
+            point = hover + SIMD2(0, 38 * k * k)
+        }
         return (point, (f.startRadius * (1 - e) + f.endRadius * e) * swell)
     }
 
     private func advanceFlight(_ dt: Double) {
         guard var f = flight else { return }
         f.progress += dt / f.duration
-        flight = f
-        if f.progress > 0.24 {
-            let pose = flightPose(f)
+        let pose = flightPose(f)
+        if f.progress > FlightPhase.rise, f.progress < FlightPhase.fall {
             emit(2, at: pose.point + SIMD2(.random(in: -0.5...0.5), .random(in: -0.5...0.5)) * pose.radius, color: HexColor(0xFFDF8E), speed: 22)
         }
-        if f.progress >= 1 {
-            flight = nil
-            events(.flightEnded)
+        let isLanding = f.progress >= FlightPhase.landing && !f.hasLanded
+        if isLanding { f.hasLanded = true }
+        flight = f.progress >= 1 ? nil : f
+        if isLanding {
+            emit(12, at: f.to + SIMD2(0, f.endRadius * 0.8), color: HexColor(0xFFDF8E), speed: 60)
+            events(.flightLanded)
         }
+        if f.progress >= 1 { events(.flightEnded) }
     }
 
     // MARK: Kare
@@ -216,6 +235,7 @@ final class PourScene {
         radius += (Double(target.radius) - radius) * ease
         opening += ((layout.isResting ? 0 : 1) - opening) * (1 - exp(-dt * 8))
         glow *= exp(-dt * 2.2)
+        touch.advance(by: dt)
 
         advanceBottle(dt)
         advanceStream(dt)
@@ -229,13 +249,13 @@ final class PourScene {
         frame.time = isCalm ? 0 : Float(clock.truncatingRemainder(dividingBy: 3600))
         frame.slosh = isCalm ? 0 : Float(session.slosh)
         frame.opening = Float(opening)
-        frame.glow = Float(glow)
+        frame.glow = Float(max(glow, touch.energy * 0.45))
         frame.tilt = tilt
         frame.plume = session.plume
         frame.stream = stream.map { OrbFrame.Stream(colorIndex: $0.colorIndex, width: Float($0.width), top: Float($0.top), bottom: Float($0.bottom)) }
         orbPainter.draw(frame, field: session.field, center: center * scale, radius: radius * scale, reach: 1.5, in: encoder)
 
-        if let flight, flight.progress > 0.24 {
+        if let flight, flight.progress > FlightPhase.rise {
             let pose = flightPose(flight)
             let copy = OrbFrame(colors: frame.colors, texture: texture, time: frame.time)
             flightPainter.draw(copy, field: session.field, center: pose.point * scale, radius: pose.radius * scale, in: encoder)
