@@ -51,7 +51,7 @@ typedef struct {
     float roll;
     vector_float2 cell;     // atlastaki hücre
     float selected;
-    float pad;
+    float opacity;          // kilitli kürenin önünü kapatanlar saydamlaşır
 } DomeInstance;
 
 typedef struct {

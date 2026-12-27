@@ -24,7 +24,7 @@ fragment float4 sparkFragment(SparkVertex in [[stage_in]]) {
 
 // MARK: Fanus
 
-struct DomeVertex { float4 position [[position]]; float2 point; float2 cell; float roll; float depth; float selected; };
+struct DomeVertex { float4 position [[position]]; float2 point; float2 cell; float roll; float depth; float selected; float opacity; };
 
 static float3 project(float3 p, constant DomeUniforms &u) { // ekran noktası ve ölçek
     float s = 3.6 / (3.6 - p.z);
@@ -37,7 +37,7 @@ vertex DomeVertex domeVertex(uint id [[vertex_id]], uint instance [[instance_id]
     float3 at = project(orb.position, u);
     float2 corner = quadCorner(id) * 1.3;
     float radius = u.orbRadius * at.z * u.scale * (1. + .18 * orb.selected);
-    return { float4(clip(at.xy + float2(corner.x, -corner.y) * radius, u.viewport), 0., 1.), corner, orb.cell, orb.roll, orb.position.z, orb.selected };
+    return { float4(clip(at.xy + float2(corner.x, -corner.y) * radius, u.viewport), 0., 1.), corner, orb.cell, orb.roll, mix(orb.position.z, 1., orb.selected), orb.selected, orb.opacity };
 }
 
 fragment float4 domeFragment(DomeVertex in [[stage_in]], constant DomeUniforms &u [[buffer(0)]], texture2d<float> atlas [[texture(0)]]) {
@@ -57,7 +57,7 @@ fragment float4 domeFragment(DomeVertex in [[stage_in]], constant DomeUniforms &
         ring = min(ring, 1.);
         c = c * (1. - ring) + float4(float3(1., .85, .48) * ring, ring);
     }
-    return c;
+    return c * in.opacity;
 }
 
 struct LineVertex { float4 position [[position]]; float opacity; };

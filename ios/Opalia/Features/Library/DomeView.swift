@@ -4,13 +4,11 @@ import SwiftUI
 struct DomeView: View {
     @State var model: DomeViewModel
     let router: AppRouter
-    @State private var pinch: CGFloat = 1
-    @State private var lastDrag = CGSize.zero
 
     var body: some View {
         VStack(spacing: 10) {
             period
-            dome
+            DomeStage(model: model, router: router)
             controls
             selection.frame(height: 72)
             Color.clear.frame(height: 78)
@@ -43,60 +41,14 @@ struct DomeView: View {
             .accessibilityLabel(Text(label))
     }
 
-    // MARK: Fanus
-
-    private var dome: some View {
-        GeometryReader { proxy in
-            let layout = DomeScene.geometry(in: proxy.size, zoom: Double(model.zoom))
-            let resting = DomeScene.geometry(in: proxy.size, zoom: 1)
-            ZStack {
-                Ellipse().fill(.black.opacity(0.5)).frame(width: layout.radius * 1.9, height: layout.radius * 0.2).blur(radius: 12)
-                    .position(x: layout.center.x, y: layout.center.y + layout.radius * 1.34)
-                DomeFurnitureImage(part: .baseBack, layout: layout, baseRadius: resting.radius)
-                DomeFurnitureImage(part: .glassBack, layout: layout, baseRadius: resting.radius)
-                MetalCanvas(isPaused: router.panel != nil, framesPerSecond: 60, render: model.scene.render)
-                DomeFurnitureImage(part: .glassFront, layout: layout, baseRadius: resting.radius)
-                DomeFurnitureImage(part: .baseFront, layout: layout, baseRadius: resting.radius)
-                Text(verbatim: model.periodTitle)
-                    .font(.rounded(layout.radius * 0.073, .heavy))
-                    .foregroundStyle(Color(HexColor(0x3A2407)))
-                    .shadow(color: Color(HexColor(0xFFE9B0)).opacity(0.55), radius: 0, y: 0.8)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .frame(width: layout.radius * 0.46)
-                    .position(x: layout.center.x, y: layout.center.y + layout.radius * DomeFurniture.plaqueY)
-                if model.isLoading { ProgressView().tint(.gold).position(layout.center) }
-            }
-        }
-        .contentShape(Rectangle())
-        .gesture(DragGesture(minimumDistance: 0)
-            .onChanged { value in
-                model.scene.isTouching = true
-                model.scene.drag(by: CGSize(width: value.translation.width - lastDrag.width, height: value.translation.height - lastDrag.height))
-                lastDrag = value.translation
-            }
-            .onEnded { value in
-                model.scene.isTouching = false
-                lastDrag = .zero
-                if hypot(value.translation.width, value.translation.height) < 8 { model.select(at: value.location) }
-            })
-        .simultaneousGesture(MagnifyGesture()
-            .onChanged { value in
-                model.zoom(by: value.magnification / pinch)
-                pinch = value.magnification
-            }
-            .onEnded { _ in pinch = 1 })
-        .clipped()
-        .accessibilityElement()
-        .accessibilityIdentifier("dome")
-        .accessibilityLabel(Text("Küre fanusu"))
-        .accessibilityValue(Text("\(model.records.count) küre"))
-    }
-
     private var controls: some View {
         HStack(spacing: 8) {
-            RoundButton(icon: "minus", label: "Uzaklaş") { withAnimation(.snappy) { model.zoom(by: 0.83) } }
-            RoundButton(icon: "plus", label: "Yakınlaş") { withAnimation(.snappy) { model.zoom(by: 1.2) } }
+            if model.isClose {
+                RoundButton(icon: "arrow.down.right.and.arrow.up.left", label: "Fanusun tamamı", action: model.showAll)
+            } else {
+                RoundButton(icon: "minus", label: "Uzaklaş") { model.zoom(by: 0.8) }
+            }
+            RoundButton(icon: "plus", label: "Yakınlaş") { model.zoom(by: 1.3) }
             Chip(title: Text("Karıştır"), isOn: false, action: model.shake)
             Chip(title: Text("Takımyıldızı"), isOn: model.isConstellation, action: model.toggleConstellation)
         }
@@ -107,25 +59,31 @@ struct DomeView: View {
 
     @ViewBuilder private var selection: some View {
         if let record = model.selected {
-            Button { router.open(record.day) } label: {
-                HStack(spacing: 12) {
-                    OrbImage(look: record.look, size: 52)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(record.day.longName).font(.rounded(16, .heavy)).foregroundStyle(Color.ink)
-                        Text(verbatim: zip(record.look.mix, record.look.mix.percents).prefix(2).map { "\($0.name) \($1.percentText)" }.joined(separator: " · "))
-                            .font(.rounded(14)).foregroundStyle(Color.muted)
+            HStack(spacing: 8) {
+                RoundButton(icon: "chevron.left", label: "Önceki gün") { model.walk(-1) }.disabled(!model.canWalk(-1))
+                Button { router.open(record.day) } label: {
+                    HStack(spacing: 10) {
+                        OrbImage(look: record.look, size: 46)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(record.day.longName).font(.rounded(16, .heavy)).foregroundStyle(Color.ink)
+                            Text(verbatim: zip(record.look.mix, record.look.mix.percents).prefix(2).map { "\($0.name) \($1.percentText)" }.joined(separator: " · "))
+                                .font(.rounded(14)).foregroundStyle(Color.muted)
+                        }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.gold)
                     }
-                    .lineLimit(1)
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.gold)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .background(.surface, in: RoundedRectangle(cornerRadius: 24))
+                    .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color.hairline))
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 9)
-                .background(.surface, in: RoundedRectangle(cornerRadius: 24))
-                .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color.hairline))
+                .buttonStyle(PressScaleStyle())
+                .accessibilityIdentifier("dome-selection")
+                RoundButton(icon: "chevron.right", label: "Sonraki gün") { model.walk(1) }.disabled(!model.canWalk(1))
             }
-            .buttonStyle(PressScaleStyle())
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 14)
             .transition(.move(edge: .bottom).combined(with: .opacity))
         } else {
             Text(model.hint)
@@ -134,17 +92,116 @@ struct DomeView: View {
     }
 }
 
-/// Kaide ya da camın bir katmanı. Yakınlaştırırken yeniden çizilmez, büyütülür.
+/// Cam, kaide ve küreler. Kamera her kare oynayabildiği için ekranın kalanından ayrı durur.
+private struct DomeStage: View {
+    let model: DomeViewModel
+    let router: AppRouter
+    @State private var pinch: CGFloat = 1
+    @State private var lastDrag = CGSize.zero
+
+    var body: some View {
+        GeometryReader { proxy in
+            let layout = DomeScene.geometry(in: proxy.size), camera = model.camera
+            ZStack {
+                ZStack {
+                    Ellipse().fill(.black.opacity(0.5)).frame(width: layout.radius * 1.9, height: layout.radius * 0.2).blur(radius: 12)
+                        .position(x: layout.center.x, y: layout.center.y + layout.radius * 1.34)
+                    DomeFurnitureImage(part: .baseBack, layout: layout)
+                    DomeFurnitureImage(part: .glassBack, layout: layout)
+                }
+                .modifier(Follow(camera: camera, layout: layout, size: proxy.size))
+                MetalCanvas(isPaused: router.panel != nil, framesPerSecond: 60, render: model.scene.render)
+                ZStack {
+                    // İçeri girerken öndeki cam yolu kapatmaz.
+                    DomeFurnitureImage(part: .glassFront, layout: layout).opacity(1 - 0.75 * min(1, max(0, (camera.zoom - 1.1) / 1.2)))
+                    DomeFurnitureImage(part: .baseFront, layout: layout)
+                    plaque(layout)
+                }
+                .modifier(Follow(camera: camera, layout: layout, size: proxy.size))
+                if model.isLoading { ProgressView().tint(.gold).position(layout.center) }
+            }
+            .mask { edges(softness: min(0.09, max(0, camera.zoom - 1) * 0.12)) }
+        }
+        .contentShape(Rectangle())
+        .gesture(turn)
+        .simultaneousGesture(magnify)
+        .clipped()
+        .accessibilityElement()
+        .accessibilityIdentifier("dome")
+        .accessibilityLabel(Text("Küre fanusu"))
+        .accessibilityValue(Text("\(model.records.count) küre"))
+    }
+
+    private var turn: some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { value in
+                // Dokunurken oynayan parmak kilidi açmaz.
+                guard model.scene.isTouching || hypot(value.translation.width, value.translation.height) > 8 else { return }
+                if model.scene.isTouching {
+                    model.scene.drag(by: CGSize(width: value.translation.width - lastDrag.width, height: value.translation.height - lastDrag.height))
+                }
+                model.scene.isTouching = true
+                lastDrag = value.translation
+            }
+            .onEnded { value in
+                let wasTap = !model.scene.isTouching
+                model.scene.isTouching = false
+                lastDrag = .zero
+                if wasTap, let day = model.select(at: value.location) { router.open(day) }
+            }
+    }
+
+    private var magnify: some Gesture {
+        MagnifyGesture()
+            .onChanged { value in
+                model.zoom(by: value.magnification / pinch, around: value.startLocation)
+                pinch = value.magnification
+            }
+            .onEnded { _ in pinch = 1 }
+    }
+
+    private func plaque(_ layout: (center: CGPoint, radius: Double)) -> some View {
+        Text(verbatim: model.periodTitle)
+            .font(.rounded(layout.radius * 0.073, .heavy))
+            .foregroundStyle(Color(HexColor(0x3A2407)))
+            .shadow(color: Color(HexColor(0xFFE9B0)).opacity(0.55), radius: 0, y: 0.8)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(width: layout.radius * 0.46)
+            .position(x: layout.center.x, y: layout.center.y + layout.radius * DomeFurniture.plaqueY)
+    }
+
+    /// Yakınken görüntü üstte ve altta sertçe kesilmez.
+    private func edges(softness: Double) -> some View {
+        LinearGradient(stops: [.init(color: softness > 0 ? .clear : .black, location: 0), .init(color: .black, location: softness),
+                               .init(color: .black, location: 1 - softness), .init(color: softness > 0 ? .clear : .black, location: 1)],
+                       startPoint: .top, endPoint: .bottom)
+    }
+
+    /// Cam ve kaide kürelerle aynı kamerayı izler; yeniden çizilmez, büyütülüp kaydırılır.
+    private struct Follow: ViewModifier {
+        let camera: DomeCamera
+        let layout: (center: CGPoint, radius: Double)
+        let size: CGSize
+
+        func body(content: Content) -> some View {
+            content
+                .scaleEffect(camera.zoom, anchor: UnitPoint(x: layout.center.x / max(1, size.width), y: layout.center.y / max(1, size.height)))
+                .offset(x: camera.offset.x * layout.radius, y: camera.offset.y * layout.radius)
+        }
+    }
+}
+
+/// Kaide ya da camın bir katmanı.
 private struct DomeFurnitureImage: View {
     let part: FurniturePart
     let layout: (center: CGPoint, radius: Double)
-    let baseRadius: Double
     @Environment(\.displayScale) private var scale
 
     var body: some View {
-        if baseRadius > 1 {
+        if layout.radius > 1 {
             let (half, center) = DomeFurniture.frame(part)
-            Image(uiImage: SnapshotStudio.shared.dome(part, radius: baseRadius, scale: scale))
+            Image(uiImage: SnapshotStudio.shared.dome(part, radius: layout.radius, scale: scale))
                 .resizable()
                 .frame(width: layout.radius * Double(half.x) * 2, height: layout.radius * Double(half.y) * 2)
                 .position(x: layout.center.x, y: layout.center.y - layout.radius * Double(center.y))
