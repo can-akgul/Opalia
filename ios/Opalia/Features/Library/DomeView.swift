@@ -125,6 +125,7 @@ struct DomeView: View {
                 .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color.hairline))
             }
             .buttonStyle(PressScaleStyle())
+            .accessibilityIdentifier("dome-selection")
             .padding(.horizontal, 18)
             .transition(.move(edge: .bottom).combined(with: .opacity))
         } else {

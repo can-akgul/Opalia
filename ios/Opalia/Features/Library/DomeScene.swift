@@ -10,6 +10,7 @@ final class DomeScene {
     var isConstellation = false { didSet { physics.isConstellation = isConstellation } }
     var isTouching = false
     var onCollisions: (Int) -> Void = { _ in }
+    var onLanding: () -> Void = {}
 
     private let motion: MotionSensing
     private var records: [DayRecord] = []
@@ -37,6 +38,14 @@ final class DomeScene {
     private struct PhysicsBox: @unchecked Sendable { let value: DomePhysics }
 
     func shake() { physics.shake() }
+
+    /// Yeni küreyi fanusun tepesinden bırakır.
+    func drop(_ day: DayKey) {
+        guard let index = records.firstIndex(where: { $0.day == day }) else { return }
+        physics.gravity = motion.gravity
+        physics.drop(index)
+        selected = index
+    }
 
     func drag(by delta: CGSize) { spin = SIMD2(Float(delta.width), Float(delta.height)) * 0.0075 }
 
@@ -76,6 +85,7 @@ final class DomeScene {
         physics.gravity = motion.gravity
         let hits = physics.advance()
         if hits > 0 { onCollisions(hits) }
+        if physics.hasLanded { onLanding() }
 
         let shrink = 1 - physics.alignment * (physics.count > 90 ? 0.52 : 0.35), layout = Self.geometry(in: size, zoom: zoom)
         var u = DomeUniforms(viewport: frame.viewport, center: SIMD2(Float(layout.center.x), Float(layout.center.y)), glossCell: atlas.glossCell,

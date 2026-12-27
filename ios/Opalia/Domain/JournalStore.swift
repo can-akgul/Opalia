@@ -10,6 +10,8 @@ final class JournalStore {
     private(set) var today: DayKey
     /// Doluysa kayıt diske yazılamadı.
     private(set) var hasStorageError = false
+    /// Yeni kaydedilmiş ama fanusta henüz görülmemiş küre. Fanus açılınca tepeden düşer.
+    @ObservationIgnored var arrival: DayKey?
 
     @ObservationIgnored private let journalRepository: JournalRepository
     @ObservationIgnored private let settingsRepository: SettingsRepository
