@@ -76,6 +76,8 @@ export class Store {
     }
     return n;
   }
+  // Bu haftanın affedilen boş günü duruyor mu?
+  pass() { for (let d = monday(this.now); key(d) < this.today; d = add(d, 1)) if (!this.days[key(d)]) return 0; return 1; }
   best() {
     const ks = Object.keys(this.days).sort(); if (!ks.length) return 0;
     let run = 0, best = 0, used = null;

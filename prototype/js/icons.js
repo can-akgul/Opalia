@@ -1,6 +1,7 @@
 const s = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
 export const I = {
   flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9Z" fill="#ffb734"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5Z" fill="#fff1b3"/></svg>',
+  snow: s('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>', 'style="color:#a9dcff"'),
   cal: s('<rect x="3.500" y="5" width="17" height="15.500" rx="4"/><path d="M8 3v4M16 3v4M3.500 10.500h17"/><circle cx="12" cy="15.500" r="1.800" fill="currentColor"/>'),
   planet: s('<circle cx="12" cy="12" r="5.500"/><path d="M6.800 10C3.500 12 1.700 14.200 2.300 15.300c1 1.700 6.100.7 11.400-2.300S22.500 6.400 21.700 4.800c-.6-1-3-.8-6 .3"/>'),
   helmet: s('<circle cx="12" cy="11.500" r="8.500"/><rect x="6.500" y="7.500" width="11" height="8" rx="4"/><path d="M8 21h8"/>'),

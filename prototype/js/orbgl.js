@@ -103,6 +103,7 @@ void main(){
     // Sıvının üst yüzeyi: hafif yukarıdan görünen elips
     float hw=sqrt(max(1.-surf*surf,.0001)), er=(p.x*p.x)/(hw*hw)+pow((p.y-surf)/(.085*hw),2.);
     float ln=1.-smoothstep(.3,1.7,abs(er-1.)/max(fwidth(er),1e-4));
+    ln *= 1.-smoothstep(.09,.14,abs(p.y-surf)); // dolarken çizgi tüm sütuna yayılmasın
     bool lid = uN>0 && surf>-1. && surf<1. && er<1.;
     if(uN>0 && (p.y<surf || lid)){
       vec3 q=inside(p,z);

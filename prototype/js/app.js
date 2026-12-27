@@ -1,5 +1,5 @@
 import { EMOTIONS, THEMES, themed, hexToLch, lchToHex, legible, distance } from './palette.js';
-import { OrbRenderer, paintOrb } from './orbgl.js';
+import { OrbRenderer, paintOrb, atlas } from './orbgl.js';
 import { Store, DAYS, MON, MONL, TEXTURES, SOUNDS, key, parse, add, dow, monday, longDate, seedOf, MAX_COLORS } from './store.js';
 import { PourSession } from './pour.js';
 import { Fanus } from './fanus.js';
@@ -39,9 +39,9 @@ const slot = (k, size) => {
 /* ================= Anasayfa ================= */
 function renderHome() {
   $('#date').textContent = longDate(store.now);
-  const pour = S.pouring;
+  const pour = S.pouring, before = stage.offsetTop;
   $('#home').classList.toggle('pouring', pour); $('#tabs').classList.toggle('off', pour);
-  $('#topright').innerHTML = `${store.paired && !pour ? `<button class="pairb" id="pairb" aria-label="Eşleşme">${I.duo}${store.partner === 'o' || store.partner === 'iki' ? '<i class="dotg"></i>' : ''}</button>` : ''}<div class="streak" id="streak" aria-label="Günlük seri">${I.flame}<span>${store.streak()}</span></div>${pour ? '<button class="gold" id="save">Kaydet</button>' : ''}`;
+  $('#topright').innerHTML = `${store.paired && !pour ? `<button class="pairb" id="pairb" aria-label="Eşleşme">${I.duo}${store.partner === 'o' || store.partner === 'iki' ? '<i class="dotg"></i>' : ''}</button>` : ''}${pour ? '' : `<div class="streak" id="streak" aria-label="Günlük seri">${I.flame}<span>${store.streak()}</span></div>`}${pour ? '<button class="gold" id="save">Kaydet</button>' : ''}`;
   const m = monday(store.now);
   put($('#week'), DAYS.map((d, i) => { const k = key(add(m, i)); return `<button class="day ${k === store.today ? 'today' : ''} ${k > store.today ? 'future' : ''}" data-day="${k}" aria-label="${longDate(add(m, i))}" ${k > store.today ? 'disabled' : ''}><span class="slot">${slot(k, 36)}</span>${d}</button>`; }).join(''));
   const d = S.draft, on = { mix: 0, note: d.note, music: d.music, photo: d.photo };
@@ -49,6 +49,7 @@ function renderHome() {
   $('#media').innerHTML = [['note', I.note, 'Not'], ['music', I.music, 'Müzik'], ['photo', I.photo, 'Fotoğraf']].map(([id, ic, t]) => `<button class="${on[id] ? 'on' : ''}" data-q="${id}">${ic}${t}</button>`).join('');
   $('#undo').innerHTML = I.undo; $('#leave').innerHTML = I.x;
   if (pour) renderRow();
+  geo.cy += before - stage.offsetTop; // şerit açılıp kapanınca küre yerinden sıçramasın
   live(true);
 }
 function renderRow() {
@@ -204,25 +205,27 @@ function save() {
 
 /* ================= Alttan açılan paneller ================= */
 const sheet = $('#sheet'); let onClose = null, back = null;
+sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
 function openSheet(html, close) { back = document.activeElement; put(sheet, html); sheet.hidden = $('#veil').hidden = false; sheet.scrollTop = 0; onClose = close || null; sheet.querySelector('[data-close]')?.focus({ preventScroll: true }); }
 function closeSheet() { if (sheet.hidden) return; sheet.hidden = $('#veil').hidden = true; const f = onClose; onClose = null; f?.(); back?.focus?.({ preventScroll: true }); }
 $('#veil').onclick = closeSheet;
-const head = (rec, title, badge) => `<div class="shead"><span id="mini">${orb(rec, 74)}</span><div><h3>${title}</h3>${badge}</div><button class="round" data-close aria-label="Kapat">${I.x}</button></div>`;
+const HERO = 156;
+const head = (rec, title, badge, photo) => `<div class="hero">${photo ? `<img src="${photo}" alt="">` : ''}<span id="mini">${orb(rec, HERO)}</span></div><div class="sbody"><div class="sbar"><button class="round" data-close aria-label="Kapat">${I.x}</button></div><div class="shead2"><h3>${title}</h3>${badge}</div>`;
 
 function openEdit(focus) {
   const fromPour = S.pouring, D = S.draft, base = JSON.stringify(D), day = session;
   const draw = () => {
     const p = day.percents(), it = day.items;
-    put(sheet, `${head(it.length ? day.record(store.today, { tex: D.tex }) : null, longDate(store.now), '<span class="badge">Düzenlenebilir</span>')}
+    put(sheet, `${head(it.length ? day.record(store.today, { tex: D.tex }) : null, longDate(store.now), '<span class="badge">Düzenlenebilir</span>', D.photo)}
 ${it.length ? `<div class="sec"><h3>Renkler ve oranlar</h3><span><button id="fromb">Şişeden dök</button></span></div><div id="mixes">${it.map((m, i) => `<div class="mix" style="--c:${m.hex}"><span class="nm"><i></i>${esc(m.name)}</span><input type="range" id="mix${i}" min="1" max="99" value="${p[i]}" style="--v:${p[i]}%" aria-label="${esc(m.name)} oranı" ${it.length < 2 ? 'disabled' : ''}><output>%${p[i]}</output><button class="x" data-rm="${i}" aria-label="${esc(m.name)} rengini kaldır" ${it.length < 2 ? 'disabled' : ''}>${I.x}</button></div>`).join('')}</div>
 ${it.length < MAX_COLORS ? '<div id="adder"><button class="ghost wide" id="addc" style="min-height:46px;font-size:15px">+ Renk ekle</button></div>' : ''}
 <div class="sec"><h3>Doku</h3></div><div class="texs">${TEXTURES.map((t, i) => `<button class="tex" data-tex="${i}" aria-pressed="${D.tex === i}" ${store.texOpen(i) ? '' : 'disabled'}>${orb({ ...day.record(store.today), tex: i }, 58)}${t.name}${store.texOpen(i) ? '' : `<small>${t.need} gün seri</small>`}</button>`).join('')}</div>` : ''}
 <div class="sec"><h3>Not</h3></div><textarea id="note" maxlength="600" placeholder="Bugün neler hissettin?">${esc(D.note)}</textarea>
 <div class="two"><button class="mbtn ${D.music ? 'on' : ''}" id="mus">${I.music}<span>${esc(D.music || 'Müzik ekle')}</span></button><button class="mbtn ${D.photo ? 'on' : ''}" id="pho">${D.photo ? `<img src="${D.photo}" alt="">Kaldır` : `${I.photo}<span>Fotoğraf ekle</span>`}</button></div>
 <div id="musbox" hidden><div class="chips">${SOUNDS.map(s => `<button class="chip" data-snd="${s}" aria-pressed="${D.music === s}">${s}</button>`).join('')}</div><input type="url" id="link" placeholder="ya da şarkı bağlantısı yapıştır" style="margin:10px 0 14px" value="${D.music && !SOUNDS.includes(D.music) ? esc(D.music) : ''}"></div>
-<input type="file" id="file" accept="image/*" hidden><button class="gold wide" id="ok">${it.length ? 'Kaydet' : 'Tamam'}</button>`);
+<input type="file" id="file" accept="image/*" hidden><button class="gold wide" id="ok">${it.length ? 'Kaydet' : 'Tamam'}</button></div>`);
   };
-  let raf = 0; const mini = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const c = $('#mini canvas'); if (c) paintOrb(c, day.record(store.today, { tex: D.tex }), 74); }); };
+  let raf = 0; const mini = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const c = $('#mini canvas'); if (c) paintOrb(c, day.record(store.today, { tex: D.tex }), HERO); }); };
   openSheet('', () => { cancelAnimationFrame(raf); if (!fromPour && saved && S.tab === 'home' && !flight) { if (!sheet._ok) loadToday(); renderHome(); } else if (S.tab === 'home') renderHome(); sheet._ok = false; });
   draw(); sheet.querySelector('[data-close]')?.focus({ preventScroll: true });
   if (focus === 'note') $('#note').focus(); if (focus === 'music') $('#musbox').hidden = false; if (focus === 'photo') $('#pho').focus();
@@ -253,10 +256,10 @@ const refreshAll = () => { if (S.tab === 'home') renderHome(); else if (S.tab ==
 
 function openPast(k) {
   const r = store.get(k), d = parse(k);
-  if (!r) { openSheet(`${head({ frost: 1 }, longDate(d), `<span class="badge lock">${I.lock}Salt okunur</span>`)}<p class="empty">Bu gün sessiz geçmiş.</p>`); sheet.onclick = e => { if (e.target.closest('[data-close]')) closeSheet(); }; return; }
+  if (!r) { openSheet(`${head({ frost: 1 }, longDate(d), `<span class="badge lock">${I.lock}Salt okunur</span>`)}<p class="empty">Bu gün sessiz geçmiş.</p></div>`); sheet.onclick = e => { if (e.target.closest('[data-close]')) closeSheet(); }; return; }
   const p = pct(r.mix); let ask = false;
-  const draw = () => put(sheet, `${head(r, longDate(d), `<span class="badge lock">${I.lock}Salt okunur</span>`)}<div class="sec"><h3>Renkler ve oranlar</h3></div>${r.mix.map((m, i) => `<div class="ro" style="--c:${m.hex}"><span class="nm"><i></i>${esc(m.name)}</span><span class="t"><i style="width:${p[i]}%"></i></span><output>%${p[i]}</output></div>`).join('')}${r.note ? `<p class="note">${esc(r.note)}</p>` : ''}${r.music ? `<div class="chips" style="margin-top:12px"><span class="mbtn on" style="min-height:44px">${I.music}<span>${esc(r.music)}</span></span></div>` : ''}${r.photo ? `<img class="photo" src="${r.photo}" alt="Günün fotoğrafı">` : ''}
-${ask ? '<p class="center" style="margin:18px 0 10px">Bu küre kalıcı olarak silinecek ve bu gün yeniden doldurulamayacak.</p><div class="two"><button class="ghost" id="no">Vazgeç</button><button class="ghost red" id="yes">Kalıcı olarak sil</button></div>' : '<p class="sub center" style="margin:18px 0 10px">Geçmiş günler düzenlenemez.</p><button class="ghost red wide" id="del">Kaydı sil</button>'}`);
+  const draw = () => put(sheet, `${head(r, longDate(d), `<span class="badge lock">${I.lock}Salt okunur</span>`, r.photo)}<div class="feel">${r.mix.map((m, i) => `<span style="--c:${m.hex}"><i></i>${esc(m.name)} %${p[i]}</span>`).join('')}</div>${r.note ? `<p class="note">${esc(r.note)}</p>` : ''}${r.music ? `<div class="chips" style="margin-top:12px"><span class="mbtn on" style="min-height:44px">${I.music}<span>${esc(r.music)}</span></span></div>` : ''}${r.photo ? `<img class="photo" src="${r.photo}" alt="Günün fotoğrafı">` : ''}
+${ask ? '<p class="center" style="margin:18px 0 10px">Bu küre kalıcı olarak silinecek ve bu gün yeniden doldurulamayacak.</p><div class="two"><button class="ghost" id="no">Vazgeç</button><button class="ghost red" id="yes">Kalıcı olarak sil</button></div>' : '<p class="sub center" style="margin:18px 0 10px">Geçmiş günler düzenlenemez.</p><button class="ghost red wide" id="del">Kaydı sil</button>'}</div>`);
   openSheet(''); draw(); sheet.querySelector('[data-close]')?.focus({ preventScroll: true }); sheet.oninput = null;
   sheet.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.close !== undefined) closeSheet(); if (b.id === 'del' || b.id === 'no') { ask = b.id === 'del'; draw(); } if (b.id === 'yes') { store.remove(k); closeSheet(); refreshAll(); toast('Kayıt silindi'); } };
 }
@@ -283,10 +286,23 @@ function renderCal() {
     const wk = S.sum === 'hafta', w = S.week, rs = wk ? store.week(w) : store.month(S.y, S.m), s = store.summary(rs, id(wk ? key(w) : `${S.y}-${S.m}`)), e = add(w, 6);
     html += sumCard(s, wk ? 'Haftanın Küresi' : 'Ayın Küresi', wk ? `${w.getDate()} ${MON[w.getMonth()]} – ${e.getDate()} ${MON[e.getMonth()]}` : `${MONL[S.m]} ${S.y}`, rs, seg('sum', S.sum, [['ay', 'Ay'], ['hafta', 'Hafta']]) + (wk ? `<div class="period" style="margin:0;gap:0"><button data-wk="-7" aria-label="Önceki hafta">${I.l}</button><button data-wk="7" aria-label="Sonraki hafta" ${add(w, 7) > store.now ? 'disabled' : ''}>${I.r}</button></div>` : ''));
   } else {
-    html += `<div class="card"><div class="year">${MON.map((m, i) => { const s = store.summary(store.month(S.y, i), id(`${S.y}-${i}`)), fut = S.y === nowY && i > nowM; return `<button class="mo ${S.y === nowY && i === nowM ? 'now' : ''}" data-mo="${i}" aria-label="${MONL[i]}" ${fut ? 'disabled' : ''}><span class="slot">${s ? orb(s, 60) : fut ? '<i></i>' : orb({ frost: 1 }, 54)}</span>${m}</button>`; }).join('')}</div></div>`;
+    html += `<div class="card"><div class="months">${MONL.map((m, i) => { const s = store.summary(store.month(S.y, i), id(`${S.y}-${i}`)), fut = S.y === nowY && i > nowM; return `<button class="mm ${S.y === nowY && i === nowM ? 'now' : ''}" data-mo="${i}" aria-label="${m} ayını aç" ${fut ? 'disabled' : ''}><span>${s ? orb(s, 20) : ''}${m}</span><canvas data-m="${i}"></canvas></button>`; }).join('')}</div></div>`;
     const rs = store.year(S.y); html += sumCard(store.summary(rs, S.y), 'Yılın Küresi', String(S.y), rs, '');
   }
-  put(el, html);
+  put(el, html); if (S.span === 'yil') paintYear(el);
+}
+// Yılın tüm günleri tek dokudan mini aylara kopyalanır.
+function paintYear(el) {
+  const cell = 40, recs = store.year(S.y), A = atlas(recs, cell), ix = new Map(recs.map((r, i) => [r.date, i])), G = A.at(A.gloss);
+  $$('.mm>canvas', el).forEach(c => {
+    const m = +c.dataset.m, g = c.getContext('2d'), n = new Date(S.y, m + 1, 0).getDate(), off = dow(new Date(S.y, m, 1)); c.width = 7 * 44; c.height = 6 * 44;
+    for (let d = 1; d <= n; d++) {
+      const p = off + d - 1, x = (p % 7) * 44 + 2, y = Math.floor(p / 7) * 44 + 2, k = key(new Date(S.y, m, d)), i = ix.get(k);
+      if (i !== undefined) { const a = A.at(i); for (const s of [a, G]) g.drawImage(A.canvas, s[0], s[1], cell, cell, x, y, cell, cell); }
+      else { g.beginPath(); g.arc(x + 20, y + 20, k > store.today ? 5 : 17, 0, 7); g.fillStyle = k > store.today ? 'rgba(150,162,220,.32)' : 'rgba(176,192,240,.20)'; g.fill(); }
+      if (k === store.today) { g.beginPath(); g.arc(x + 20, y + 20, 19.5, 0, 7); g.lineWidth = 4; g.strokeStyle = '#ffd36b'; g.stroke(); }
+    }
+  });
 }
 let cur = null;
 function sumCard(s, title, period, recs, top) {
@@ -375,12 +391,12 @@ function renderProf() {
     pair = `<h3>Eşleşme</h3><span class="sub">Birlikte 42. gün, 8 gün ortak seri</span><div class="duo"><div>${orb(mine, 96)}Sen</div>${both ? `<div class="joint">${orb(joint, 128)}<b>Ortak Küre</b></div>` : ''}<div><div class="${his && !both ? 'mist' : ''}">${orb(his ? PARTNER : null, 96)}</div>Partnerin</div></div><p class="center" style="margin-bottom:10px">${msg}</p>${both ? '' : mine ? '<button class="gold wide" id="light">Işık gönder</button>' : '<button class="gold wide" id="fill">Küreni doldur</button>'}<p class="sub center" style="margin-top:12px">Notların ve duygu isimlerin yalnızca cihazında kalır.</p>`;
   }
   const rows = [['Bildirimler', 'Günde tek hatırlatma', 'Bu ayar iOS sürümünde çalışacak'], ['İksir koleksiyonu', `${store.shelf.length} iksir`, 'studio'], ['Sesler', store.sound ? 'Açık' : 'Kapalı', 'sound'], ['Tema', 'Uzay', 'İlk sürümde tek tema: Uzay'], ['Gizlilik', 'Yalnızca cihazda', 'Partnere yalnızca renk, oran, doku ve paylaştığın şarkı gider'], ['iCloud yedekleme', 'Kapalı', 'Bu ayar iOS sürümünde çalışacak'], ['Prototip ayarları', '', 'lab']];
-  put($('#prof'), `<header class="top"><h2>Profil</h2></header><div class="card"><div class="me">${I.astro}<div><h3>Profilim</h3><div class="chips" style="margin-top:6px"><span class="badge">${st} gün seri</span><span class="badge">${n} küre</span></div></div></div>${nx ? `<div class="prog"><i style="width:${Math.min(100, st / nx.need * 100)}%"></i></div><span class="sub">${nx.name} dokusuna ${Math.max(0, nx.need - st)} gün</span>` : `<p class="sub" style="margin-top:10px">Tüm dokular açık. En uzun serin ${best} gün.</p>`}</div><div class="card">${pair}</div><div class="card">${rows.map(r => `<button class="set" data-set="${r[2]}">${r[0]}<small>${r[1]}</small></button>`).join('')}</div>`);
+  put($('#prof'), `<header class="top"><h2>Profil</h2></header><div class="card"><div class="who">${I.astro}<h3>Profilim</h3><span class="sub">${n} küre</span></div><div class="stats"><div><b>${st}${I.flame}</b>Gün seri</div><div><b>${store.pass()}${I.snow}</b>Boş gün hakkı</div></div>${nx ? `<div class="prog"><i style="width:${Math.min(100, st / nx.need * 100)}%"></i></div><span class="sub">${nx.name} dokusuna ${Math.max(0, nx.need - st)} gün</span>` : `<p class="sub" style="margin-top:10px">Tüm dokular açık. En uzun serin ${best} gün.</p>`}</div><div class="card">${pair}</div><div class="card">${rows.map(r => `<button class="set" data-set="${r[2]}">${r[0]}<small>${r[1]}</small></button>`).join('')}</div>`);
 }
 $('#prof').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.pair !== undefined) { store.paired = true; store.partner = 'yok'; store.save(); renderProf(); renderLab(); toast('Eşleşme örneği açıldı'); } else if (b.id === 'fill') enterPour();
   else if (b.id === 'light') { const [x, y] = at(b); for (let i = 0; i < 46; i++) spark(x, y, i % 3 ? '#ffd97a' : '#ffffff', 170, true); rings.push({ x, y, r: 60, t: 0 }); snd.chime(); b.disabled = true; b.textContent = 'Işığın yola çıktı'; }
-  else if (b.dataset.set === 'studio') openStudio(); else if (b.dataset.set === 'sound') { store.sound = !store.sound; snd.setSound(store.sound); store.save(); renderProf(); } else if (b.dataset.set === 'lab') { openSheet(`<div class="shead" style="grid-template-columns:minmax(0,1fr) 44px"><h3>Prototip ayarları</h3><button class="round" data-close aria-label="Kapat">${I.x}</button></div>${labHtml()}`); sheet.oninput = null; sheet.onclick = ev => { if (ev.target.closest('[data-close]')) closeSheet(); else labClick(ev); }; } else if (b.dataset.set) toast(b.dataset.set); });
+  else if (b.dataset.set === 'studio') openStudio(); else if (b.dataset.set === 'sound') { store.sound = !store.sound; snd.setSound(store.sound); store.save(); renderProf(); } else if (b.dataset.set === 'lab') { openSheet(`<div class="sbody"><div class="sbar" style="margin-bottom:12px"><button class="round" data-close aria-label="Kapat">${I.x}</button><h3>Prototip ayarları</h3></div>${labHtml()}</div>`); sheet.oninput = null; sheet.onclick = ev => { if (ev.target.closest('[data-close]')) closeSheet(); else labClick(ev); }; } else if (b.dataset.set) toast(b.dataset.set); });
 
 /* ================= Prototip kontrolleri ================= */
 const labHtml = () => { const c = (k, v, t, on) => `<button class="chip" data-lab="${k}:${v}" ${on === undefined ? '' : `aria-pressed="${on}"`}>${t}</button>`, first = !Object.keys(store.days).length;

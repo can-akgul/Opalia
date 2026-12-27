@@ -37,3 +37,9 @@
 - Eşleşme bitince yeni paylaşım durur, eski Ortak Küreler arşivde kalır.
 - Yalnızca iPhone, dikey, koyu görünüm.
 - iCloud yedekleme kapalı başlar; açılırsa gizlilik metni "Cihazında ve kendi iCloud'unda" olur.
+
+## Yapı referansı: Riley (App Store id6758669713)
+Kullanıcı ekran yapısının Riley'ye benzemesini istedi; tema ve özellikler Opalia'nındır.
+- Alınan yapı: sade, tek odaklı döküm ekranı (solda kapat ve geri al, ortada tarih, sağda kaydet); küresi panelin tepesinden taşan gün detayı ve duygu etiketleri; yılı 12 mini ay olarak gösterme; profilde seri ve boş gün hakkı.
+- Alınmayan: kedi karakteri, yapay zeka sohbeti, alışkanlık, sağlık/takvim verisi, antrenman, meditasyon. Metin, çizim ve yay biçimli renk seçici de kopyalanmaz.
+- `REFERENCE.md`'den farkı: döküm ekranında haftalık şerit gizlenir; geçmiş günde doluluk çubukları yerine etiketler var; yıl görünümünde ay küresi küçülüp ay adının yanına geçti.
