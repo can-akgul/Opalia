@@ -29,18 +29,6 @@ final class JournalTests: XCTestCase {
         XCTAssertEqual(december.gridDays.first?.description, "2026-11-30")
     }
 
-    func testStreakForgivesOneDayPerWeek() {
-        // 27 Aralık pazar. 23'ü boş, aynı haftada tek boş gün affedilir.
-        var journal = Journal(records: (0..<14).filter { $0 != 4 }.map { record(today - $0) })
-        XCTAssertEqual(journal.streak(today: today), 13)
-        XCTAssertFalse(journal.hasRestDay(today: today))
-        journal.delete(today)
-        XCTAssertEqual(journal.streak(today: today), 12)
-        journal.delete(today - 2)
-        XCTAssertEqual(journal.streak(today: today), 2)
-        XCTAssertEqual(Journal().streak(today: today), 0)
-    }
-
     func testSummaryWeighsDaysEqually() throws {
         let days = [record(today, [(.joy, 1)]), record(today - 1, [(.joy, 0.5), (.peace, 0.5)])]
         let summary = try XCTUnwrap(Journal.summary(of: days, seed: 1))

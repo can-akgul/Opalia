@@ -13,6 +13,8 @@ struct LaunchOptions {
     var pairing: Pairing?
     /// `-empty`: ilk açılıştaki gibi boş, geçici arşiv.
     var startsEmpty = false
+    /// `-hostsTests`: birim testleri uygulamanın içinde koşar; hiçbir ekran ve servis kurulmaz.
+    var hostsTests = false
     /// `-demoDate 2027-01-01`: örnek arşivi başka bir günde açar.
     var demoDay: DayKey?
 
@@ -20,6 +22,7 @@ struct LaunchOptions {
         usesDemoData = arguments.contains("-demo")
         fillsToday = arguments.contains("-demoToday")
         startsEmpty = arguments.contains("-empty")
+        hostsTests = arguments.contains("-hostsTests")
         if let index = arguments.firstIndex(of: "-demoPairing"), index + 1 < arguments.count { pairing = Pairing(rawValue: arguments[index + 1]) }
         if usesDemoData, let index = arguments.firstIndex(of: "-demoDate"), index + 1 < arguments.count { demoDay = DayKey(string: arguments[index + 1]) }
     }

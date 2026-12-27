@@ -28,7 +28,6 @@ final class ProfileViewModel {
     var monthLook: OrbLook? { store.journal.monthSummary(store.today.monthKey)?.look }
     var streak: Int { store.streak }
     var orbCount: Int { store.journal.count }
-    var hasRestDay: Bool { store.journal.hasRestDay(today: store.today) }
     func isUnlocked(_ texture: OrbTexture) -> Bool { store.isUnlocked(texture) }
 
     var nextTexture: (texture: OrbTexture, daysLeft: Int, progress: Double)? {
@@ -95,7 +94,10 @@ final class ProfileViewModel {
     private func schedule(_ minute: Int) {
         store.update { $0.reminderMinute = minute }
         Task {
-            if await !reminders.schedule(minute: minute) {
+            let isAllowed = await reminders.schedule(minute: minute)
+            // İzin beklenirken hatırlatma kapatıldıysa kurulanı geri al.
+            if store.settings.reminderMinute == nil { return reminders.cancel() }
+            if !isAllowed {
                 store.update { $0.reminderMinute = nil }
                 toaster.show(String(localized: "Bildirim izni kapalı. iPhone Ayarlar'dan açabilirsin."))
             }

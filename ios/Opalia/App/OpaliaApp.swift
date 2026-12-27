@@ -2,15 +2,17 @@ import SwiftUI
 
 @main
 struct OpaliaApp: App {
-    @State private var app = AppDependencies()
+    @State private var app = LaunchOptions().hostsTests ? nil : AppDependencies()
 
     var body: some Scene {
         WindowGroup {
-            RootView(app: app, router: app.router)
-                .preferredColorScheme(.dark)
-                .tint(.gold)
-                .environment(\.locale, .app)
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            if let app {
+                RootView(app: app, router: app.router)
+                    .preferredColorScheme(.dark)
+                    .tint(.gold)
+                    .environment(\.locale, .app)
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            }
         }
     }
 }

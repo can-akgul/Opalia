@@ -54,7 +54,7 @@
 - Fanus parmakla 360° döner. Küreye dokununca kamera yanına uçar: fanus küreyi öne çevirir, önünü kapatanlar saydamlaşır, küre canlı çizilir. Oklar önceki ve sonraki kayıtlı güne yürür; aynı küreye ikinci dokunuş günü açar, boşluğa dokunmak bütüne döner.
 - Takımyıldızı açılınca fizik durur, küreler dizilir; çizgiler ardışık günleri bağlar.
 - Özet küreler ilk kayıttan itibaren canlı büyür. Her gün eşit ağırlıktadır; kürede en baskın 4 duygu görünür, kalanı çubukta "Diğer" olur.
-- Seri: haftada bir boş gün affedilir.
+- Seri: tek bir boş gün seriyi bitirir, af yoktur. Bugün gün bitene kadar boş sayılmaz. Açılmış dokular kapanmaz. (27 Aralık 2026'da haftalık boş gün hakkı kaldırıldı; prototipte eski kural duruyor.)
 
 ## Dokunma ritüeli
 - Küreyi okşarken cam uğultusu, sıvı hışırtısı ve hafif titreşim aynı değeri izler: parmağın hızını. Parmak durunca birlikte sönerler. Sesler kodla üretilir, sessiz modda çalmaz.
@@ -74,6 +74,6 @@
 
 ## Yapı referansı: Riley (App Store id6758669713)
 Kullanıcı ekran yapısının Riley'ye benzemesini istedi; tema ve özellikler Opalia'nındır.
-- Alınan yapı: sade, tek odaklı döküm ekranı (solda kapat ve geri al, ortada tarih, sağda kaydet); küresi panelin tepesinden taşan gün detayı ve duygu etiketleri; profilde seri ve boş gün hakkı.
+- Alınan yapı: sade, tek odaklı döküm ekranı (solda kapat ve geri al, ortada tarih, sağda kaydet); küresi panelin tepesinden taşan gün detayı ve duygu etiketleri; profilde seri.
 - Alınmayan: kedi karakteri, yapay zeka sohbeti, alışkanlık, sağlık/takvim verisi, antrenman, meditasyon. Metin, çizim ve yay biçimli renk seçici de kopyalanmaz.
 - `REFERENCE.md`'den farkı: döküm ekranında haftalık şerit gizlenir; geçmiş günde doluluk çubukları yerine etiketler var.

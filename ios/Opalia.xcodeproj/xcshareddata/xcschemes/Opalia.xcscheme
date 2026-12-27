@@ -7,8 +7,14 @@
          </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
-   <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES">
+   <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="NO">
+      <CommandLineArguments>
+         <CommandLineArgument argument="-hostsTests" isEnabled="YES"/>
+      </CommandLineArguments>
       <Testables>
+         <TestableReference skipped="NO">
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="0FA11A000000000000000026" BuildableName="OpaliaTests.xctest" BlueprintName="OpaliaTests" ReferencedContainer="container:Opalia.xcodeproj"/>
+         </TestableReference>
          <TestableReference skipped="NO">
             <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="0FA11A000000000000000015" BuildableName="OpaliaUITests.xctest" BlueprintName="OpaliaUITests" ReferencedContainer="container:Opalia.xcodeproj"/>
          </TestableReference>

@@ -264,15 +264,17 @@ final class TodayViewModel {
         pendingRecord = nil
         let isFirst = store.journal.isEmpty
         withAnimation(.spring(duration: 0.4, bounce: 0.35)) { store.save(record) }
-        store.draft = nil
+        // Yazılamadıysa taslak durur; uygulama yeniden açılınca küre geri gelir.
+        if store.hasStorageError { warnStorage() } else { store.draft = nil }
         store.arrival = record.day
-        if store.hasStorageError { toaster.show(String(localized: "Küre kaydedilemedi. Telefonda yer açıp yeniden dene.")) }
         if isFirst, !store.settings.hasSeenShelfTip {
             store.update { $0.hasSeenShelfTip = true }
             withAnimation(.spring) { showsShelfTip = true }
         }
         Task { await pairing.share(PartnerPayload(sharing: record)) }
     }
+
+    private func warnStorage() { toaster.show(String(localized: "Küre kaydedilemedi. Telefonda yer açıp yeniden dene.")) }
 
     // MARK: Gün dönümü ve arka plan
 
@@ -284,9 +286,9 @@ final class TodayViewModel {
         pendingRecord = nil
         if let unsaved {
             store.save(unsaved)
-            toaster.show(String(localized: "Gün bitti. \(unsaved.day.dayAndMonth) küren kaydedildi."))
+            if store.hasStorageError { warnStorage() } else { toaster.show(String(localized: "Gün bitti. \(unsaved.day.dayAndMonth) küren kaydedildi.")) }
         }
-        store.draft = nil
+        if unsaved == nil || !store.hasStorageError { store.draft = nil }
         loadToday()
     }
 
@@ -307,7 +309,7 @@ final class TodayViewModel {
             publish()
         } else {
             store.save(draft)
-            store.draft = nil
+            if !store.hasStorageError { store.draft = nil }
         }
     }
 }

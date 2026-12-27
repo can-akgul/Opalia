@@ -67,44 +67,23 @@ public struct Journal: Sendable {
 
     // MARK: Seri
 
-    /// Haftada bir boş gün affedilir; bugün henüz boşsa seri bozulmaz.
+    /// Bir gün bile boş kalırsa seri biter. Bugün henüz boşsa gün bitene kadar bozulmaz.
     public func streak(today: DayKey) -> Int {
-        guard let first = firstDay else { return 0 }
-        var count = 0
-        var forgivenWeek: DayKey?
-        var day = today
-        while day >= first {
-            if days[day] != nil {
-                count += 1
-            } else if day != today {
-                if forgivenWeek == day.monday { break }
-                forgivenWeek = day.monday
-            }
+        var day = days[today] == nil ? today - 1 : today, count = 0
+        while days[day] != nil {
+            count += 1
             day = day - 1
         }
         return count
     }
 
     public func bestStreak(today: DayKey) -> Int {
-        guard let first = firstDay, first <= today else { return 0 }
-        var run = 0, best = 0
-        var forgivenWeek: DayKey?
-        for number in first.number...today.number {
-            let day = DayKey(number: number)
-            if days[day] != nil {
-                run += 1
-                best = max(best, run)
-            } else if day != today {
-                if forgivenWeek == day.monday { run = 0 }
-                forgivenWeek = day.monday
-            }
+        var run = 0, best = 0, previous: DayKey?
+        for day in days.keys.sorted() where day <= today {
+            run = previous.map { $0 + 1 == day } == true ? run + 1 : 1
+            best = max(best, run)
+            previous = day
         }
         return best
-    }
-
-    /// Bu haftanın affedilen boş günü duruyor mu?
-    public func hasRestDay(today: DayKey) -> Bool {
-        guard let first = firstDay else { return true }
-        return (today.monday.number..<today.number).allSatisfy { DayKey(number: $0) < first || days[DayKey(number: $0)] != nil }
     }
 }

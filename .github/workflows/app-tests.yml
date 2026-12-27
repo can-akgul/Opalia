@@ -1,0 +1,43 @@
+name: App tests
+
+# Runs on every push to a pull request that touches the app. macOS minutes count ten times.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["ios/**", "!ios/OpaliaUITests/**", ".github/workflows/app-tests.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: App unit tests
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test
+        working-directory: ios
+        run: |
+          set -o pipefail
+          DEVICE=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone 16 Pro \([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
+          xcodebuild test -project Opalia.xcodeproj -scheme Opalia -configuration Debug -only-testing:OpaliaTests \
+            -destination "id=$DEVICE" -derivedDataPath build -resultBundlePath unit.xcresult -parallel-testing-enabled NO \
+            -enableCodeCoverage YES CODE_SIGNING_ALLOWED=NO 2>&1 | tee unit.log | grep -E "error:|warning:|Test Case.*(passed|failed)|Executed|TEST"
+      - name: Coverage
+        working-directory: ios
+        run: |
+          xcrun xccov view --report --json unit.xcresult > coverage.json
+          python3 Scripts/coverage.py coverage.json --only Domain Services Features App
+      - name: Logs
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: unit
+          path: |
+            ios/unit.log
+            ios/unit.xcresult
