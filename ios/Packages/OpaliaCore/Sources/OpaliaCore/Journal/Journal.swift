@@ -83,15 +83,18 @@ public struct Journal: Sendable {
 
     public func bestStreak(today: DayKey) -> Int {
         guard let first = firstDay, first <= today else { return 0 }
-        var run = 0, best = 0
+        // `sinceGap`: son boş günden beri dolan günler. Haftanın ikinci boş gününde seri sıfırlanmaz, ilk boşluğun ardından başlar.
+        var run = 0, sinceGap = 0, best = 0
         var forgivenWeek: DayKey?
         for number in first.number...today.number {
             let day = DayKey(number: number)
             if days[day] != nil {
                 run += 1
+                sinceGap += 1
                 best = max(best, run)
             } else if day != today {
-                if forgivenWeek == day.monday { run = 0 }
+                if forgivenWeek == day.monday { run = sinceGap }
+                sinceGap = 0
                 forgivenWeek = day.monday
             }
         }

@@ -48,12 +48,16 @@ public final class ColorField {
     public struct Snapshot {
         let warp: [SIMD2<Float>]
         let isTouched: Bool
+        let packed: Data?
     }
 
     public let swirl: Swirl
     public private(set) var warp: [SIMD2<Float>]
     public private(set) var offsets = [Float](repeating: 0, count: maxColors)
     public private(set) var isTouched = false
+    /// Izgaranın bilinen paketi. Yeniden örnekleme deseni her seferinde biraz yumuşatır;
+    /// karıştırılmamış bir küre tekrar kaydedilirken aynı baytlar yazılır.
+    private var packed: Data?
     /// Izgara her değiştiğinde artar; çizici dokuyu yalnızca o zaman yeniler.
     public private(set) var version = 0
 
@@ -91,6 +95,7 @@ public final class ColorField {
     public func reset() {
         warp = Self.lens
         isTouched = false
+        packed = nil
         version += 1
     }
 
@@ -125,6 +130,7 @@ public final class ColorField {
             warp = next
         }
         isTouched = true
+        packed = nil
         version += 1
     }
 
@@ -222,6 +228,7 @@ public final class ColorField {
     /// 24×24 kaydırma vektörü, bileşen başına bir bayt (1152 bayt). Karıştırılmadıysa `nil`.
     public func pack() -> Data? {
         guard isTouched else { return nil }
+        if let packed { return packed }
         let count = Self.packedGrid
         var bytes = [UInt8]()
         bytes.reserveCapacity(count * count * 2)
@@ -236,7 +243,8 @@ public final class ColorField {
                 }
             }
         }
-        return Data(bytes)
+        packed = Data(bytes)
+        return packed
     }
 
     private func unpack(_ data: Data) {
@@ -255,14 +263,16 @@ public final class ColorField {
             }
         }
         isTouched = true
+        packed = data
         version += 1
     }
 
-    public func snapshot() -> Snapshot { Snapshot(warp: warp, isTouched: isTouched) }
+    public func snapshot() -> Snapshot { Snapshot(warp: warp, isTouched: isTouched, packed: packed) }
 
     public func restore(_ snapshot: Snapshot) {
         warp = snapshot.warp
         isTouched = snapshot.isTouched
+        packed = snapshot.packed
         version += 1
     }
 }
