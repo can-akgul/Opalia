@@ -72,7 +72,7 @@ struct MixLegend: View {
 
 extension Int {
     /// Türkçede %45, İngilizcede 45%
-    var percentText: String { (Double(self) / 100).formatted(.percent.precision(.fractionLength(0))) }
+    var percentText: String { (Double(self) / 100).formatted(.percent.precision(.fractionLength(0)).locale(.app)) }
 }
 
 /// Satıra sığmayan öğeleri alta geçirir.

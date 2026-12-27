@@ -593,6 +593,23 @@
         }
       }
     },
+    "Bu dönemde küre yok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No orbs in this period"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dönemde küre yok"
+          }
+        }
+      }
+    },
     "Bu görsel açılamadı": {
       "extractionState": "manual",
       "localizations": {

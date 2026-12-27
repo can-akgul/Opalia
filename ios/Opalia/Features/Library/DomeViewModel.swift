@@ -49,6 +49,11 @@ final class DomeViewModel {
         }
     }
 
+    var hint: LocalizedStringKey {
+        if store.journal.isEmpty { return "İlk küreni döktüğünde evrenin dolmaya başlayacak" }
+        return records.isEmpty && !isLoading ? "Bu dönemde küre yok" : "Bir küreye dokun, o günü gör"
+    }
+
     private func target(_ direction: Int) -> MonthKey { month + (scope == .year ? direction * 12 : direction) }
 
     func canStep(_ direction: Int) -> Bool {

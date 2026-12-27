@@ -128,7 +128,7 @@ struct DomeView: View {
             .padding(.horizontal, 18)
             .transition(.move(edge: .bottom).combined(with: .opacity))
         } else {
-            Text(model.records.isEmpty && !model.isLoading ? "İlk küreni döktüğünde evrenin dolmaya başlayacak" : "Bir küreye dokun, o günü gör")
+            Text(model.hint)
                 .font(.rounded(15)).foregroundStyle(Color.muted).multilineTextAlignment(.center).padding(.horizontal, 30)
         }
     }
