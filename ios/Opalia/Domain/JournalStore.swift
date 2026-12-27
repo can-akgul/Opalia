@@ -47,9 +47,10 @@ final class JournalStore {
     // MARK: Kayıt
 
     func save(_ record: DayRecord) {
+        if settings.lastTexture != record.look.texture { update { $0.lastTexture = record.look.texture } }
+        // En son yazılır: `hasStorageError` kürenin kaydını anlatır.
         journal.save(record)
         attempt { try journalRepository.save(record) }
-        if settings.lastTexture != record.look.texture { update { $0.lastTexture = record.look.texture } }
     }
 
     func delete(_ day: DayKey) {
