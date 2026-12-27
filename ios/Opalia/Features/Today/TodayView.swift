@@ -50,7 +50,6 @@ struct TodayView: View {
         .overlay(alignment: .bottom) { actions }
         .onAppear { model.appear() }
         .onDisappear { model.disappear() }
-        .onChange(of: layout, initial: true) { _, layout in model.scene.layout = layout }
         .ignoresSafeArea(.keyboard)
     }
 
@@ -100,7 +99,12 @@ struct TodayView: View {
     }
 
     private var canvas: some View {
-        MetalCanvas(isPaused: router.summary != nil, framesPerSecond: model.isActive ? 120 : 60, render: model.render)
+        // Yerleşim çizimle birlikte verilir; aynı karede iki kez değişse de küre son halini görür.
+        let layout = layout
+        return MetalCanvas(isPaused: router.summary != nil, framesPerSecond: model.isActive ? 120 : 60) { frame, encoder in
+            model.scene.layout = layout
+            model.render(frame, encoder)
+        }
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
