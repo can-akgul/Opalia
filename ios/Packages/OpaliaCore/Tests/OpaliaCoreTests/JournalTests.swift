@@ -90,4 +90,21 @@ final class JournalTests: XCTestCase {
         XCTAssertGreaterThan(journal.streak(today: today), 9)
         XCTAssertNil(journal[today])
     }
+
+    func testRecapIsOfferedWhenAPeriodEnds() {
+        func journal(_ days: ClosedRange<DayKey>) -> Journal {
+            let mix = [ColorShare(potionID: "joy", name: "Neşe", color: HexColor(0xFFD03A), ratio: 1)]
+            return Journal(records: (days.lowerBound.number...days.upperBound.number).map { DayRecord(day: DayKey(number: $0), look: OrbLook(seed: 1, mix: mix)) })
+        }
+        let new = DayKey(year: 2027, month: 1, day: 1), all = journal(DayKey(year: 2026, month: 10, day: 1)...(new - 1))
+        XCTAssertEqual(all.recapDue(today: new, seen: []), .year(2026))
+        XCTAssertEqual(all.recapDue(today: new, seen: ["2026"]), .month(MonthKey(year: 2026, month: 12)))
+        XCTAssertNil(all.recapDue(today: new, seen: ["2026", "2026-12"]))
+        XCTAssertEqual(all.recapDue(today: new - 1, seen: ["2026"]), .month(MonthKey(year: 2026, month: 12)), "Son gün dolunca hemen önerilir")
+        XCTAssertNil(journal((new - 40)...(new - 2)).recapDue(today: new - 1, seen: []), "Son gün boşken beklenir")
+        XCTAssertNil(all.recapDue(today: new + 7, seen: []), "İlk haftadan sonra önerilmez")
+        XCTAssertNil(journal((new - 2)...(new - 1)).recapDue(today: new, seen: []), "İki küreyle özet çıkmaz")
+        XCTAssertEqual(all.yearSummary(2026)?.dayCount, 92)
+        XCTAssertNil(all.yearSummary(2025))
+    }
 }

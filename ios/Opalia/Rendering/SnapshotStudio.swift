@@ -118,6 +118,31 @@ final class SnapshotStudio {
     }
 }
 
+extension SnapshotStudio {
+    /// Çok sayıda küreyi tek seferde verilen yerlere dizer. Ölçüler piksel, başlangıç sol üst.
+    func orbs(_ looks: [OrbLook], at centers: [SIMD2<Double>], radius: Double, width: Int, height: Int, scale: CGFloat) async -> UIImage? {
+        guard !looks.isEmpty, looks.count == centers.count, let atlas = await atlas(looks, cellPixels: max(24, Int(radius * 2.1))) else { return nil }
+        // Fanusun boru hattı kullanılır; en öndeki derinlik küreleri karartmaz.
+        let depth: Float = 1, lens = Float(3.6 / 2.6)
+        let instances = centers.enumerated().map { index, center -> DomeInstance in
+            var orb = DomeInstance()
+            orb.position = SIMD3(Float(center.x) / lens, -Float(center.y) / lens, depth)
+            orb.cell = atlas.cell(index)
+            return orb
+        }
+        var u = DomeUniforms(viewport: SIMD2(Float(width), Float(height)), center: .zero, glossCell: atlas.glossCell, scale: 1, orbRadius: Float(radius) / lens, cells: Float(atlas.columns))
+        guard let buffer = RenderEngine.shared.device.makeBuffer(bytes: instances, length: MemoryLayout<DomeInstance>.stride * instances.count) else { return nil }
+        return image(width: width, height: height, scale: scale) { encoder in
+            RenderEngine.shared.use(.dome, in: encoder)
+            encoder.setVertexBuffer(buffer, offset: 0, index: 0)
+            encoder.setVertexBytes(&u, length: MemoryLayout<DomeUniforms>.stride, index: 1)
+            encoder.setFragmentBytes(&u, length: MemoryLayout<DomeUniforms>.stride, index: 0)
+            encoder.setFragmentTexture(atlas.texture, index: 0)
+            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: instances.count)
+        }
+    }
+}
+
 /// Alanlar oluşturulduktan sonra yalnızca okunur, bu yüzden iş parçacıkları arasında taşınabilir.
 private struct FieldBatch: @unchecked Sendable {
     let fields: [ColorField]

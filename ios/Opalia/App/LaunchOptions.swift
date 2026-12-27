@@ -1,4 +1,5 @@
 import Foundation
+import OpaliaCore
 
 /// Ekran görüntüsü ve testler için başlatma seçenekleri. Örnek veri bellekte kalır, kullanıcının arşivine dokunmaz.
 struct LaunchOptions {
@@ -14,6 +15,8 @@ struct LaunchOptions {
     var startsEmpty = false
     /// `-hostsTests`: birim testleri uygulamanın içinde koşar; hiçbir ekran ve servis kurulmaz.
     var hostsTests = false
+    /// `-demoDate 2027-01-01`: örnek arşivi başka bir günde açar.
+    var demoDay: DayKey?
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         usesDemoData = arguments.contains("-demo")
@@ -21,5 +24,6 @@ struct LaunchOptions {
         startsEmpty = arguments.contains("-empty")
         hostsTests = arguments.contains("-hostsTests")
         if let index = arguments.firstIndex(of: "-demoPairing"), index + 1 < arguments.count { pairing = Pairing(rawValue: arguments[index + 1]) }
+        if usesDemoData, let index = arguments.firstIndex(of: "-demoDate"), index + 1 < arguments.count { demoDay = DayKey(string: arguments[index + 1]) }
     }
 }

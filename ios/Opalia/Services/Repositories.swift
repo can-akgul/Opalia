@@ -32,6 +32,8 @@ struct AppSettings: Codable, Equatable {
     /// Günlük hatırlatma, gece yarısından itibaren dakika. Kapalıysa `nil`.
     var reminderMinute: Int?
     var hasSeenShelfTip = false
+    /// Açılmış ya da kapatılmış ay ve yıl önerileri.
+    var seenRecaps: Set<String> = []
 
     init() {}
 
@@ -45,6 +47,7 @@ struct AppSettings: Codable, Equatable {
         isSoundOn = read(.isSoundOn, isSoundOn)
         reminderMinute = try? values.decodeIfPresent(Int.self, forKey: .reminderMinute)
         hasSeenShelfTip = read(.hasSeenShelfTip, hasSeenShelfTip)
+        seenRecaps = read(.seenRecaps, seenRecaps)
     }
 }
 

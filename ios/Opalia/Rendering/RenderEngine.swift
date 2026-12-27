@@ -9,7 +9,7 @@ final class RenderEngine {
     static let shared = RenderEngine()
     static let pixelFormat: MTLPixelFormat = .bgra8Unorm
 
-    enum Pass: String, CaseIterable { case orb, bottle, spark, dome, constellation, curl, furniture }
+    enum Pass: String, CaseIterable { case orb, bottle, spark, dome, constellation, curl, furniture, picture }
 
     let device: MTLDevice
     let queue: MTLCommandQueue
@@ -81,6 +81,41 @@ final class RenderEngine {
         buffer.commit()
         buffer.waitUntilCompleted()
         return texture
+    }
+
+    // MARK: Film kareleri
+
+    /// Kareleri okunabilen hedef doku.
+    func makeTarget(width: Int, height: Int) -> MTLTexture? {
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: Self.pixelFormat, width: width, height: height, mipmapped: false)
+        descriptor.usage = [.renderTarget, .shaderRead]
+        descriptor.storageMode = .shared
+        return device.makeTexture(descriptor: descriptor)
+    }
+
+    /// Hedefe çizer; ekran kartı çalışırken arayüzü bekletmez. Başarısızsa `false` döner.
+    func draw(into target: MTLTexture, _ body: (MTLRenderCommandEncoder) -> Void) async -> Bool {
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = target
+        pass.colorAttachments[0].loadAction = .clear
+        pass.colorAttachments[0].storeAction = .store
+        pass.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 1)
+        guard let buffer = queue.makeCommandBuffer(), let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return false }
+        body(encoder)
+        encoder.endEncoding()
+        return await withCheckedContinuation { continuation in
+            buffer.addCompletedHandler { continuation.resume(returning: $0.status == .completed) }
+            buffer.commit()
+        }
+    }
+
+    /// Hazır bir resmi bütün hedefe yayar.
+    func draw(_ picture: MTLTexture, opacity: Float = 1, in encoder: MTLRenderCommandEncoder) {
+        var opacity = opacity
+        use(.picture, in: encoder)
+        encoder.setFragmentTexture(picture, index: 0)
+        encoder.setFragmentBytes(&opacity, length: MemoryLayout<Float>.stride, index: 0)
+        encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
     }
 }
 

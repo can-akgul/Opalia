@@ -24,9 +24,9 @@ class TourCase: XCTestCase {
         try? shot.pngRepresentation.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(name).png"))
     }
 
-    func element(_ id: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+    func element(_ id: String, timeout: TimeInterval = 12, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let element = app.descendants(matching: .any).matching(identifier: id).firstMatch
-        XCTAssertTrue(element.waitForExistence(timeout: 12), "\(id) bulunamadı", file: file, line: line)
+        XCTAssertTrue(element.waitForExistence(timeout: timeout), "\(id) bulunamadı", file: file, line: line)
         return element
     }
 

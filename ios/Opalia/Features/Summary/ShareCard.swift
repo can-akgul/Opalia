@@ -1,50 +1,7 @@
 import OpaliaCore
 import SwiftUI
 
-/// 9:16 paylaşım kartının önizlemesi ve paylaşma düğmesi.
-struct ShareStudio: View {
-    let summary: PeriodSummary
-    @State private var showsNames = true
-    @State private var sky: UIImage?
-    @State private var card: UIImage?
-
-    var body: some View {
-        GeometryReader { proxy in
-            let scale = min(1, (proxy.size.height - 210) / ShareCard.size.height, (proxy.size.width - 60) / ShareCard.size.width)
-            VStack(spacing: 14) {
-                ShareCard(summary: summary, showsNames: showsNames, sky: sky)
-                    .clipShape(RoundedRectangle(cornerRadius: 30))
-                    .overlay(RoundedRectangle(cornerRadius: 30).strokeBorder(.white.opacity(0.12)))
-                    .scaleEffect(scale)
-                    .frame(width: ShareCard.size.width * scale, height: ShareCard.size.height * scale)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("share-card")
-                Chip(title: Text("Duygu adlarını göster"), isOn: showsNames) { showsNames.toggle() }
-                if let card {
-                    ShareLink(item: Image(uiImage: card), preview: SharePreview(summary.title, image: Image(uiImage: card))) { Text("Paylaş") }
-                        .buttonStyle(GoldButtonStyle())
-                        .frame(maxWidth: 220)
-                }
-                Text("Notlar ve fotoğraflar karta hiçbir zaman eklenmez.").font(.rounded(13)).foregroundStyle(Color.muted)
-            }
-            .padding(.horizontal, 24)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .task(id: showsNames) {
-            if sky == nil { sky = await Task.detached(operation: { NightSkyView.paint(ShareCard.size, 3) }).value }
-            card = render()
-        }
-    }
-
-    private func render() -> UIImage? {
-        let renderer = ImageRenderer(content: ShareCard(summary: summary, showsNames: showsNames, sky: sky)
-            .environment(\.displayScale, 3).environment(\.colorScheme, .dark))
-        renderer.scale = 3
-        renderer.isOpaque = true
-        return renderer.uiImage
-    }
-}
-
+/// 9:16 hikâye kartı.
 struct ShareCard: View {
     nonisolated static let size = CGSize(width: 360, height: 640)
 
@@ -66,17 +23,12 @@ struct ShareCard: View {
         .padding(.horizontal, 28)
         .padding(.vertical, 48)
         .frame(width: Self.size.width, height: Self.size.height)
-        .background {
-            ZStack {
-                Color.night
-                if let sky { Image(uiImage: sky).resizable() }
-            }
-        }
+        .background { SkyBackdrop(sky: sky) }
     }
 }
 
 /// Renk paylarını gösteren yatay çubuk.
-private struct MixBar: View {
+struct MixBar: View {
     let mix: [ColorShare]
     let rest: Double
 
