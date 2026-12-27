@@ -17,6 +17,9 @@ Stroking the glass hums softly, with a liquid wash and a light rumble that follo
 |---|---|---|---|
 | ![](docs/screenshots/01-today-empty.jpg) | ![](docs/screenshots/22-pour-shelf.jpg) | ![](docs/screenshots/02-pouring.jpg) | ![](docs/screenshots/03-today-saved.jpg) |
 
+### First launch
+Two questions, name and age, both optional and never sent anywhere. Then the first orb is filled together on the real pour screen: a finger shows the gesture and each lesson ends when you have done it yourself. No account, no slides.
+
 ### Day panel
 Tapping the orb opens it read-only. The pencil unlocks the note, texture, music and photo. Past days have no pencil.
 

@@ -22,7 +22,9 @@ struct RootView: View {
         tabs
             .background { NightSkyView() }
             .ignoresSafeArea(.keyboard)
-            .accessibilityHidden(router.panel != nil || router.summary != nil)
+            .accessibilityHidden(router.panel != nil || router.summary != nil || app.onboarding.isAsking)
+            .overlay { if app.onboarding.isAsking { WelcomeView(model: app.onboarding).transition(.opacity) } }
+            .onAppear { app.onboarding.resume() }
             .panel(item: $router.panel, dims: !isOverToday && router.panel != .palettes) { panel($0).id($0) }
             .overlay { summary }
             .overlay { ToastOverlay(toaster: app.toaster) }
@@ -57,14 +59,14 @@ struct RootView: View {
             case .library:
                 LibraryView(app: app, router: router).transition(.opacity)
             case .today:
-                TodayView(model: app.today, router: router, recap: app.recap, isPaired: pair != nil, partnerIsWaiting: pair?.partnerToday != nil && app.store.todayRecord == nil).transition(.opacity)
+                TodayView(model: app.today, onboarding: app.onboarding, router: router, recap: app.recap, isPaired: pair != nil, partnerIsWaiting: pair?.partnerToday != nil && app.store.todayRecord == nil).transition(.opacity)
             case .profile:
                 ProfileView(model: app.makeProfile(), router: router).transition(.opacity)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .bottom) {
-            if router.tab != .today || app.today.phase != .pouring {
+            if router.tab != .today || (app.today.phase != .pouring && !app.onboarding.isAsking) {
                 TabBar(selection: $router.tab).transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }

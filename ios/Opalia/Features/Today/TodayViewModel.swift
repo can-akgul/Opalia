@@ -18,6 +18,8 @@ final class TodayViewModel {
     private(set) var isActive = false
     /// Reddedilen şişe kısa süre sallanır.
     private(set) var refusal: (potion: String, count: Int) = ("", 0)
+    /// Karıştırırken parmağın aldığı yol; her yarım yarıçapta bir artar.
+    private(set) var strokes = 0
     var isAskingDiscard = false
     var showsShelfTip = false
 
@@ -100,6 +102,12 @@ final class TodayViewModel {
         publish()
     }
 
+    func celebrate() {
+        scene.celebrate()
+        sound.play(.chime)
+        haptics.success()
+    }
+
     // MARK: Döküm
 
     func press(_ potion: Potion, from frame: CGRect) {
@@ -176,6 +184,7 @@ final class TodayViewModel {
         current.travelled += distance
         if current.travelled > 0.5 {
             current.travelled = 0
+            strokes += 1
             haptics.tap(0.28)
         }
         current.last = p
