@@ -9,7 +9,7 @@ final class DayPanelViewModelTests: XCTestCase {
     private let today = Bench.today
 
     func testThePastIsReadOnly() {
-        let past = Bench.record(today - 1, [(.joy, 0.5), (.love, 0.5)], note: "Eski"), bench = Bench([past]), panel = bench.makeDay(today - 1)
+        let past = Bench.record(today - 1, [(.joy, 0.5), (.love, 0.5)], note: "Eski"), bench = Bench([past]), panel = bench.makeDay(today - 1), before = panel.record
         for mode in [DayPanelViewModel.Mode.editing, .texture, .music] {
             panel.show(mode)
             XCTAssertEqual(panel.mode, .reading)
@@ -19,7 +19,9 @@ final class DayPanelViewModelTests: XCTestCase {
         panel.setTexture(.frost)
         panel.removeColor(at: 0)
         panel.toggleAmbience(.rain)
-        XCTAssertEqual(bench.store.journal[today - 1], past)
+        XCTAssertNotNil(before)
+        XCTAssertEqual(panel.record, before)
+        XCTAssertEqual(bench.storage.records, [today - 1: past])
         XCTAssertEqual(bench.storage.calls, [])
     }
 
