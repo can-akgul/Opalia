@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   core:
-    name: Çekirdek testleri
+    name: Core tests
     runs-on: ubuntu-latest
     container: swift:6.0
     steps:
@@ -20,12 +20,12 @@ jobs:
         working-directory: ios/Packages/OpaliaCore
 
   app:
-    name: Derleme ve ekran turu
+    name: Build and screen tour
     runs-on: macos-15
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
-      - name: Derle
+      - name: Build
         working-directory: ios
         run: |
           set -o pipefail
@@ -34,7 +34,7 @@ jobs:
           xcrun simctl boot "$DEVICE" &
           xcodebuild build-for-testing -project Opalia.xcodeproj -scheme Opalia -configuration Release \
             -destination "id=$DEVICE" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning:|BUILD|TEST" | sort -u
-      - name: Ekran turu
+      - name: Screen tour
         working-directory: ios
         run: |
           set -o pipefail
@@ -42,7 +42,7 @@ jobs:
           xcrun simctl status_bar "$DEVICE" override --time 21:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
           TEST_RUNNER_SCREENSHOT_DIR="$PWD/screenshots" xcodebuild test-without-building -project Opalia.xcodeproj -scheme Opalia -configuration Release \
             -destination "id=$DEVICE" -derivedDataPath build -resultBundlePath tour.xcresult 2>&1 | tee test.log | grep -E "error:|Test Case|EXECUTE" 
-      - name: Günlük ve görüntüler
+      - name: Logs and screenshots
         if: always()
         uses: actions/upload-artifact@v5
         with:
