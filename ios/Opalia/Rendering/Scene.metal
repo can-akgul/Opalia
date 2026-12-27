@@ -24,7 +24,7 @@ fragment float4 sparkFragment(SparkVertex in [[stage_in]]) {
 
 // MARK: Fanus
 
-struct DomeVertex { float4 position [[position]]; float2 point; float2 cell; float roll; float depth; float selected; float opacity; };
+struct DomeVertex { float4 position [[position]]; float2 point; float2 cell; float roll; float depth; float selected; float veil; };
 
 static float3 project(float3 p, constant DomeUniforms &u) { // ekran noktası ve ölçek
     float s = 3.6 / (3.6 - p.z);
@@ -37,7 +37,7 @@ vertex DomeVertex domeVertex(uint id [[vertex_id]], uint instance [[instance_id]
     float3 at = project(orb.position, u);
     float2 corner = quadCorner(id) * 1.3;
     float radius = u.orbRadius * at.z * u.scale * (1. + .18 * orb.selected);
-    return { float4(clip(at.xy + float2(corner.x, -corner.y) * radius, u.viewport), 0., 1.), corner, orb.cell, orb.roll, mix(orb.position.z, 1., orb.selected), orb.selected, orb.opacity };
+    return { float4(clip(at.xy + float2(corner.x, -corner.y) * radius, u.viewport), 0., 1.), corner, orb.cell, orb.roll, mix(orb.position.z, 1., orb.selected), orb.selected, orb.veil };
 }
 
 fragment float4 domeFragment(DomeVertex in [[stage_in]], constant DomeUniforms &u [[buffer(0)]], texture2d<float> atlas [[texture(0)]]) {
@@ -53,11 +53,13 @@ fragment float4 domeFragment(DomeVertex in [[stage_in]], constant DomeUniforms &
         c.rgb *= 1. - .62 * (1. - (in.depth + 1.) / 2.);
     }
     if (in.selected > .5) {
-        float ring = smoothstep(1.02, 1.05, r) * (1. - smoothstep(1.10, 1.13, r)) + exp(-abs(r - 1.08) * 18.) * .35;
+        // Yaklaşınca halka kalınlaşmaz, ince bir çizgi olarak kalır.
+        float wide = clamp(fwidth(r) * 1.6, .012, .045), gap = abs(r - 1.075);
+        float ring = 1. - smoothstep(wide * .5, wide, gap) + exp(-gap * 22.) * .28;
         ring = min(ring, 1.);
         c = c * (1. - ring) + float4(float3(1., .85, .48) * ring, ring);
     }
-    return c * in.opacity;
+    return c * (1. - in.veil);
 }
 
 struct LineVertex { float4 position [[position]]; float opacity; };

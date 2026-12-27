@@ -50,6 +50,10 @@
 - Özet küreler ilk kayıttan itibaren canlı büyür. Her gün eşit ağırlıktadır; kürede en baskın 4 duygu görünür, kalanı çubukta "Diğer" olur.
 - Seri: haftada bir boş gün affedilir.
 
+## Dokunma ritüeli
+- Küreyi okşarken cam uğultusu, sıvı hışırtısı ve hafif titreşim aynı değeri izler: parmağın hızını. Parmak durunca birlikte sönerler. Sesler kodla üretilir, sessiz modda çalmaz.
+- Kaydedilen küre haftalık şeridin üstüne yükselir ve yerine "tık" diye düşer. Fanus ilk açıldığında aynı küre tepeden bırakılır ve seçili kalır.
+
 ## Genel
 - Türkçe ve İngilizce. Telefon Türkçeyse Türkçe, değilse İngilizce açılır. (Prototip yalnızca Türkçe.)
 - İlk sürüm ücretsiz.

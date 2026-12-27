@@ -11,6 +11,7 @@ final class DomeScene {
     var onCollisions: (Int) -> Void = { _ in }
     var onCameraMove: (DomeCamera) -> Void = { _ in }
     var isCalm = false
+    var onLanding: () -> Void = {}
 
     private let motion: MotionSensing
     private var records: [DayRecord] = []
@@ -52,6 +53,14 @@ final class DomeScene {
     private struct PhysicsBox: @unchecked Sendable { let value: DomePhysics }
 
     func shake() { physics.shake() }
+
+    /// Yeni küreyi fanusun tepesinden bırakır.
+    func drop(_ day: DayKey) {
+        guard let index = records.firstIndex(where: { $0.day == day }) else { return }
+        physics.gravity = motion.gravity
+        physics.drop(index)
+        selected = index
+    }
 
     /// Yakınken aynı parmak hareketi daha az döndürür.
     func drag(by delta: CGSize) {
@@ -125,6 +134,7 @@ final class DomeScene {
         physics.gravity = motion.gravity
         let hits = physics.advance()
         if hits > 0 { onCollisions(hits) }
+        if physics.hasLanded { onLanding() }
 
         let focus = selected.map { physics.positions[$0] }, before = camera
         camera.advance(by: frame.dt, focus: focus, isInstant: isCalm)
@@ -149,7 +159,7 @@ final class DomeScene {
             let isSelected = index == selected
             // Yaklaşılan küre doğrulur; canlı hali aynı açıda devralır.
             let roll = isSelected ? physics.rolls[index].remainder(dividingBy: 2 * Float.pi) * Float(1 - arrival) : physics.rolls[index]
-            instances[slot] = DomeInstance(position: physics.positions[index], roll: roll, cell: atlas.cell(index), selected: isSelected ? 1 : 0, opacity: opacities[index])
+            instances[slot] = DomeInstance(position: physics.positions[index], roll: roll, cell: atlas.cell(index), selected: isSelected ? 1 : 0, veil: 1 - opacities[index])
         }
         RenderEngine.shared.use(.dome, in: encoder)
         encoder.setVertexBuffer(buffer, offset: 0, index: 0)

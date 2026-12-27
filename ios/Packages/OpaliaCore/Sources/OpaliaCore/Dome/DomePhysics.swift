@@ -14,6 +14,8 @@ public final class DomePhysics {
     private var previous: [SIMD3<Float>]
     private var targets: [SIMD3<Float>]
     private var shakeFrames = 0
+    /// Tepeden bırakılmış ve henüz bir yere değmemiş küre.
+    private var falling: Int?
     private var random = SeededRandom(seed: 5)
     private let cells: Int
     private var heads: [Int32]
@@ -44,6 +46,18 @@ public final class DomePhysics {
 
     public func shake() { shakeFrames = 26 }
 
+    /// Bir küreyi fanusun tepesinden bırakır.
+    public func drop(_ index: Int) {
+        guard positions.indices.contains(index) else { return }
+        let length = max(0.001, (gravity * gravity).sum().squareRoot())
+        positions[index] = gravity * (-(0.96 - radius) / length)
+        previous[index] = positions[index]
+        falling = index
+    }
+
+    /// Bırakılan küre ilk kez bir yere değdiyse bir kez `true` döner.
+    public private(set) var hasLanded = false
+
     /// Fanusu parmakla döndürür (radyan).
     public func rotate(yaw: Float, pitch: Float) {
         let cy = cos(yaw), sy = sin(yaw), cx = cos(pitch), sx = sin(pitch)
@@ -61,13 +75,23 @@ public final class DomePhysics {
     /// Bir kare ilerletir; duyulacak kadar sert çarpışma sayısını döndürür.
     @discardableResult
     public func advance() -> Int {
+        hasLanded = false
         alignment += ((isConstellation ? 1 : 0) - alignment) * 0.08
         guard isConstellation else { return settle() }
         for i in positions.indices {
             positions[i] += (targets[i] - positions[i]) * 0.07
             previous[i] = positions[i]
         }
+        if let index = falling {
+            let gap = targets[index] - positions[index]
+            if (gap * gap).sum() < 0.0004 { land() }
+        }
         return 0
+    }
+
+    private func land() {
+        falling = nil
+        hasLanded = true
     }
 
     private func cell(_ v: Float) -> Int { max(0, min(cells - 1, Int((v + 1) / 2 * Float(cells)))) }
@@ -108,6 +132,7 @@ public final class DomePhysics {
                                     if squared < diameter * diameter, squared > 1e-9 {
                                         let distance = squared.squareRoot(), push = d * ((diameter - distance) / distance * 0.5)
                                         if diameter - distance > 0.012 { hits += 1 }
+                                        if i == falling || j == falling { land() }
                                         positions[i] += push
                                         positions[j] -= push
                                     }
@@ -119,6 +144,7 @@ public final class DomePhysics {
                 }
                 let length = (positions[i] * positions[i]).sum().squareRoot()
                 if length > wall {
+                    if i == falling, (positions[i] * gravity).sum() > 0 { land() }
                     positions[i] *= wall / length
                     previous[i] += (positions[i] - previous[i]) * 0.12
                 }
