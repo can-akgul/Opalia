@@ -103,36 +103,37 @@ struct RootView: View {
 
 private struct TabBar: View {
     @Binding var selection: AppRouter.Tab
-    @Namespace private var space
 
     var body: some View {
-        HStack(spacing: 4) {
-            item(.library, "Kütüphane", "books.vertical.fill", id: "tab-library")
-            item(.today, "Bugün", "circle.circle.fill", id: "tab-today")
-            item(.profile, "Profil", "person.fill", id: "tab-profile")
+        SlidingPicker(selection: $selection, options: [.library, .today, .profile], spacing: 4, tint: .gold, capsule: .field, identifier: Self.identifier) { tab in
+            let face = Self.face(tab)
+            VStack(spacing: 3) {
+                Image(systemName: face.icon).font(.system(size: 19, weight: .semibold)).frame(height: 22)
+                Text(face.title).font(.rounded(11.5, .bold)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
         }
         .padding(5)
         .background(.surface, in: Capsule())
-        .overlay(Capsule().strokeBorder(.white.opacity(0.12)))
+        .overlay(Capsule().strokeBorder(.white.opacity(0.12)).allowsHitTesting(false))
         .shadow(color: .black.opacity(0.5), radius: 16, y: 8)
         .padding(.horizontal, 40)
         .padding(.bottom, 6)
     }
 
-    private func item(_ tab: AppRouter.Tab, _ title: LocalizedStringKey, _ icon: String, id: String) -> some View {
-        let isOn = selection == tab
-        return Button { withAnimation(.spring(duration: 0.32)) { selection = tab } } label: {
-            VStack(spacing: 3) {
-                Image(systemName: icon).font(.system(size: 19, weight: .semibold)).frame(height: 22)
-                Text(title).font(.rounded(11.5, .bold)).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .foregroundStyle(isOn ? Color.gold : .muted)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background { if isOn { Capsule().fill(.white.opacity(0.08)).matchedGeometryEffect(id: "tab", in: space) } }
-            .contentShape(Capsule())
+    private static func face(_ tab: AppRouter.Tab) -> (title: LocalizedStringKey, icon: String) {
+        switch tab {
+        case .library: ("Kütüphane", "books.vertical.fill")
+        case .today: ("Bugün", "circle.circle.fill")
+        case .profile: ("Profil", "person.fill")
         }
-        .buttonStyle(PressScaleStyle())
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-        .accessibilityIdentifier(id)
+    }
+
+    private static func identifier(_ tab: AppRouter.Tab) -> String {
+        switch tab {
+        case .library: "tab-library"
+        case .today: "tab-today"
+        case .profile: "tab-profile"
+        }
     }
 }
