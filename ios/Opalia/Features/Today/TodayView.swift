@@ -201,9 +201,9 @@ struct TodayView: View {
                     RoundButton(icon: "arrow.uturn.backward", label: "Son adımı geri al", action: model.undo).disabled(!model.canUndo)
                     Button("Kaydet") { model.save(to: todaySlot) }
                         .buttonStyle(GoldButtonStyle())
-                        .background { if onboarding.step == .save { PulseRing(shape: Capsule(), reach: 9) } }
                         .disabled(model.mix.isEmpty)
-                        .accessibilityIdentifier("save")
+                        .accessibilityIdentifier("save") // halkadan önce: kimlik yalnızca düğmenin olmalı
+                        .background { if onboarding.step == .save { PulseRing(shape: Capsule(), reach: 9) } }
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
