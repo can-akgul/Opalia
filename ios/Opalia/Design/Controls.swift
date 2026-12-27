@@ -97,10 +97,9 @@ struct PillPicker<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [(value: Value, title: LocalizedStringKey)]
     var compact = false
-    var isDraggable = false
 
     var body: some View {
-        SlidingPicker(selection: $selection, options: options.map(\.value), isDraggable: isDraggable, tint: .night, capsule: .ink, label: { value in
+        SlidingPicker(selection: $selection, options: options.map(\.value), tint: .night, capsule: .ink, label: { value in
             Text(options.first { $0.value == value }?.title ?? "")
                 .font(.rounded(compact ? 14 : 16, .bold))
                 .lineLimit(1)

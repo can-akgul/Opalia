@@ -11,7 +11,7 @@ struct LibraryView: View {
                 .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, 22)
                 .padding(.top, 8)
-            PillPicker(selection: $router.libraryPage, options: [(.calendar, "Takvim"), (.dome, "Fanus"), (.potions, "İksirler")], isDraggable: true)
+            PillPicker(selection: $router.libraryPage, options: [(.calendar, "Takvim"), (.dome, "Fanus"), (.potions, "İksirler")])
                 .padding(.horizontal, 16)
                 .padding(.top, 14)
             switch router.libraryPage {

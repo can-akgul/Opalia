@@ -61,7 +61,7 @@
 - Kaydedilen küre haftalık şeridin üstüne yükselir ve yerine "tık" diye düşer. Fanus ilk açıldığında aynı küre tepeden bırakılır ve seçili kalır.
 
 ## Seçiciler
-- Sekme çubuğu ve Kütüphane'nin üst çubuğu dokunarak ya da parmağı üstünde gezdirerek kullanılır; diğer seçicilere yalnızca dokunulur. Kapsül parmağı izler, yazılar kapsülün örttüğü kadar renk değiştirir, sayfa parmak kalkınca açılır.
+- Sekme çubuğu ve bütün seçiciler (Kütüphane sayfaları, fanus kapsamı, paylaşım biçimi) dokunarak ya da parmağı üstünde gezdirerek kullanılır. Kapsül parmağı izler, yazılar kapsülün örttüğü kadar renk değiştirir, sayfa parmak kalkınca açılır.
 - Sayfanın kendisi yana kaydırılmaz: aynı hareket fanusu döndürür, yaprağı çevirir ve küreyi karıştırır.
 
 ## Genel

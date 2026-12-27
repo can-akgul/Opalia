@@ -9,8 +9,6 @@ struct SlidingPicker<Value: Hashable, Label: View>: View {
     @Binding var selection: Value
     let options: [Value]
     var spacing: CGFloat = 0
-    /// Kapalıysa yalnızca dokunarak seçilir.
-    var isDraggable = true
     let tint: Color
     /// Saydam olmamalı: alttaki soluk yazıyı örter.
     let capsule: Color
@@ -37,7 +35,7 @@ struct SlidingPicker<Value: Hashable, Label: View>: View {
         }
         .foregroundStyle(Color.muted)
         .overlay { highlight }
-        .highPriorityGesture(drag, including: isDraggable ? .all : .subviews)
+        .highPriorityGesture(drag)
         .coordinateSpace(.named(space))
         .sensoryFeedback(.selection, trigger: hovered) { _, _ in finger != nil }
     }
