@@ -68,7 +68,7 @@ struct ShareStudio: View {
                 .disabled(!model.format.canShowNames)
                 .accessibilityHidden(!model.format.canShowNames)
             share.frame(maxWidth: 220, minHeight: 56)
-            Text("Notlar ve fotoğraflar karta hiçbir zaman eklenmez.").font(.rounded(13)).foregroundStyle(Color.muted)
+            Text("Notlar ve fotoğraflar hiçbir zaman eklenmez.").font(.rounded(13)).foregroundStyle(Color.muted)
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 10)

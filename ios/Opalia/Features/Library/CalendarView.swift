@@ -96,26 +96,23 @@ struct CalendarView: View {
     // MARK: Özetler
 
     private var summaries: some View {
-        VStack(spacing: 18) {
-            HStack(spacing: 14) {
-                summary(model.weekSummary, title: "Haftanın Küresi", id: "week-summary")
-                summary(model.monthSummary, title: "Ayın Küresi", id: "month-summary")
-            }
+        HStack(alignment: .top, spacing: 8) {
+            summary(model.weekSummary, title: "Haftanın Küresi", id: "week-summary")
+            summary(model.monthSummary, title: "Ayın Küresi", id: "month-summary")
             summary(model.yearSummary, title: "Yılın Küresi", id: "year-summary")
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
     }
 
     private func summary(_ item: PeriodSummary?, title: LocalizedStringKey, id: String) -> some View {
         Button { router.summary = item } label: {
-            HStack(spacing: 12) {
-                OrbImage(look: item?.summary.look, size: 72)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.rounded(15, .heavy)).foregroundStyle(Color.ink).multilineTextAlignment(.leading)
-                    Text("\(item?.summary.dayCount ?? 0) gün").font(.rounded(13)).foregroundStyle(Color.muted)
-                }
-                Spacer(minLength: 0)
+            VStack(spacing: 3) {
+                OrbImage(look: item?.summary.look, size: 60).padding(.bottom, 4)
+                Text(title).font(.rounded(13, .heavy)).foregroundStyle(Color.ink)
+                Text("\(item?.summary.dayCount ?? 0) gün").font(.rounded(12)).foregroundStyle(Color.muted)
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
         }
