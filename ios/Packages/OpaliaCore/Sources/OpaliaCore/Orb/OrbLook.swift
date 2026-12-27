@@ -1,6 +1,6 @@
 import Foundation
 
-/// Bir renk ve küredeki payı. Ad, kaydın yapıldığı andaki haliyle saklanır.
+/// Bir renk ve küredeki payı. Ad ve renk kaydın yapıldığı andaki haldir; gösterilirken raftaki iksir geçerlidir (`OrbLook.following`).
 public struct ColorShare: Codable, Hashable, Identifiable, Sendable {
     public let potionID: String
     public var name: String

@@ -44,7 +44,7 @@ final class DomeViewModel {
     }
 
     /// Değişince fanus yeniden doldurulur.
-    var contentKey: [Int] { [DomeScope.allCases.firstIndex(of: scope) ?? 0, month.year, scope == .month ? month.month : 0, store.journal.count] }
+    var contentKey: [Int] { [DomeScope.allCases.firstIndex(of: scope) ?? 0, month.year, scope == .month ? month.month : 0, store.journal.count, store.shelf.faces().hashValue] }
 
     var periodTitle: String {
         switch scope {

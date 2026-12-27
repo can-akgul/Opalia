@@ -5,6 +5,7 @@ import UIKit
 /// Uygulamanın tek doğruluk kaynağı: arşiv, iksirler ve tercihler. Her değişiklik hemen kaydedilir.
 @MainActor @Observable
 final class JournalStore {
+    /// Küreler adını ve rengini hep raftaki iksirden alır. Diskteki kayıt döküldüğü günkü haliyle kalır, palet geri alınınca hiçbir şey kaybolmaz.
     private(set) var journal: Journal
     private(set) var settings: AppSettings
     private(set) var today: DayKey
@@ -26,6 +27,7 @@ final class JournalStore {
         self.journal = Journal(records: journal.loadRecords())
         self.settings = settings.loadSettings()
         today = DayKey(date: now())
+        followShelf()
     }
 
     // MARK: Gün
@@ -49,7 +51,9 @@ final class JournalStore {
     func save(_ record: DayRecord) {
         if settings.lastTexture != record.look.texture { update { $0.lastTexture = record.look.texture } }
         // En son yazılır: `hasStorageError` kürenin kaydını anlatır.
-        journal.save(record)
+        var shown = record
+        shown.look = current(record.look)
+        journal.save(shown)
         attempt { try journalRepository.save(record) }
     }
 
@@ -80,11 +84,18 @@ final class JournalStore {
 
     var shelf: PotionShelf { settings.shelf }
 
+    /// Görünümün, iksirlerin bugünkü adı ve rengiyle hali.
+    func current(_ look: OrbLook) -> OrbLook { look.following(shelf.faces { $0.name }) }
+
+    private func followShelf() { journal.follow(shelf.faces { $0.name }) }
+
     func update(_ change: (inout AppSettings) throws -> Void) rethrows {
         var copy = settings
         try change(&copy)
         guard copy != settings else { return }
+        let isRecoloured = copy.shelf.faces() != settings.shelf.faces()
         settings = copy
+        if isRecoloured { followShelf() }
         attempt { try settingsRepository.save(copy) }
     }
 

@@ -143,6 +143,24 @@ final class FeatureTour: TourCase {
         tap("close-panel")
     }
 
+    /// Palet değişince geçmiş küreler de yeni renkleri alır.
+    func testPaletteRecoloursPastOrbs() {
+        launch("-demo", "-demoToday")
+        tap("tab-library")
+        app.buttons["İksirler"].tap()
+        tap("open-palettes")
+        Thread.sleep(forTimeInterval: 0.9)
+        app.buttons["Yumuşak Pastel"].tap()
+        tap("close-panel")
+        Thread.sleep(forTimeInterval: 0.8)
+        app.buttons["Takvim"].tap()
+        capture("47-calendar-recoloured", after: 1.5)
+        app.buttons["Fanus"].tap()
+        capture("48-dome-recoloured", after: 4)
+        tap("tab-today")
+        capture("49-today-recoloured", after: 1.5)
+    }
+
     func testDraggingTheTabBarAndThePages() {
         launch("-demo", "-demoToday")
         element("tab-today").press(forDuration: 0.05, thenDragTo: element("tab-library"))

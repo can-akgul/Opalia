@@ -229,7 +229,23 @@ final class TodayViewModelTests: XCTestCase {
         XCTAssertEqual(today.mix, [])
     }
 
+    func testNewPotionColourReachesTodaysOrb() {
+        let bench = Bench(daysAgo: [0]), today = bench.makeToday(), mint = HexColor(0x5FE0C0)
+        bench.store.update { $0.shelf.edit("joy", name: nil, color: mint) }
+        today.syncWithStore()
+        XCTAssertEqual(today.mix.map(\.color), [mint])
+        bench.store.update { $0.shelf.edit("joy", name: "Keyif", color: mint) }
+        today.syncWithStore()
+        XCTAssertEqual(today.mix.map(\.name), ["Keyif"])
+    }
+
     // MARK: Yarıda kalma
+
+    func testDraftComesBackInTheNewColour() {
+        let bench = Bench(storage: FakeStorage(draft: Bench.record())), mint = HexColor(0x5FE0C0)
+        bench.store.update { $0.shelf.edit("joy", name: nil, color: mint) }
+        XCTAssertEqual(bench.makeToday().mix.map(\.color), [mint])
+    }
 
     func testUnfinishedPourComesBackAfterARestart() {
         let bench = Bench(), today = open(bench)

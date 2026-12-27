@@ -28,7 +28,7 @@
 - 12 varsayılan duygu: Neşe, Heyecan, Umut, Sevgi, Gurur, Huzur, Odak, Yorgun, Özlem, Üzgün, Kaygı, Öfke. Tonlar ve gerekçeler: `prototype/js/palette.js`.
 - "Sakin", Huzur ile birleşti. "Dalgın / Melankoli", Özlem ve Üzgün olarak ayrıldı.
 - 5 hazır palet: Canlı Kozmik, Yumuşak Pastel, Derin Gece, Kutup Işığı, Gün Batımı. Yalnızca elle düzenlenmemiş varsayılan iksirleri değiştirir.
-- İksirin rengi veya adı değişince geçmiş küreler değişmez.
+- Küreler iksirlerine bağlıdır: bir iksirin rengi veya adı değişince ya da palet değiştirilince, geçmiş küreler, özetler ve fanus da yenilenir (28 Aralık 2026; önceden değişmiyordu). Desen, oranlar, not ve fotoğraf aynı kalır. Diskteki kayıt döküldüğü günkü rengi korur; palet geri alınınca eski görünüm kayıpsız döner.
 - Özel renk serbesttir; çok koyu ve gri tonlar okunacak kadar parlatılır, benzer renkte uyarı çıkar.
 - 12 renk, renk körlüğünde yalnızca renkle ayrılamaz. Bu yüzden 4 şişe silueti var ve duygu adı hep görünür.
 - Doku her gün için ayrı seçilir, son seçilen hatırlanır. Açılan doku seri bozulunca kapanmaz.
