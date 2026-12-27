@@ -54,9 +54,9 @@
 				TargetAttributes = { 0FA11A000000000000000015 = { TestTargetID = 0FA11A000000000000000005; }; };
 			};
 			buildConfigurationList = 0FA11A000000000000000017;
-			developmentRegion = tr;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
-			knownRegions = (tr, en, Base);
+			knownRegions = (en, tr, Base);
 			mainGroup = 0FA11A00000000000000000D;
 			packageReferences = (0FA11A000000000000000018 /* XCLocalSwiftPackageReference "OpaliaCore" */);
 			preferredProjectObjectVersion = 77;

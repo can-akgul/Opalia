@@ -107,6 +107,7 @@ struct PillPicker<Value: Hashable>: View {
                         .font(.rounded(compact ? 14 : 16, .bold))
                         .foregroundStyle(selection == option.value ? Color.night : .muted)
                         .lineLimit(1)
+                        .fixedSize(horizontal: compact, vertical: false) // dar satırda kısalan başka bir metin olsun
                         .padding(.horizontal, compact ? 13 : 4)
                         .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 36 : 40)
                         .background {

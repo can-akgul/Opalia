@@ -50,7 +50,7 @@
 - Seri: haftada bir boş gün affedilir.
 
 ## Genel
-- Türkçe ve İngilizce. (Prototip yalnızca Türkçe.)
+- Türkçe ve İngilizce. Telefon Türkçeyse Türkçe, değilse İngilizce açılır. (Prototip yalnızca Türkçe.)
 - İlk sürüm ücretsiz.
 - Eşleşme bitince yeni paylaşım durur, eski Ortak Küreler arşivde kalır.
 - Yalnızca iPhone, dikey, koyu görünüm.

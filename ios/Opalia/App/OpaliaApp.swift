@@ -9,6 +9,7 @@ struct OpaliaApp: App {
             RootView(app: app, router: app.router)
                 .preferredColorScheme(.dark)
                 .tint(.gold)
+                .environment(\.locale, .app)
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         }
     }

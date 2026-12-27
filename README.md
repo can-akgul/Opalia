@@ -28,9 +28,9 @@ When the month changes, the page curls up and over the rings.
 ### Library: Dome
 Every orb in a glass dome, with physics. Shake it, zoom in, line the orbs up as a constellation, or tap one to open its day.
 
-| Dome | Constellation |
-|---|---|
-| ![](docs/screenshots/10-dome.jpg) | ![](docs/screenshots/11-constellation.jpg) |
+| Year | Month | Constellation |
+|---|---|---|
+| ![](docs/screenshots/10-dome.jpg) | ![](docs/screenshots/20-dome-month.jpg) | ![](docs/screenshots/11-constellation.jpg) |
 
 ### Library: Potions
 12 built-in emotions, 5 palettes and your own potions.
@@ -42,9 +42,16 @@ Every orb in a glass dome, with physics. Shake it, zoom in, line the orbs up as 
 ### Profile and pairing
 Streak, unlocked textures, pairing and settings.
 
-| Profile | Settings | Veiled partner orb | English |
+| Profile | Settings | Veiled partner orb |
+|---|---|---|
+| ![](docs/screenshots/14-profile.jpg) | ![](docs/screenshots/15-settings.jpg) | ![](docs/screenshots/16-partner-veiled.jpg) |
+
+### Languages
+Turkish on Turkish phones, English everywhere else.
+
+| Calendar | Dome | Palettes | Day panel |
 |---|---|---|---|
-| ![](docs/screenshots/14-profile.jpg) | ![](docs/screenshots/15-settings.jpg) | ![](docs/screenshots/16-partner-veiled.jpg) | ![](docs/screenshots/17-english.jpg) |
+| ![](docs/screenshots/en-calendar.jpg) | ![](docs/screenshots/en-dome-month.jpg) | ![](docs/screenshots/en-palettes.jpg) | ![](docs/screenshots/en-day-panel.jpg) |
 
 The streak, orbs and partner in these screenshots are sample data. A normal launch starts empty, and entries stay on that phone. Screenshots are taken by the `ios/OpaliaUITests` tour on an iPhone 16 Pro simulator in GitHub Actions.
 

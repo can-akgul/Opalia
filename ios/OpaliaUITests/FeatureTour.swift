@@ -8,7 +8,7 @@ final class FeatureTour: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
     private func launch(_ options: String..., language: String = "tr") {
-        app.launchArguments = options + ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "tr" ? "tr_TR" : "en_US"]
+        app.launchArguments = options + ["-AppleLanguages", "(\(language))", "-AppleLocale", ["tr": "tr_TR", "de": "de_DE"][language] ?? "en_US"]
         app.launch()
     }
 
@@ -130,6 +130,21 @@ final class FeatureTour: XCTestCase {
         capture("11-constellation", after: 3)
     }
 
+    func testMonthlyDome() {
+        launch("-demo", "-demoToday")
+        tap("tab-library")
+        app.buttons["Fanus"].tap()
+        app.buttons["Ay"].tap()
+        capture("20-dome-month", after: 4)
+        let pill = app.buttons["Tümü"].frame.width
+        app.buttons["Önceki"].tap()
+        XCTAssertEqual(app.buttons["Tümü"].frame.width, pill, accuracy: 1, "Kapsam düğmeleri kısalmamalı")
+        capture("21-dome-previous-month", after: 4)
+        let previous = Calendar.current.date(byAdding: .month, value: -1, to: Calendar.current.dateInterval(of: .month, for: .now)!.start)!
+        let title = previous.formatted(.dateTime.month(.abbreviated).locale(Locale(identifier: "tr_TR")))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch.exists, "Önceki aya geçmeli")
+    }
+
     func testPotions() {
         launch("-demo")
         tap("tab-library")
@@ -165,9 +180,34 @@ final class FeatureTour: XCTestCase {
         capture("16-partner-veiled", after: 1.2)
     }
 
+    // MARK: Dil
+
     func testEnglish() {
-        launch("-demo", language: "en")
+        launch("-demo", "-demoToday", "-demoPairing", "poured", language: "en")
+        tap("tab-library")
+        capture("en-calendar", after: 1.5)
+        app.buttons["Dome"].tap()
+        app.buttons["Month"].tap()
+        capture("en-dome-month", after: 4)
+        app.buttons["Potions"].tap()
+        tap("open-palettes")
+        capture("en-palettes", after: 1.2)
+        tap("close-panel")
+        tap("tab-profile")
+        capture("en-profile", after: 1.5)
+        tap("tab-today")
+        tap("orb")
+        capture("en-day-panel", after: 1.2)
+    }
+
+    /// Türkçe olmayan her telefonda metinler de tarihler de İngilizce olmalı.
+    func testOtherLanguagesFallBackToEnglish() {
+        launch("-demo", language: "de")
         XCTAssertTrue(app.staticTexts["How did today feel?"].waitForExistence(timeout: 8))
+        let month = Date.now.formatted(.dateTime.month(.wide).locale(Locale(identifier: "en_DE")))
+        let weekday = Date.now.formatted(.dateTime.weekday(.wide).locale(Locale(identifier: "en_DE")))
+        let header = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", month, weekday)).firstMatch
+        XCTAssertTrue(header.exists, "Tarih İngilizce olmalı")
         capture("17-english")
     }
 }
