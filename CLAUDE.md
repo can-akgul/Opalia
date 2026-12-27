@@ -6,10 +6,10 @@ iOS native (Swift / SwiftUI) görsel duygu günlüğü: kullanıcı iksir şişe
 
 ## Aşama kapıları (REFERENCE.md, Bölüm 0)
 1. Soru ve netleştirme (bitti, bkz. `docs/DECISIONS.md`)
-2. Tasarım çıktısı ve geri bildirim  ← şu anki aşama, `prototype/` altındaki HTML prototip
-3. Geliştirme
+2. Tasarım çıktısı ve geri bildirim (bitti, `prototype/` altındaki HTML prototip)
+3. Geliştirme  ← şu anki aşama, `ios/`. Kullanıcı 27 Aralık 2026'da Swift'e geçişi onayladı.
 
-Kullanıcı tasarımı açıkça "başla / onaylıyorum" diyerek onaylamadan üretim kodu yazma. Aşama değişince bu bölümü güncelle.
+Widget'lar şimdilik kapsam dışı.
 
 **Kararlar: `docs/DECISIONS.md`.** REFERENCE.md ile çelişirse kararlar geçerlidir.
 

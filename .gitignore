@@ -31,3 +31,10 @@ fastlane/test_output/
 
 # Claude Code (local)
 .claude/settings.local.json
+
+# Swift / Xcode
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcresult
