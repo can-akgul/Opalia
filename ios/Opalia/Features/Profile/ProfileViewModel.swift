@@ -28,7 +28,6 @@ final class ProfileViewModel {
     var monthLook: OrbLook? { store.journal.monthSummary(store.today.monthKey)?.look }
     var streak: Int { store.streak }
     var orbCount: Int { store.journal.count }
-    var hasRestDay: Bool { store.journal.hasRestDay(today: store.today) }
     func isUnlocked(_ texture: OrbTexture) -> Bool { store.isUnlocked(texture) }
 
     var nextTexture: (texture: OrbTexture, daysLeft: Int, progress: Double)? {

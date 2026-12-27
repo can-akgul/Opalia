@@ -13,8 +13,8 @@ public enum SampleJournal {
         for number in start.number..<today.number {
             let day = DayKey(number: number), age = today.number - number
             if random.unit() < 0.16 { mood = moods[Int(random.unit() * Double(moods.count))] }
-            // Son iki hafta kesintisiz bir seri ve tek boş gün içerir.
-            if age == 4 || (14...17).contains(age) { continue }
+            // Son iki hafta kesintisiz bir seridir.
+            if (14...17).contains(age) { continue }
             if age > 17 {
                 if run > 22 { run = 0; continue }
                 if random.unit() < 0.05 { continue }

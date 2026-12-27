@@ -1,7 +1,7 @@
 import XCTest
 @testable import OpaliaCore
 
-/// Seri kuralları: haftada bir boş gün affedilir, bugün boşken seri kırılmaz.
+/// Seri kuralları: tek boş gün seriyi bitirir, bugün boşken seri kırılmaz.
 final class StreakTests: XCTestCase {
     private let today = Fixture.today
 
@@ -10,14 +10,16 @@ final class StreakTests: XCTestCase {
         XCTAssertEqual(Fixture.journal(daysAgo: 0...5).streak(today: today), 6)
     }
 
-    func testTwoGapsInOneWeekBreakIt() {
-        // Bugün pazar: 1 ve 3 gün öncesi aynı haftada.
-        XCTAssertEqual(Fixture.journal(daysAgo: [0, 2, 4, 5]).streak(today: today), 2)
+    func testOneMissedDayEndsIt() {
+        XCTAssertEqual(Fixture.journal(daysAgo: [0, 2, 3, 4]).streak(today: today), 1)
+        XCTAssertEqual(Fixture.journal(daysAgo: [2, 3, 4]).streak(today: today), 0, "Dün unutulduysa seri bitmiştir")
     }
 
-    func testOneGapInEachWeekIsForgiven() {
-        // 3 gün önce perşembe, 10 gün önce önceki perşembe.
-        XCTAssertEqual(Fixture.journal(daysAgo: (0..<14).filter { $0 != 3 && $0 != 10 }).streak(today: today), 12)
+    func testDeletingADayCutsIt() {
+        var journal = Fixture.journal(daysAgo: 0..<10)
+        journal.delete(today - 4)
+        XCTAssertEqual(journal.streak(today: today), 4)
+        XCTAssertEqual(journal.bestStreak(today: today), 5)
     }
 
     func testStreakStopsAtTheFirstRecord() {
@@ -49,12 +51,5 @@ final class StreakTests: XCTestCase {
             let highest = (0..<50).map { journal.streak(today: today - $0) }.max()!
             XCTAssertEqual(journal.bestStreak(today: today), highest)
         }
-    }
-
-    func testRestDay() {
-        XCTAssertTrue(Journal().hasRestDay(today: today))
-        XCTAssertTrue(Fixture.journal(daysAgo: 1...6).hasRestDay(today: today))
-        XCTAssertFalse(Fixture.journal(daysAgo: [1, 2, 3, 5, 6]).hasRestDay(today: today))
-        XCTAssertTrue(Fixture.journal(daysAgo: [1, 2]).hasRestDay(today: today), "İlk kayıttan önceki günler boş sayılmaz")
     }
 }
