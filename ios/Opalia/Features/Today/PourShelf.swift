@@ -5,6 +5,8 @@ import SwiftUI
 struct PourShelf: View {
     let model: TodayViewModel
     @Binding var frames: [String: CGRect]
+    /// İlk kürede ilk şişe nefes alır; anlatım sürerken yeri parmak gösterir.
+    var showsHint = true
     /// İlk karede de doğru olmalı; yoksa raf açılırken boy değiştirir.
     @State private var width = UIScreen.main.bounds.width
     @State private var pressed: String?
@@ -17,7 +19,7 @@ struct PourShelf: View {
             ForEach(Array(stride(from: 0, to: potions.count, by: columns)), id: \.self) { start in
                 ShelfTier(items: Array(potions[start..<min(potions.count, start + columns)]), columns: columns, bottleWidth: bottleWidth, title: \.name,
                           glow: { model.airbornePotion == $0.id ? nil : Color($0.color) }) { potion in
-                    bottle(potion, width: bottleWidth, isHint: model.isFirstOrb && potion == potions.first)
+                    bottle(potion, width: bottleWidth, isHint: showsHint && model.isFirstOrb && potion == potions.first)
                 }
             }
         }

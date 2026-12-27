@@ -169,6 +169,12 @@ final class PourScene {
         sparks.removeAll { $0.life <= 0 }
     }
 
+    /// Bir cevap ya da başarı: küre bir an ışıldar, etrafa altın toz saçılır.
+    func celebrate() {
+        glow = 1
+        emit(22, at: center, color: HexColor(0xFFDF8E), speed: 150)
+    }
+
     // MARK: Kayıt uçuşu
 
     private struct Flight {

@@ -18,6 +18,12 @@
 - Geri al: dokununca bir adım, basılı tutunca onayla sıfırlar.
 - 00:00'da kaydedilmemiş döküm başladığı güne otomatik kaydedilir ve kilitlenir. (iOS'ta var, prototipte yok.)
 
+## İlk açılış
+- `REFERENCE.md` yazısız bir açılış istiyordu; kullanıcı 28 Aralık 2026'da soru soran, öğretici bir açılış istedi. Hesap ve üyelik yine yok.
+- Önce ad, sonra yaş sorulur; ikisi de geçilebilir. Yalnızca cihazda durur, partnere gitmez. Yaş doğum yılı olarak saklanır ve şimdilik hiçbir yerde kullanılmaz. Ad, sorularda ve Bugün ekranında geçer, Profil'den değiştirilir.
+- Sonra ilk küre gerçek döküm ekranında birlikte doldurulur: ilk duygu, ikinci duygu, karıştırma, kaydetme. Adımlar düğmeyle değil, hareket yapılınca ilerler; ikinci duygu ve karıştırma geçilebilir. Vazgeçmek anlatımı bitirir.
+- Yarıda kapanırsa kaldığı yerden sürer, arşivinde küre olan kullanıcıya hiç gösterilmez.
+
 ## Duygu ve renk
 - 12 varsayılan duygu: Neşe, Heyecan, Umut, Sevgi, Gurur, Huzur, Odak, Yorgun, Özlem, Üzgün, Kaygı, Öfke. Tonlar ve gerekçeler: `prototype/js/palette.js`.
 - "Sakin", Huzur ile birleşti. "Dalgın / Melankoli", Özlem ve Üzgün olarak ayrıldı.

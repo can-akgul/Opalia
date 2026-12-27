@@ -68,6 +68,11 @@ final class ProfileViewModel {
 
     // MARK: Ayarlar
 
+    var name: String {
+        get { store.settings.person.name }
+        set { store.update { $0.person.name = String(newValue.prefix(Person.nameLimit)) } }
+    }
+
     var isSoundOn: Bool {
         get { store.settings.isSoundOn }
         set {

@@ -287,6 +287,40 @@
         }
       }
     },
+    "Adın": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your name"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adın"
+          }
+        }
+      }
+    },
+    "Adın ve yaşın yalnızca bu telefonda kalır.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your name and age never leave this phone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adın ve yaşın yalnızca bu telefonda kalır."
+          }
+        }
+      }
+    },
     "Arka plan": {
       "extractionState": "manual",
       "localizations": {
@@ -436,6 +470,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Başarmanın dik duruşu, kendine saygı"
+          }
+        }
+      }
+    },
+    "Başlayalım": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let's begin"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlayalım"
           }
         }
       }
@@ -712,6 +763,23 @@
         }
       }
     },
+    "Bu kadar yeter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's enough"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kadar yeter"
+          }
+        }
+      }
+    },
     "Bu kod bulunamadı": {
       "extractionState": "manual",
       "localizations": {
@@ -746,6 +814,40 @@
         }
       }
     },
+    "Bugün hissettiklerin renk olup bu kürede toplanacak.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you felt today turns into colour and gathers in this orb."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün hissettiklerin renk olup bu kürede toplanacak."
+          }
+        }
+      }
+    },
+    "Bugün nasıl hissettin, %@?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How did today feel, %@?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün nasıl hissettin, %@?"
+          }
+        }
+      }
+    },
     "Bugün nasıl hissettin?": {
       "extractionState": "manual",
       "localizations": {
@@ -776,6 +878,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bugün neler oldu?"
+          }
+        }
+      }
+    },
+    "Bugüne karışan ne varsa onu da dök.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour in whatever else was part of today."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugüne karışan ne varsa onu da dök."
           }
         }
       }
@@ -878,6 +997,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Derin Gece"
+          }
+        }
+      }
+    },
+    "Devam": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devam"
           }
         }
       }
@@ -1120,6 +1256,23 @@
         }
       }
     },
+    "En çok ne hissettin?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What did you feel most?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En çok ne hissettin?"
+          }
+        }
+      }
+    },
     "Eşleş": {
       "extractionState": "manual",
       "localizations": {
@@ -1235,6 +1388,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gece ormanı"
+          }
+        }
+      }
+    },
+    "Geç": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geç"
           }
         }
       }
@@ -1426,6 +1596,40 @@
         }
       }
     },
+    "Hadi %@, ilk küremizi birlikte dolduralım": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come on %@, let's fill our first orb together"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hadi %@, ilk küremizi birlikte dolduralım"
+          }
+        }
+      }
+    },
+    "Hadi, ilk küremizi birlikte dolduralım": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let's fill our first orb together"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hadi, ilk küremizi birlikte dolduralım"
+          }
+        }
+      }
+    },
     "Hafif yağmur": {
       "extractionState": "manual",
       "localizations": {
@@ -1575,6 +1779,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hazırlanamadı"
+          }
+        }
+      }
+    },
+    "Her gün yenisini doldurursun, haftan yukarıda birikir.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill a new one each day and watch your week gather above."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her gün yenisini doldurursun, haftan yukarıda birikir."
           }
         }
       }
@@ -1800,6 +2021,23 @@
         }
       }
     },
+    "Kaydet’e dokun, bugünün yerine uçsun.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Save and watch it fly to today."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydet’e dokun, bugünün yerine uçsun."
+          }
+        }
+      }
+    },
     "Kaygı": {
       "extractionState": "manual",
       "localizations": {
@@ -1830,6 +2068,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kayıt silindi"
+          }
+        }
+      }
+    },
+    "Kaç yaşındasın?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How old are you?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaç yaşındasın?"
           }
         }
       }
@@ -2004,6 +2259,23 @@
         }
       }
     },
+    "Küren hazır": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your orb is ready"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Küren hazır"
+          }
+        }
+      }
+    },
     "Küren seni bekliyor.": {
       "extractionState": "manual",
       "localizations": {
@@ -2068,6 +2340,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kütüphane"
+          }
+        }
+      }
+    },
+    "Memnun olduk, %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nice to meet you, %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memnun olduk, %@."
+          }
+        }
+      }
+    },
+    "Merhaba.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hello."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merhaba."
           }
         }
       }
@@ -2174,6 +2480,23 @@
         }
       }
     },
+    "O şişeye basılı tut, küreye dökülsün.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press and hold that bottle to pour it in."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O şişeye basılı tut, küreye dökülsün."
+          }
+        }
+      }
+    },
     "Odak": {
       "extractionState": "manual",
       "localizations": {
@@ -2272,6 +2595,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Parlak Cam"
+          }
+        }
+      }
+    },
+    "Parmağını kürenin üstünde gezdir.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move your finger over the orb."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parmağını kürenin üstünde gezdir."
           }
         }
       }
@@ -2548,6 +2888,23 @@
         }
       }
     },
+    "Sana nasıl seslenelim?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What should we call you?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sana nasıl seslenelim?"
+          }
+        }
+      }
+    },
     "Sen": {
       "extractionState": "manual",
       "localizations": {
@@ -2748,6 +3105,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Takımyıldızı"
+          }
+        }
+      }
+    },
+    "Tamam": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Got it"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamam"
           }
         }
       }
@@ -2969,6 +3343,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yalnızca cihazında"
+          }
+        }
+      }
+    },
+    "Yanına bir duygu daha": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add one more feeling"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yanına bir duygu daha"
+          }
+        }
+      }
+    },
+    "Yaşın": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your age"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaşın"
           }
         }
       }
@@ -3313,6 +3721,40 @@
         }
       }
     },
+    "İlk küren yerinde": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first orb is home"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk küren yerinde"
+          }
+        }
+      }
+    },
+    "İlk küren yerinde, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first orb is home, %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk küren yerinde, %@"
+          }
+        }
+      }
+    },
     "İlk küreni döktüğünde evrenin dolmaya başlayacak": {
       "extractionState": "manual",
       "localizations": {
@@ -3347,6 +3789,23 @@
         }
       }
     },
+    "İsteğe bağlı": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İsteğe bağlı"
+          }
+        }
+      }
+    },
     "İçe çöken ağırlık, derin su": {
       "extractionState": "manual",
       "localizations": {
@@ -3360,6 +3819,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "İçe çöken ağırlık, derin su"
+          }
+        }
+      }
+    },
+    "Şimdi karıştır": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now stir it"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdi karıştır"
           }
         }
       }
