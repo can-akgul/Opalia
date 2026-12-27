@@ -77,14 +77,7 @@ final class CalendarViewModel {
     /// Bu ay için içinde bulunulan hafta, geçmiş aylar için ayın son haftası.
     private var weekAnchor: DayKey { month == today.monthKey ? today : month.last }
 
-    var weekSummary: PeriodSummary? {
-        guard let summary = journal.weekSummary(containing: weekAnchor) else { return nil }
-        let week = weekAnchor.week
-        return PeriodSummary(kind: .week, period: "\(week.lowerBound.shortName) – \(week.upperBound.shortName)", summary: summary, looks: journal.records(in: week).map(\.look))
-    }
-
-    var monthSummary: PeriodSummary? {
-        guard let summary = journal.monthSummary(month) else { return nil }
-        return PeriodSummary(kind: .month, period: month.title, summary: summary, looks: journal.records(in: month.days).map(\.look))
-    }
+    var weekSummary: PeriodSummary? { .week(containing: weekAnchor, in: journal) }
+    var monthSummary: PeriodSummary? { .month(month, in: journal) }
+    var yearSummary: PeriodSummary? { .year(month.year, in: journal) }
 }

@@ -1,0 +1,23 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saves the pictures and videos you share from your orbs to your photo library."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kürelerinden paylaştığın görsel ve videoları fotoğraf arşivine kaydeder."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

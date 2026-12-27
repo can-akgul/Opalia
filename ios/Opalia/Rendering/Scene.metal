@@ -69,6 +69,20 @@ vertex LineVertex constellationVertex(uint id [[vertex_id]], constant float4 *po
 
 fragment float4 constellationFragment(LineVertex in [[stage_in]]) { return float4(float3(1., .89, .63) * in.opacity, in.opacity); }
 
+// MARK: Film katmanı
+
+struct PictureVertex { float4 position [[position]]; float2 uv; };
+
+vertex PictureVertex pictureVertex(uint id [[vertex_id]]) {
+    float2 corner = quadCorner(id);
+    return { float4(corner, 0., 1.), float2(corner.x, -corner.y) * .5 + .5 };
+}
+
+fragment float4 pictureFragment(PictureVertex in [[stage_in]], texture2d<float> picture [[texture(0)]], constant float &opacity [[buffer(0)]]) {
+    constexpr sampler s(filter::linear, address::clamp_to_edge);
+    return picture.sample(s, in.uv) * opacity;
+}
+
 // MARK: Takvim yaprağı
 
 struct CurlVertex { float4 position [[position]]; float2 uv; float light; float facing; float behind; };

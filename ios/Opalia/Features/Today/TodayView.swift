@@ -4,6 +4,7 @@ import SwiftUI
 struct TodayView: View {
     @Bindable var model: TodayViewModel
     let router: AppRouter
+    let recap: RecapViewModel
     let isPaired: Bool
     let partnerIsWaiting: Bool
 
@@ -27,6 +28,15 @@ struct TodayView: View {
                     .padding(.top, 14)
                     .opacity(model.phase == .pouring ? 0.25 : 1)
                     .allowsHitTesting(model.phase != .pouring)
+                if model.phase != .pouring, let offer = recap.offer {
+                    RecapBanner(offer: offer) {
+                        router.summary = offer
+                        recap.finish()
+                    } onDismiss: { withAnimation(.spring(duration: 0.35)) { recap.finish() } }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 16)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
                 stage
                 if model.phase == .pouring {
                     PourShelf(model: model, frames: $bottleFrames).transition(.move(edge: .bottom).combined(with: .opacity))

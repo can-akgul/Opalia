@@ -1,4 +1,5 @@
 import Foundation
+import OpaliaCore
 
 /// Ekran görüntüsü ve testler için başlatma seçenekleri. Örnek veri bellekte kalır, kullanıcının arşivine dokunmaz.
 struct LaunchOptions {
@@ -12,11 +13,14 @@ struct LaunchOptions {
     var pairing: Pairing?
     /// `-empty`: ilk açılıştaki gibi boş, geçici arşiv.
     var startsEmpty = false
+    /// `-demoDate 2027-01-01`: örnek arşivi başka bir günde açar.
+    var demoDay: DayKey?
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         usesDemoData = arguments.contains("-demo")
         fillsToday = arguments.contains("-demoToday")
         startsEmpty = arguments.contains("-empty")
         if let index = arguments.firstIndex(of: "-demoPairing"), index + 1 < arguments.count { pairing = Pairing(rawValue: arguments[index + 1]) }
+        if usesDemoData, let index = arguments.firstIndex(of: "-demoDate"), index + 1 < arguments.count { demoDay = DayKey(string: arguments[index + 1]) }
     }
 }

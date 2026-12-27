@@ -96,9 +96,12 @@ struct CalendarView: View {
     // MARK: Özetler
 
     private var summaries: some View {
-        HStack(spacing: 14) {
-            summary(model.weekSummary, title: "Haftanın Küresi", id: "week-summary")
-            summary(model.monthSummary, title: "Ayın Küresi", id: "month-summary")
+        VStack(spacing: 18) {
+            HStack(spacing: 14) {
+                summary(model.weekSummary, title: "Haftanın Küresi", id: "week-summary")
+                summary(model.monthSummary, title: "Ayın Küresi", id: "month-summary")
+            }
+            summary(model.yearSummary, title: "Yılın Küresi", id: "year-summary")
         }
         .padding(.horizontal, 20)
     }

@@ -49,6 +49,12 @@
 - Özet küreler ilk kayıttan itibaren canlı büyür. Her gün eşit ağırlıktadır; kürede en baskın 4 duygu görünür, kalanı çubukta "Diğer" olur.
 - Seri: haftada bir boş gün affedilir.
 
+## Dönem sonu ve paylaşım
+- Ay ya da yıl bitince (son gün dolunca veya sonraki ayın ilk haftasında) Bugün ekranında o dönemin küresi önerilir. Bir kez açılan ya da kapatılan öneri geri gelmez; özet takvimin altında kalır. Ay için en az 3, yıl için en az 20 küre gerekir. Yıl aydan önce önerilir.
+- Takvimin altında Yılın Küresi de var; yıllık takvim görünümü yine yok.
+- Dört çıktı: hikâye kartı, arka plan (telefonun kendi boyu, yazısız, küre saatin altında), poster (dönemin bütün küreleri gökada dizilişinde, 2400 × 3600) ve video (küreler fanusa düşer, başı ile sonu birleşir, 1080 × 1920, sessiz).
+- Hepsi telefonda üretilir. Not, fotoğraf ve gün bilgisi hiçbirine girmez.
+
 ## Genel
 - Türkçe ve İngilizce. Telefon Türkçeyse Türkçe, değilse İngilizce açılır. (Prototip yalnızca Türkçe.)
 - İlk sürüm ücretsiz.

@@ -25,6 +25,13 @@ When the month changes, the page curls up and over the rings.
 |---|---|---|---|
 | ![](docs/screenshots/06-calendar.jpg) | ![](docs/screenshots/07-calendar-flip.jpg) | ![](docs/screenshots/08-month-summary.jpg) | ![](docs/screenshots/09-share-card.jpg) |
 
+### Recap and sharing
+When a month or a year ends, its orb is ready on the Today screen. It opens a share studio with four outputs, all made on the phone: a 9:16 story card, a wallpaper in the phone's own size with room for the clock, a 2400 × 3600 poster with every orb of the period, and a short looping 1080 × 1920 video of the orbs dropping into the dome. Notes and photos are never included.
+
+| Offer | Orb of the Year | Wallpaper | Poster | Video |
+|---|---|---|---|---|
+| ![](docs/screenshots/28-recap-offer.jpg) | ![](docs/screenshots/29-year-orb.jpg) | ![](docs/screenshots/30-wallpaper-year.jpg) | ![](docs/screenshots/31-poster-year.jpg) | ![](docs/screenshots/32-video-year.jpg) |
+
 ### Library: Dome
 Every orb in a glass dome, with physics. Shake it, zoom in, line the orbs up as a constellation, or tap one to open its day.
 

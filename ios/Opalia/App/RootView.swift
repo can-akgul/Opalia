@@ -57,7 +57,7 @@ struct RootView: View {
             case .library:
                 LibraryView(app: app, router: router).transition(.opacity)
             case .today:
-                TodayView(model: app.today, router: router, isPaired: pair != nil, partnerIsWaiting: pair?.partnerToday != nil && app.store.todayRecord == nil).transition(.opacity)
+                TodayView(model: app.today, router: router, recap: app.recap, isPaired: pair != nil, partnerIsWaiting: pair?.partnerToday != nil && app.store.todayRecord == nil).transition(.opacity)
             case .profile:
                 ProfileView(model: app.makeProfile(), router: router).transition(.opacity)
             }
