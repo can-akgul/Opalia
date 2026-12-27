@@ -81,7 +81,7 @@ struct GuideOverlay: View {
             words(step, size: 20)
             HStack(spacing: 6) {
                 ForEach(lessons.indices, id: \.self) { index in
-                    Capsule().fill(index > current ? Color.white.opacity(0.2) : Color.gold.opacity(index == current ? 1 : 0.55)).frame(width: index == current ? 22 : 7, height: 7)
+                    dot(index, current)
                 }
                 Spacer()
                 if step.canSkip {
@@ -93,6 +93,11 @@ struct GuideOverlay: View {
             .frame(height: 30)
         }
         .modifier(GuideCard())
+    }
+
+    private func dot(_ index: Int, _ current: Int) -> some View {
+        let color: Color = index > current ? .white.opacity(0.2) : index == current ? .gold : .gold.opacity(0.55)
+        return Capsule().fill(color).frame(width: index == current ? 22 : 7, height: 7)
     }
 
     private var farewell: some View {

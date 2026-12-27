@@ -106,35 +106,39 @@ private struct AgeDial: View {
     private static let cell: CGFloat = 58, height: CGFloat = 74
 
     var body: some View {
-        let center = UIScreen.main.bounds.midX, cell = Self.cell
         ScrollView(.horizontal) {
             HStack(spacing: 0) {
-                ForEach(Array(OnboardingViewModel.ages), id: \.self) { value in
-                    Text(verbatim: "\(value)")
-                        .font(.rounded(22, .heavy))
-                        .foregroundStyle(value == age ? Color.gold : .muted)
-                        .frame(width: cell, height: Self.height)
-                        .visualEffect { content, proxy in
-                            let distance = abs(proxy.frame(in: .global).midX - center) / cell
-                            return content.scaleEffect(1 + max(0, 1 - distance) * 0.9).opacity(max(0, 1 - distance * 0.27))
-                        }
-                }
+                ForEach(Array(OnboardingViewModel.ages), id: \.self) { value in number(value) }
             }
             .scrollTargetLayout()
         }
         .scrollIndicators(.hidden)
-        .contentMargins(.horizontal, max(0, (width - cell) / 2), for: .scrollContent)
+        .contentMargins(.horizontal, max(0, (width - Self.cell) / 2), for: .scrollContent)
         .scrollTargetBehavior(.viewAligned)
-        .scrollPosition(id: Binding(get: { age }, set: { if let value = $0 { age = value } }), anchor: .center)
+        .scrollPosition(id: centered, anchor: .center)
         .frame(height: Self.height)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onGeometryChange(for: CGFloat.self) { proxy in proxy.size.width } action: { width = $0 }
         .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("age-dial")
         .accessibilityLabel(Text("Yaşın"))
         .accessibilityValue(Text(verbatim: "\(age)"))
-        .accessibilityAdjustableAction { direction in
-            let next = age + (direction == .increment ? 1 : -1)
-            if OnboardingViewModel.ages.contains(next) { age = next }
-        }
+        .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
+    }
+
+    private var centered: Binding<Int?> { Binding<Int?>(get: { age }, set: { if let value = $0 { age = value } }) }
+
+    private func step(_ change: Int) { if OnboardingViewModel.ages.contains(age + change) { age += change } }
+
+    private func number(_ value: Int) -> some View {
+        let center = UIScreen.main.bounds.midX, cell = Self.cell
+        return Text(verbatim: "\(value)")
+            .font(.rounded(22, .heavy))
+            .foregroundStyle(value == age ? Color.gold : Color.muted)
+            .frame(width: cell, height: Self.height)
+            .visualEffect { content, proxy in
+                let distance: CGFloat = abs(proxy.frame(in: .global).midX - center) / cell
+                let scale: CGFloat = 1 + max(0, 1 - distance) * 0.9, opacity: Double = max(0, 1 - Double(distance) * 0.27)
+                return content.scaleEffect(scale).opacity(opacity)
+            }
     }
 }
