@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Opalia küre prototipi</title>
-<meta name="claude:search" content="Interactive Turkish-language phone prototype of a space-themed mood journal. Hold a corked potion bottle to pour an emotion colour into a glass orb, stir it with a finger, then save the day. Includes a month and year calendar of orbs, a rotatable 3D glass dome of marbles, an emotion colour studio and a profile. Dark night-sky look, glossy marbled glass spheres.">
+<meta name="claude:search" content="Interactive Turkish-language phone prototype of a space-themed mood journal. Hold a corked potion bottle to pour an emotion colour into a glass orb, stir it with a finger, then save the day. The library holds a spiral-bound paper calendar whose pages flip over the back, a rotatable 3D glass dome of marbles and tiered glass shelves of potions. Night sky, real-time 3D glass bottles and orbs.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
 <link rel="stylesheet" href="css/app.css">
@@ -19,29 +19,29 @@
     <canvas id="sky" aria-hidden="true"></canvas>
 
     <section class="screen home" id="home">
-      <header class="top"><button class="round leave" id="leave" aria-label="Dökümden çık"></button><h2 id="date"></h2><div class="right" id="topright"></div></header>
+      <header class="top"><h2 id="date"></h2><div class="right" id="topright"></div></header>
       <div class="week" id="week"></div>
       <div class="stage" id="stage">
-        <div class="halo" id="halo"></div>
+        <div class="halo" id="halo"></div><div class="pool" id="pool"></div>
         <canvas id="orb" role="img" aria-label="Günün küresi"></canvas>
         <div class="flying" id="flying"></div>
-        <div class="tools" id="tools">
-          <button class="round" id="undo" aria-label="Son adımı geri al, basılı tutunca sıfırla"></button>
-          <div class="confirm" id="wipe" hidden><span>Küre boşalsın mı?</span><button id="wipeNo">Vazgeç</button><button id="wipeYes" class="danger">Boşalt</button></div>
-        </div>
         <button class="orbhit" id="orbhit" aria-label="Bugünün küresini aç"></button>
-        <div class="caption"><span class="pill" id="pill" aria-live="polite"></span><p id="mixline"></p></div>
+        <div class="caption" id="caption" aria-live="polite"></div>
       </div>
-      <div class="quick" id="quick"></div>
+      <div class="shelf" id="shelf"></div>
+      <div class="act" id="act">
+        <button class="round" id="leave" aria-label="Dökümden vazgeç"></button>
+        <button class="round" id="undo" aria-label="Son adımı geri al"></button>
+        <button class="gold" id="save">Kaydet</button>
+        <div class="confirm" id="wipe" hidden><span>Döktüklerin silinsin mi?</span><button id="wipeNo">Hayır</button><button id="wipeYes" class="danger">Sil</button></div>
+      </div>
       <div class="tip" id="tip" hidden></div>
-      <div class="shelf" id="shelf"><div class="media" id="media"></div><div class="rack"><div class="row" id="row"></div></div><p id="hint">Dökmek için şişeye basılı tut</p></div>
     </section>
 
-    <section class="screen cal" id="cal" hidden></section>
+    <section class="screen lib" id="lib" hidden></section>
     <section class="screen prof" id="prof" hidden></section>
     <nav class="tabs" id="tabs" aria-label="Sekmeler"></nav>
 
-    <section class="screen studio" id="studio" hidden></section>
     <div class="veil" id="veil" hidden></div>
     <section class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></section>
     <section class="overlay" id="overlay" role="dialog" aria-modal="true" hidden></section>

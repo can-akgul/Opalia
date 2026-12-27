@@ -70,7 +70,7 @@ export class Field {
   // Cam küre merceği: ortası hafif büyük görünür.
   reset() {
     for (let j = 0, k = 0; j < GRID; j++) for (let i = 0; i < GRID; i++) {
-      const x = (i / (GRID - 1) * 2 - 1) * EXT, y = (j / (GRID - 1) * 2 - 1) * EXT, l = 0.8 + 0.2 * (x * x + y * y);
+      const x = (i / (GRID - 1) * 2 - 1) * EXT, y = (j / (GRID - 1) * 2 - 1) * EXT, l = 0.66 + 0.34 * (x * x + y * y);
       this.warp[k++] = x * l; this.warp[k++] = y * l;
     }
     this.touched = false; this.version++;

@@ -79,7 +79,7 @@ export class Fanus {
     g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(cx, by + R * 0.17, bw * 1.25, R * 0.07, 0, 0, 7); g.fill();
     g.fillStyle = l; g.beginPath(); g.moveTo(cx - bw * 0.8, by - R * 0.06); g.lineTo(cx - bw, by + R * 0.12); g.quadraticCurveTo(cx, by + R * 0.24, cx + bw, by + R * 0.12); g.lineTo(cx + bw * 0.8, by - R * 0.06); g.fill();
     // Fanusun arkası
-    let b = g.createRadialGradient(cx, cy + R * 0.3, R * 0.1, cx, cy, R * 1.04); b.addColorStop(0, 'rgba(64,60,140,.34)'); b.addColorStop(0.8, 'rgba(24,30,84,.30)'); b.addColorStop(1, 'rgba(120,150,240,.28)');
+    let b = g.createRadialGradient(cx, cy + R * 0.3, R * 0.1, cx, cy, R * 1.04); b.addColorStop(0, 'rgba(120,130,150,.14)'); b.addColorStop(0.8, 'rgba(40,46,60,.22)'); b.addColorStop(1, 'rgba(170,184,210,.24)');
     g.fillStyle = b; g.beginPath(); g.arc(cx, cy, R * 1.03, 0, 7); g.fill();
     this.order.sort((i, j) => this.p[i * 3 + 2] - this.p[j * 3 + 2]);
     if (this.mix > 0.05) {
@@ -93,11 +93,11 @@ export class Fanus {
       const [x, y, s] = this.project(i * 3), r = this.rb * s * R * shrink * (i === this.sel ? 1.18 : 1), [ax, ay] = at.at(i), a = this.a[i], deep = 0.62 * (1 - (this.p[i * 3 + 2] + 1) / 2);
       const co = Math.cos(a) * d, si = Math.sin(a) * d; g.setTransform(co, si, -si, co, x * d, y * d); g.drawImage(at.canvas, ax, ay, S, S, -r, -r, r * 2, r * 2);
       g.setTransform(d, 0, 0, d, 0, 0); g.drawImage(at.canvas, gx, gy, S, S, x - r, y - r, r * 2, r * 2);
-      if (deep > 0.06) { g.fillStyle = `rgba(9,12,38,${deep})`; g.beginPath(); g.arc(x, y, r * 0.98, 0, 7); g.fill(); }
+      if (deep > 0.06) { g.fillStyle = `rgba(8,9,13,${deep})`; g.beginPath(); g.arc(x, y, r * 0.98, 0, 7); g.fill(); }
       if (i === this.sel) { g.strokeStyle = '#ffd97a'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r + 3.5, 0, 7); g.stroke(); g.strokeStyle = 'rgba(255,217,122,.3)'; g.lineWidth = 6; g.beginPath(); g.arc(x, y, r + 6, 0, 7); g.stroke(); }
     }
     // Fanus camı
-    b = g.createRadialGradient(cx, cy, R * 0.84, cx, cy, R * 1.03); b.addColorStop(0, 'rgba(190,212,255,0)'); b.addColorStop(0.75, 'rgba(190,212,255,.10)'); b.addColorStop(1, 'rgba(230,240,255,.42)');
+    b = g.createRadialGradient(cx, cy, R * 0.84, cx, cy, R * 1.03); b.addColorStop(0, 'rgba(214,224,240,0)'); b.addColorStop(0.75, 'rgba(214,224,240,.10)'); b.addColorStop(1, 'rgba(230,240,255,.42)');
     g.fillStyle = b; g.beginPath(); g.arc(cx, cy, R * 1.03, 0, 7); g.fill();
     g.strokeStyle = 'rgba(255,224,150,.75)'; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, cy, R * 1.03, 0, 7); g.stroke();
     g.save(); g.translate(cx - R * 0.46, cy - R * 0.60); g.rotate(-0.66); l = g.createLinearGradient(0, -R * 0.13, 0, R * 0.13); l.addColorStop(0, 'rgba(255,255,255,.55)'); l.addColorStop(1, 'rgba(255,255,255,.02)'); g.fillStyle = l; g.beginPath(); g.ellipse(0, 0, R * 0.34, R * 0.115, 0, 0, 7); g.fill(); g.restore();

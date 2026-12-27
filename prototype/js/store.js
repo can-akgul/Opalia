@@ -20,6 +20,7 @@ export const longDate = d => `${d.getDate()} ${MONL[d.getMonth()]}, ${DAYL[dow(d
 const hash = s => [...s].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
 export const seedOf = k => hash(k) % 100000 + 1;
 
+export const RACK = 14;
 const SAVE = 'opalia-proto-1';
 
 export class Store {
@@ -41,10 +42,10 @@ export class Store {
     for (const p of this.potions) if (!p.custom && !p.edited) p.hex = themed(EMOTIONS.find(e => e.id === p.id).hex, id);
     this.save();
   }
-  get shelf() { return this.potions.filter(p => !p.off); }
+  get shelf() { return this.potions.filter(p => !p.off).slice(0, RACK); } // döküm rafı kaydırılmaz, bu yüzden yeri sınırlıdır
   potion(id) { return this.potions.find(p => p.id === id); }
   addPotion(name, hex) {
-    const p = { id: 'ozel-' + Date.now().toString(36), name, hex, shape: this.potions.length % 4, custom: true, edited: false, off: false };
+    const p = { id: 'ozel-' + Date.now().toString(36), name, hex, shape: this.potions.length % 4, custom: true, edited: false, off: this.shelf.length >= RACK };
     this.potions.push(p); this.save(); return p;
   }
   /* ---------- kayıtlar ---------- */

@@ -1,6 +1,7 @@
 // Küre çizimi (WebGL2). iOS'ta aynı parça Metal shader olarak yazılacak.
 import { NOISE, GRID, EXT, MAX_COLORS, OFFSETS, noiseData, params, Field } from './field.js';
 import { hexToRgb } from './palette.js';
+import { ENV } from './light.js';
 
 const VS = `#version 300 es
 in vec2 a; out vec2 v; uniform vec4 uView; // yarı genişlik, yarı yükseklik, merkez kayması
@@ -21,6 +22,7 @@ const vec2 OFF[6] = vec2[6](${OFFSETS.map(o => `vec2(${o.map(n => n.toFixed(3)).
 
 float N(vec2 p){ return texture(uNoise,p).r; }
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+${ENV}
 mat2 R(float a){ float c=cos(a),s=sin(a); return mat2(c,s,-s,c); }
 
 // En baskın iki renk ve aralarındaki fark.
@@ -38,46 +40,50 @@ void pattern(vec2 p, out int i1, out int i2, out float gap, out vec2 uv){
   gap = uN>1 ? m1-m2 : .2;
 }
 // Gölge griye değil, rengin koyu ve soğuk haline iner.
-vec3 shade(vec3 c, float k){ vec3 d = c*c*vec3(.62,.5,.78)+vec3(.01,.008,.035); return k<1. ? mix(d,c,k) : mix(c,vec3(1.),(k-1.)*.8); }
+vec3 shade(vec3 c, float k){ k=max(k,-.05); vec3 d = c*c*vec3(.60,.56,.60)+vec3(.008,.009,.013); return k<1. ? mix(d,c,k) : mix(c,vec3(1.),(k-1.)*.8); }
 
-vec3 inside(vec2 p, float z){
-  vec2 b = p + .012*vec2(sin(uTime*.5+p.y*4.),cos(uTime*.43+p.x*4.));
-  int i1,i2,j1,j2; float g,gx; vec2 uv,u2;
-  pattern(b,i1,i2,g,uv);
+// Düz boya yerine ışık geçiren sıvı: k=0 derin ton, k=1 ışık almış ton. Ham renk biraz kırılır.
+vec3 tone(vec3 c, float k){ c=mix(vec3(dot(c,vec3(.30,.59,.11))),c,.88); return mix(c*mix(vec3(.84,.80,.86),vec3(1.),c), mix(c,vec3(1.,.96,.90),.20)*1.05, k); }
+
+// Cam kürenin içinden kırılarak, ters görünen küçük evren
+vec3 cosmos(vec2 q, float t){
+  vec2 w=vec2(N(q*.10+t*.0035),N(q*.10+vec2(.4,.7)-t*.003))-.5;
+  float a=N(q*.13+w*.30+t*.002), b=N(q*.21-w*.35+.37), c=N(q*.40+w*.2+.11);
+  vec3 col=vec3(.022,.026,.036);
+  col+=vec3(.17,.25,.38)*pow(smoothstep(.30,.74,a),1.4)*.95;
+  col+=vec3(.46,.40,.36)*pow(smoothstep(.40,.76,b),1.6)*.80;
+  col+=vec3(.22,.42,.48)*pow(smoothstep(.50,.82,a*.6+c*.4),2.)*.70;
+  col+=vec3(.80,.62,.38)*pow(smoothstep(.56,.84,b*.55+c*.45),2.)*.70;
+  return col*(.65+.7*c);
+}
+// Dört kollu yıldız parıltısı
+float glint(vec2 d, float s){ d/=s; float r=length(d); return exp(-r*r*7.)*1.2+exp(-abs(d.x)*26.)*exp(-abs(d.y)*3.2)*.8+exp(-abs(d.y)*26.)*exp(-abs(d.x)*3.2)*.8; }
+float stars(vec2 q, float k, float t){ vec2 s=q*k, id=floor(s), f=fract(s)-.5; float h=hash(id+k); if(h<.72) return 0.; vec2 o=(vec2(hash(id+3.1),hash(id+7.7))-.5)*.5; float tw=.35+.65*pow(.5+.5*sin(t*(.8+h*1.6)+h*50.),2.); return glint(f-o,.10+.34*pow(fract(h*31.),3.))*tw*(1.-smoothstep(.3,.5,max(abs(f.x),abs(f.y)))); }
+
+// Bir noktadaki kabarıklık: renk alanının ortası yüksek, sınırı çukur; üstünde ince ipek dalgası.
+float relief(vec2 b, int ref){ int i,j; float g; vec2 u; pattern(b,i,j,g,u); float h=smoothstep(0.,.085,g)*.075; return (i==ref?h:-h*.35)+.020*N(u*vec2(2.1,5.5)+.3); }
+// Işıksız renk + kabartma eğimi
+vec3 inside(vec2 p, out vec2 slope, out float metal){
+  vec2 b = p + .010*vec2(sin(uTime*.5+p.y*4.),cos(uTime*.43+p.x*4.));
+  int i1,i2; float g; vec2 uv; pattern(b,i1,i2,g,uv);
   float soft = uTex==1 ? .030 : max(.0045,uPx*.05);
   vec3 A=uCol[i1], B=uCol[i2];
-  float k = .5+.5*smoothstep(0.,soft,g);
-  vec3 c = sqrt(mix(B*B,A*A,k));
-  // Renk içindeki ipeksi damarlar
-  float silk = N(uv*vec2(2.1,5.5)+.3)+.5*N(uv*vec2(4.,13.)+.7);
-  float st = smoothstep(.5,1.05,silk);
-  float body = .60+.40*smoothstep(0.,.10,g) + (st-.42)*.55;
-  // Kabarık akışkan: kenarlardan ışığa bakan yüzleri parlat
-  vec2 e = vec2(.022,0.); 
-  float h0 = min(g,.09);
-  pattern(b+vec2(-.022,.026),j1,j2,gx,u2);
-  float h1 = j1==i1 ? min(gx,.09) : -min(gx,.05);
-  float rel = clamp((h0-h1)*9.,-1.,1.);
-  body += rel*.34;
-  c = shade(c,clamp(body,.12,1.42));
-  c += A*smoothstep(.55,1.,rel)*.16;
-  // Damar: renk sınırında ince opal ışıltı ya da altın
-  float vein = (1.-smoothstep(uTex==2?.016:0.,uTex==2?.021:.0075,g))*step(1.5,float(uN));
+  vec3 c = sqrt(mix(B*B,A*A,.5+.5*smoothstep(0.,soft,g)));
+  float silk = N(uv*vec2(2.1,5.5)+.3)+.5*N(uv*vec2(4.,13.)+.7), st=smoothstep(.5,1.05,silk);
+  float hs0=smoothstep(0.,.085,g); float h0=hs0*.075+.020*N(uv*vec2(2.1,5.5)+.3), e=.018;
+  slope = vec2(h0-relief(b+vec2(e,0.),i1), h0-relief(b+vec2(0.,e),i1))/e;
+  c = shade(c, .66+.38*hs0+(st-.45)*.42);           // sınırlar çukurda kaldığı için koyu
+  c = tone(c, smoothstep(.34,.66,N(uv*vec2(.8,1.5)+.23)));  // aynı rengin gölgeli ve ışık almış tonları
+  float vein = (1.-smoothstep(uTex==2?.016:0.,uTex==2?.021:.0075,g))*step(1.5,float(uN)); metal=0.;
   if(uTex==2){
-    float m = N(p*.7+uTime*.004)+.45*rel+.35*p.y;
-    vec3 au = mix(vec3(.72,.44,.10),vec3(1.,.80,.32),smoothstep(.15,.6,m)); au = mix(au,vec3(1.,.97,.8),smoothstep(.72,1.05,m));
-    float leaf = smoothstep(.655,.668,N(uv*vec2(2.2,7.)+.13))*smoothstep(.03,.06,g);
+    float leaf=smoothstep(.655,.668,N(uv*vec2(2.2,7.)+.13))*smoothstep(.03,.06,g);
     c = mix(c,c*.35,(1.-smoothstep(.018,.034,g))*step(1.5,float(uN))*.6);
-    c = mix(c,au,max(vein,leaf*.9));
-  } else c = mix(c, mix(vec3(1.),A,.35), vein*(uTex==1?.10:.38));
-  if(uTex==1){
-    float fr = N(p*1.9+.2)*.6+N(p*4.1)*.4;
-    c = mix(c, vec3(.86,.93,1.), .16+.30*smoothstep(.44,.66,fr)*(1.-z*.55)); c = mix(c, sqrt(c), .22);
-  }
-  // Yıldız tozu
-  vec2 s = p*11.; vec2 id=floor(s); float hs=hash(id+uA.xy*9.);
-  if(hs>.70){ vec2 d=fract(s)-.5-.55*(vec2(hash(id+3.),hash(id+7.))-.5);
-    float tw=.45+.55*sin(uTime*(.7+hs)+hs*40.); c += vec3(1.,.97,.9)*tw*smoothstep(.10*fract(hs*17.)+.03,0.,length(d))*.85; }
+    metal=max(vein,leaf*.9); c=mix(c,vec3(.86,.55,.16),metal);
+  } else c = mix(c, mix(vec3(1.),A,.35), vein*(uTex==1?.08:.26));
+  if(uTex==1){ float fr=N(p*1.9+.2)*.6+N(p*4.1)*.4; c=mix(c,vec3(.86,.93,1.),.22+.12*smoothstep(.40,.70,fr)); slope*=.35; }
+  vec2 s=p*11.; vec2 id=floor(s); float hs=hash(id+uA.xy*9.);
+  if(hs>.70){ vec2 d=fract(s)-.5-.55*(vec2(hash(id+3.),hash(id+7.))-.5); float tw=.45+.55*sin(uTime*(.7+hs)+hs*40.); c+=vec3(1.,.97,.9)*tw*smoothstep(.10*fract(hs*17.)+.03,0.,length(d))*.85; }
+  if(uPx<.02){ vec2 m=p*38.; vec2 mi=floor(m); float hm=hash(mi*.73+uA.yx*5.); if(hm>.86){ float tw=.5+.5*sin(uTime*(.5+hm)+hm*90.+p.x*6.); c+=mix(c,vec3(1.,.96,.88),.6)*tw*tw*smoothstep(.34,0.,length(fract(m)-.5))*.42; } } // sıvıda asılı ince sim
   return c;
 }
 
@@ -87,57 +93,57 @@ void main(){
   float surf = uLevel*2.06-1.03 + uSlosh*(.030*sin(p.x*7.+uTime*7.)+.022*sin(p.x*12.-uTime*9.)) + .10*uSlosh*p.x*sin(uTime*5.);
   if(uLevel>.995) surf=2.;
   if(uLevel<.004) surf=-2.;
-
   if(r<1.){
-    float z=sqrt(1.-r*r); vec3 n=vec3(p,z);
-    vec3 L=normalize(vec3(-.45,.68,.62));
-    float dif=max(dot(n,L),0.);
-    // Boş kristal: koyu saydam gövde, içinde toz
-    float neb=N(p*.35+uTime*.004)*.6+N(p*.8-uTime*.006)*.4;
-    vec3 ec=mix(vec3(.10,.13,.30),vec3(.36,.33,.68),smoothstep(.38,.68,neb));
-    float ea=.34+.20*(1.-z)+.13*neb;
-    if(uFrost>0.){ float fr=N(p*1.3)*.55+N(p*3.7)*.45; ec=mix(ec,mix(vec3(.38,.46,.64),vec3(.80,.88,.98),smoothstep(.40,.66,fr)),uFrost*.8); ea=mix(ea,.42+.22*(1.-z),uFrost); }
-    vec2 s=p*8.+vec2(uTime*.05,uTime*.09); vec2 id=floor(s); float hs=hash(id);
-    if(hs>.72&&uGloss>.5){ vec2 d=fract(s)-.5-.5*(vec2(hash(id+3.),hash(id+7.))-.5); float t=(.35+.65*sin(uTime*(.6+hs)+hs*30.))*smoothstep(.09,0.,length(d))*z; ec+=vec3(1.,.95,.85)*t*1.3; ea+=t*.6; }
-    vec3 c=ec; float a=ea;
+    float z=sqrt(1.-r*r); vec3 n=vec3(p,z), L=normalize(vec3(-.52,.60,.61));
+    float fres=pow(1.-z,3.2);
+    vec3 rf=env(vec3(2.*z*p,2.*z*z-1.)), bk=env(vec3(-p*1.3,-z));      // ön ve arka duvar yansıması
+    // Boş kristal: berrak cam, içinde az toz
+    vec2 rq=-p*(.55+1.15*pow(r,5.))/(.35+.65*z);                          // cam küre arkasını ters ve kenarda sıkışık gösterir
+    vec3 c=cosmos(rq*1.15+vec2(.3,.1)+vec2(sin(uTime*.21),cos(uTime*.17))*.10,uTime);
+    c*=1.-.45*smoothstep(.55,.97,r);
+    float lg=smoothstep(.30,.88,r)*(1.-.7*smoothstep(.92,1.,r))*smoothstep(.10,1.,dot(normalize(p+1e-4),normalize(vec2(.52,-.80))));
+    c+=vec3(.66,.73,.84)*lg*.30+vec3(1.,.88,.70)*pow(lg,5.)*.40;           // karşı kenarda odaklanan ışık
+    c+=bk*.10; float a=mix(.86,.97,r);
+    if(uGloss>.5&&uFrost<.5&&uPx<.03) c+=vec3(1.,.97,.92)*(stars(p*.9+p*z*.25+uTime*.006,4.5,uTime)+stars(p*1.1-p*z*.2-uTime*.004,9.,uTime+3.)*.7)*(.35+.65*z);
+    if(uFrost>0.){ float fr=N(p*1.3)*.55+N(p*3.7)*.45; c=mix(c,mix(vec3(.42,.50,.68),vec3(.82,.89,.98),smoothstep(.40,.66,fr)),uFrost*.7); a=mix(a,.34+.22*r*r,uFrost); }
+    // İnce film: sabun köpüğü gibi yön değiştikçe renk değiştiren opal kenar
+    vec3 film=.5+.5*cos(6.2832*(1.35*(1.-z)+.10*p.x-.12*p.y+.03*sin(uTime*.5)+vec3(0.,.33,.67))); film=mix(vec3(.80,.84,.90),film,.34);
     // Sıvının üst yüzeyi: hafif yukarıdan görünen elips
     float hw=sqrt(max(1.-surf*surf,.0001)), er=(p.x*p.x)/(hw*hw)+pow((p.y-surf)/(.085*hw),2.);
     float ln=1.-smoothstep(.3,1.7,abs(er-1.)/max(fwidth(er),1e-4));
     ln *= 1.-smoothstep(.09,.14,abs(p.y-surf)); // dolarken çizgi tüm sütuna yayılmasın
     bool lid = uN>0 && surf>-1. && surf<1. && er<1.;
     if(uN>0 && (p.y<surf || lid)){
-      vec3 q=inside(p,z);
-      float lit = mix(.20,1.10,smoothstep(-.25,.80,dot(n,L)));
-      lit *= 1.-.42*smoothstep(.72,1.,r);
-      q = shade(q, lit);
-      // Cam küre ışığı karşı kenara toplar: alttan gelen iç parıltı
-      float ca = smoothstep(.25,1.,r)*smoothstep(.1,1.,dot(normalize(p+1e-4),normalize(vec2(.5,-.8))));
-      q = mix(q, sqrt(clamp(q,0.,1.))*1.04, ca*.72);
-      q *= 1.+uGlow*.35;
-      if(lid){ q = mix(q, vec3(1.), .20+.10*p.x); }
-      if(uN>0 && surf<1.) q = mix(q, vec3(1.), ln*.5);
-      c=q; a=1.;
+      // Sıvı, kalın camın içinde daha küçük bir küredir
+      vec2 pi=p/.945; float ri=min(length(pi),1.), zi=sqrt(1.-ri*ri);
+      vec2 sway=vec2(sin(uTime*.42),.6*cos(uTime*.33))*.075;            // ortası kenardan fazla kayar: dönen küre hissi
+      vec2 sl; float me; vec3 raw=inside(min(1.,1./max(length(pi),1e-4))*pi+sway*zi,sl,me);
+      vec3 nb=normalize(vec3(pi,zi)+vec3(sl*.62,0.)*zi);
+      float nl=dot(nb,L), ns=dot(n,L);
+      float lit=mix(-.05,1.10,smoothstep(-.28,.95,nl*.62+ns*.38))*(1.-.66*smoothstep(.60,1.,ri));
+      vec3 q=shade(raw,lit);
+      // Karşı kenarda toplanan ışık: kürenin içinden geçip gelir
+      float ca=smoothstep(.40,.84,ri)*(1.-.8*smoothstep(.90,1.,ri))*smoothstep(.25,1.,dot(normalize(p+1e-4),normalize(vec2(.52,-.80))));
+      q=mix(q,raw*1.45+raw*raw*.25,ca*.88);
+      // Kıvrımların kendi parlaması: ışık kabartmada kırılır
+      vec3 rl=env(reflect(vec3(0.,0.,-1.),nb)); q+=max(rl-.42,0.)*(uTex==1?.05:.17)*zi; q=mix(q,rl*vec3(1.05,.78,.38)*.75+vec3(.86,.55,.16)*(.50+.62*max(nl,0.)),me);
+      q+=vec3(1.,.97,.92)*pow(max(ns,0.),5.)*.12;
+      q*=1.+uGlow*.35;
+      if(lid) q=mix(q,vec3(1.),.20+.10*p.x);
+      if(surf<1.) q=mix(q,vec3(1.),ln*.5);
+      float wall=smoothstep(.935,.950,r);                                // cam et kalınlığı
+      c=mix(q,q*.32+vec3(.10,.11,.13)+raw*.14,wall); a=1.;
     }
     if(uGloss>1.5){ c=vec3(0.); a=0.; } // yalnızca cam katmanı
     if(uGloss>.5){
-      // Kristal kabuk: çift kontur, pencere yansıması, alt hilal
-      float fres=pow(1.-z,2.6);
-      c = mix(c, vec3(.80,.90,1.), fres*.40); a=max(a,fres*.9);
-      float ring = smoothstep(.925,.945,r)*(1.-smoothstep(.955,.972,r));
-      float up = .5+.5*dot(normalize(p+1e-4),vec2(-.5,.86));
-      c += vec3(.95,.98,1.)*ring*(.10+.42*up); a=max(a,ring*(.3+.5*up));
-      float edge = smoothstep(.972,.996,r); c = mix(c, mix(c*.35,vec3(1.,.97,.90),.25+.60*up), edge*.75); a=max(a,edge*.85);
-      vec2 w = R(.62)*(p-vec2(-.40,.55)); w.y += w.x*w.x*.55;
-      float win = (1.-smoothstep(.82,1.02,length(w/vec2(.40,.150))));
-      win *= .30+.70*smoothstep(-.13,.13,w.y);
-      float sm = uTex==1?.42:1.;
-      c = mix(c, vec3(1.), win*.80*sm); a=max(a,win*.8);
-      vec2 w2=R(.62)*(p-vec2(-.70,.20)); float dot2=1.-smoothstep(.5,1.,length(w2/vec2(.062,.044)));
-      c = mix(c,vec3(1.),dot2*.72*sm); a=max(a,dot2*.8);
-      float cr = smoothstep(.80,.87,r)*(1.-smoothstep(.88,.925,r))*smoothstep(.55,.98,dot(normalize(p+1e-4),normalize(vec2(.62,-.78))));
-      c += vec3(.85,.93,1.)*cr*.42; a=max(a,cr*.5);
-    }
-    col = vec4(c*a,a)*cover;
+      float soft=uTex==1?.45:1.;
+      vec3 add=max(rf-.42,0.)*mix(.10,.50,smoothstep(.15,.75,p.y-p.x*.35+.25))*soft + rf*fres*.75*soft + mix(vec3(.80,.86,.95),film,.6)*fres*.42 + film*smoothstep(.55,.95,r)*(1.-smoothstep(.95,1.,r))*(uN>0?.05:.17);
+      float up=.5+.5*dot(normalize(p+1e-4),vec2(-.5,.86));
+      float ring=smoothstep(.925,.95,r)*(1.-smoothstep(.958,.978,r)); add+=vec3(.95,.98,1.)*ring*(.02+.24*up);
+      float cr=smoothstep(.80,.88,r)*(1.-smoothstep(.89,.93,r))*smoothstep(.60,.98,dot(normalize(p+1e-4),normalize(vec2(.62,-.78)))); add+=vec3(.9,.95,1.)*cr*.34;
+      if(uPx<.02){ float g1=glint(p-vec2(-.30,.63),.20+.03*sin(uTime*1.3))*(.55+.45*sin(uTime*.9)), g2=glint(p-vec2(.60,-.62),.15)*(.5+.5*sin(uTime*1.1+2.)); add+=vec3(1.,.98,.94)*(g1*.8+g2*.6); }
+      c=c*a+add*(1.-.35*c*a); a=clamp(max(a,max(add.r,max(add.g,add.b))),0.,1.); c=min(c,vec3(a)); col=vec4(c,a)*cover;
+    } else col=vec4(c*a,a)*cover;
   }
   // Döküm ağzı: üstte açılan altın halka
   if(uOpen>.01){

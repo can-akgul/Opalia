@@ -26,4 +26,5 @@ Bu depo Linux'ta açıldı; burada Swift ve Xcode yok. iOS derlemesi, simülatö
 
 ## Prototip
 Kütüphanesiz ES modülleri; derleme adımı yok. Çalıştırma: `python3 -m http.server -d prototype 8123`.
-`js/field.js` (renk alanı) ve `js/pour.js` (döküm) görünümden bağımsızdır ve Swift'e taşınacak mantıktır; `js/orbgl.js` içindeki shader Metal'e çevrilecek.
+`js/field.js` (renk alanı) ve `js/pour.js` (döküm) görünümden bağımsızdır ve Swift'e taşınacak mantıktır; `js/orbgl.js`, `js/bottlegl.js` ve ortak `js/light.js` içindeki shader'lar Metal'e çevrilecek. Gökyüzünü `js/sky.js` çizer.
+Ekran testlerinde aynı anda en fazla 3 tarayıcı çalıştır; yazılım GPU'su fazlasında zaman aşımına uğruyor.

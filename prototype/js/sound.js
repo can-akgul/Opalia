@@ -33,3 +33,8 @@ export function clink(v = 0.12, f = 2100) { if (!boot()) return; tone(f, 0, 0.35
 export function pop() { if (boot()) tone(320, 0, 0.09, 0.22, 'sine', 720); }
 export function chime() { if (boot()) [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { tone(f, i * 0.09, 1.3, 0.11); tone(f * 2, i * 0.09, 0.7, 0.03); }); }
 export function drop() { if (boot()) tone(480, 0, 0.12, 0.16, 'sine', 1150); }
+export function rustle() { // kâğıt hışırtısı
+  if (!boot()) return; const n = ac.sampleRate * 0.45, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) { const t = i / n; d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * t) ** 1.5 * (0.5 + 0.5 * Math.sin(t * 60 + Math.sin(t * 23) * 4)); }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'highpass'; f.frequency.value = 2400; g.gain.value = 0.14; s.connect(f).connect(g).connect(out); s.start();
+}

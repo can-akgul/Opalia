@@ -12,7 +12,8 @@
 - Döküm yavaş başlar, basılı tuttukça hızlanır. Kısa dokunuş bir damla bırakır.
 - Bir kürede en fazla 6 renk.
 - Parmakla karıştırma kaydedilir; ama akışkan simülasyonu yoktur, yalnızca küçük bir kaydırma ızgarası (24×24) saklanır.
-- Kaydırıcıyla oran değişince sarmalın biçimi korunur, renk alanları büyür veya küçülür.
+- Renk yalnızca şişeden dökülerek eklenir; oran kaydırıcısı yoktur.
+- Bugünün küresi onayla silinebilir; gün bitmeden yeniden dökülebilir.
 - Geri al: dokununca bir adım, basılı tutunca onayla sıfırlar.
 - 00:00'da kaydedilmemiş döküm başladığı güne otomatik kaydedilir ve kilitlenir. (Prototipte yok.)
 
@@ -24,6 +25,20 @@
 - Özel renk serbesttir; çok koyu ve gri tonlar okunacak kadar parlatılır, benzer renkte uyarı çıkar.
 - 12 renk, renk körlüğünde yalnızca renkle ayrılamaz. Bu yüzden 4 şişe silueti var ve duygu adı hep görünür.
 - Doku her gün için ayrı seçilir, son seçilen hatırlanır. Açılan doku seri bozulunca kapanmaz.
+
+## Görünüm
+- Zemin siyaha yakın gece göğü: çapraz Samanyolu, koyu toz damarları, sıcak çekirdek. Görsel dosyası yok, kodla çizilir (`prototype/js/sky.js`).
+- Mor gradyan kullanılmaz. Arayüz nötr koyu gri ve altın vurgudur; renk kürelerden ve şişelerden gelir.
+- Sıvılar düz boya değildir: aynı rengin gölgeli ve ışık almış tonları, ince sim. Parıltı ölçülü kalır.
+- Şişeler ve küre 3D görünür (ışık, kırılma, yansıma). Küre önceki boyutun %80'idir; boş küre berrak camdır.
+- Alttan açılan panel ekranın yarısına kadar çıkar (kısa ekranda %58), koyu renktir.
+- Ana ekranda yalnızca küre, raf ve hafta şeridi var. Not, doku, müzik ve fotoğraf küreye dokununca açılan panelde, otomatik kaydedilir.
+
+## Kütüphane (eski Takvim sekmesi)
+- Üç bölüm: Takvim, Fanus, İksirler. İksirler ve hazır paletler katlı rafta durur.
+- Takvim koyu yapraklı, pirinç telli bir masa takvimidir. Ay değişince yaprak kıvrılıp arkaya atılır.
+- Yıllık takvim görünümü yok. Haftanın ve Ayın Küresi takvimin altında kalır.
+- Döküm rafına en fazla 14 iksir sığar.
 
 ## Takvim ve fanus
 - Fanusun kapsamını kullanıcı seçer: Ay, Yıl veya Tümü.
@@ -40,6 +55,6 @@
 
 ## Yapı referansı: Riley (App Store id6758669713)
 Kullanıcı ekran yapısının Riley'ye benzemesini istedi; tema ve özellikler Opalia'nındır.
-- Alınan yapı: sade, tek odaklı döküm ekranı (solda kapat ve geri al, ortada tarih, sağda kaydet); küresi panelin tepesinden taşan gün detayı ve duygu etiketleri; yılı 12 mini ay olarak gösterme; profilde seri ve boş gün hakkı.
+- Alınan yapı: sade, tek odaklı döküm ekranı (solda kapat ve geri al, ortada tarih, sağda kaydet); küresi panelin tepesinden taşan gün detayı ve duygu etiketleri; profilde seri ve boş gün hakkı.
 - Alınmayan: kedi karakteri, yapay zeka sohbeti, alışkanlık, sağlık/takvim verisi, antrenman, meditasyon. Metin, çizim ve yay biçimli renk seçici de kopyalanmaz.
-- `REFERENCE.md`'den farkı: döküm ekranında haftalık şerit gizlenir; geçmiş günde doluluk çubukları yerine etiketler var; yıl görünümünde ay küresi küçülüp ay adının yanına geçti.
+- `REFERENCE.md`'den farkı: döküm ekranında haftalık şerit gizlenir; geçmiş günde doluluk çubukları yerine etiketler var.

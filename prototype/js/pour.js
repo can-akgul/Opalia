@@ -34,8 +34,6 @@ export class PourSession {
   // Yavaş başlar, basılı tuttukça hızlanır (karar 4B).
   rate() { return 0.2 + 1.0 * Math.min(1, this.hold / 1.9) ** 1.4; }
   stir(x, y, dx, dy) { this.field.push(x, y, dx, dy); this.flow.push({ x, y, dx, dy, t: 1 }); if (this.flow.length > 5) this.flow.shift(); this.dirty = Math.max(this.dirty, 12); }
-  setRatios(r) { this.items.forEach((m, i) => { m.a = Math.max(0.0001, r[i]) * 2.4; }); this.dirty = 40; }
-  removeAt(i) { this.items.splice(i, 1); this.plume = null; this.dirty = 60; }
   step(dt, time) {
     if (this.active !== null) {
       this.hold += dt; const q = this.rate() * dt; this.items[this.active].a += q;
