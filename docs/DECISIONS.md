@@ -4,7 +4,8 @@
 
 ## Geliştirme
 - Tasarım önce HTML prototipte (`prototype/`) oturtulur, onaydan sonra SwiftUI'a geçilir.
-- iOS derlemesi şimdilik bulutta macOS üzerinde yapılır. Apple Developer hesabı olacak.
+- Kullanıcı 27 Aralık 2026'da Swift'e geçişi onayladı. iOS derlemesi ve ekran görüntüleri GitHub Actions'ta macOS üzerinde yapılır. Apple Developer hesabı olacak.
+- Widget'lar şimdilik kapsam dışı.
 - Öncelik küredir. `REFERENCE.md` içindeki sayılar ve örnek duygu adları temsilidir, bağlayıcı değildir.
 
 ## Küre doldurma
@@ -15,7 +16,7 @@
 - Renk yalnızca şişeden dökülerek eklenir; oran kaydırıcısı yoktur.
 - Bugünün küresi onayla silinebilir; gün bitmeden yeniden dökülebilir.
 - Geri al: dokununca bir adım, basılı tutunca onayla sıfırlar.
-- 00:00'da kaydedilmemiş döküm başladığı güne otomatik kaydedilir ve kilitlenir. (Prototipte yok.)
+- 00:00'da kaydedilmemiş döküm başladığı güne otomatik kaydedilir ve kilitlenir. (iOS'ta var, prototipte yok.)
 
 ## Duygu ve renk
 - 12 varsayılan duygu: Neşe, Heyecan, Umut, Sevgi, Gurur, Huzur, Odak, Yorgun, Özlem, Üzgün, Kaygı, Öfke. Tonlar ve gerekçeler: `prototype/js/palette.js`.
@@ -32,7 +33,8 @@
 - Sıvılar düz boya değildir: aynı rengin gölgeli ve ışık almış tonları, ince sim. Parıltı ölçülü kalır.
 - Şişeler ve küre 3D görünür (ışık, kırılma, yansıma). Küre önceki boyutun %80'idir; boş küre berrak camdır.
 - Alttan açılan panel ekranın yarısına kadar çıkar (kısa ekranda %58), koyu renktir.
-- Ana ekranda yalnızca küre, raf ve hafta şeridi var. Not, doku, müzik ve fotoğraf küreye dokununca açılan panelde, otomatik kaydedilir.
+- Ana ekranda yalnızca küre, raf ve hafta şeridi var. Not, doku, müzik ve fotoğraf küreye dokununca açılan panelde.
+- Panel önce salt okunur açılır: renkler, not, müzik, fotoğraf. Çöp kutusunun yanındaki kalem düzenlemeyi açar; kalem yalnızca bugünde görünür. Değişiklikler anında kaydedilir. (Prototipte eski hali duruyor.)
 
 ## Kütüphane (eski Takvim sekmesi)
 - Üç bölüm: Takvim, Fanus, İksirler. İksirler ve hazır paletler katlı rafta durur.
@@ -51,7 +53,8 @@
 - İlk sürüm ücretsiz.
 - Eşleşme bitince yeni paylaşım durur, eski Ortak Küreler arşivde kalır.
 - Yalnızca iPhone, dikey, koyu görünüm.
-- iCloud yedekleme kapalı başlar; açılırsa gizlilik metni "Cihazında ve kendi iCloud'unda" olur.
+- Eşleşme arka ucu henüz yok; uygulama bunu "Eşleşme yakında" diye açıkça söyler. Arşiv iCloud yedeklerine de girmez.
+- iCloud yedekleme gelince kapalı başlar; açılırsa gizlilik metni "Cihazında ve kendi iCloud'unda" olur.
 
 ## Yapı referansı: Riley (App Store id6758669713)
 Kullanıcı ekran yapısının Riley'ye benzemesini istedi; tema ve özellikler Opalia'nındır.
