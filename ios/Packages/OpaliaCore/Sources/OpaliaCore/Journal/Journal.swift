@@ -61,6 +61,10 @@ public struct Journal: Sendable {
         Self.summary(of: records(in: month.days), seed: month.first.orbSeed &+ 7)
     }
 
+    public func yearSummary(_ year: Int) -> OrbSummary? {
+        Self.summary(of: records(year: year), seed: DayKey(year: year, month: 1, day: 1).orbSeed &+ 13)
+    }
+
     // MARK: Seri
 
     /// Haftada bir boş gün affedilir; bugün henüz boşsa seri bozulmaz.

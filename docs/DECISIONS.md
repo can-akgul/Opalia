@@ -43,6 +43,12 @@
 - Yıllık takvim görünümü yok. Haftanın ve Ayın Küresi takvimin altında kalır.
 - Döküm rafına en fazla 14 iksir sığar.
 
+## Dönem sonu ve paylaşım
+- Ay ya da yıl bitince (son gün dolunca veya sonraki ayın ilk haftasında) Bugün ekranında o dönemin küresi önerilir. Bir kez açılan ya da kapatılan öneri geri gelmez; özet takvimin altında kalır. Ay için en az 3, yıl için en az 20 küre gerekir. Yıl aydan önce önerilir.
+- Takvimin altında Yılın Küresi de var; yıllık takvim görünümü yine yok.
+- Dört çıktı: hikâye kartı, arka plan (telefonun kendi boyu, yazısız, küre saatin altında), poster (dönemin bütün küreleri gökada dizilişinde, 2400 × 3600) ve video (küreler fanusa düşer, başı ile sonu birleşir, 1080 × 1920, sessiz).
+- Hepsi telefonda üretilir. Not, fotoğraf ve gün bilgisi hiçbirine girmez.
+
 ## Takvim ve fanus
 - Fanusun kapsamını kullanıcı seçer: Ay, Yıl veya Tümü.
 - Fanus parmakla 360° döner. Küreye dokununca kamera yanına uçar: fanus küreyi öne çevirir, önünü kapatanlar saydamlaşır, küre canlı çizilir. Oklar önceki ve sonraki kayıtlı güne yürür; aynı küreye ikinci dokunuş günü açar, boşluğa dokunmak bütüne döner.

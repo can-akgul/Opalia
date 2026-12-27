@@ -132,6 +132,23 @@
         }
       }
     },
+    "%@ küren hazır": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your %@ orb is ready"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ küren hazır"
+          }
+        }
+      }
+    },
     "%@ rafa eklendi": {
       "extractionState": "manual",
       "localizations": {
@@ -266,6 +283,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld küre"
+          }
+        }
+      }
+    },
+    "Arka plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wallpaper"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arka plan"
           }
         }
       }
@@ -1528,6 +1562,23 @@
         }
       }
     },
+    "Hazırlanamadı": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not be prepared"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hazırlanamadı"
+          }
+        }
+      }
+    },
     "Heyecan": {
       "extractionState": "manual",
       "localizations": {
@@ -1677,6 +1728,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kapat"
+          }
+        }
+      }
+    },
+    "Kart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kart"
           }
         }
       }
@@ -1868,6 +1936,23 @@
         }
       }
     },
+    "Küreler fanusa düşüyor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orbs are dropping into the dome"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Küreler fanusa düşüyor"
+          }
+        }
+      }
+    },
     "Kürelerin, notların ve fotoğrafların yalnızca bu telefonda saklanır. Hesap yok, sunucu yok.": {
       "extractionState": "manual",
       "localizations": {
@@ -2055,19 +2140,19 @@
         }
       }
     },
-    "Notlar ve fotoğraflar karta hiçbir zaman eklenmez.": {
+    "Notlar ve fotoğraflar hiçbir zaman eklenmez.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notes and photos are never added to the card."
+            "value": "Notes and photos are never included."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notlar ve fotoğraflar karta hiçbir zaman eklenmez."
+            "value": "Notlar ve fotoğraflar hiçbir zaman eklenmez."
           }
         }
       }
@@ -2272,6 +2357,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Paylaş"
+          }
+        }
+      }
+    },
+    "Paylaşım önizlemesi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share preview"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paylaşım önizlemesi"
+          }
+        }
+      }
+    },
+    "Poster": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poster"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poster"
           }
         }
       }
@@ -2769,6 +2888,40 @@
         }
       }
     },
+    "Video": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video"
+          }
+        }
+      }
+    },
+    "Video, poster ve arka plan olarak paylaş": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share it as a video, poster or wallpaper"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video, poster ve arka plan olarak paylaş"
+          }
+        }
+      }
+    },
     "Yakınlaş": {
       "extractionState": "manual",
       "localizations": {
@@ -2837,6 +2990,23 @@
         }
       }
     },
+    "Yeniden dene": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden dene"
+          }
+        }
+      }
+    },
     "Yorgun": {
       "extractionState": "manual",
       "localizations": {
@@ -2901,6 +3071,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yıl"
+          }
+        }
+      }
+    },
+    "Yılın Küresi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orb of the Year"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yılın Küresi"
           }
         }
       }

@@ -22,8 +22,12 @@ public final class DomePhysics {
     private var links: [Int32]
 
     public var count: Int { positions.count }
+    /// Fanusa girmiş küreler; kalanlar tepede sırasını bekler ve çizilmemelidir.
+    public private(set) var released: Int
 
-    public init(count: Int) {
+    /// `startsEmpty` ise küreler `release` ile sırayla bırakılır.
+    public init(count: Int, startsEmpty: Bool = false) {
+        released = startsEmpty ? 0 : count
         radius = min(0.2, 0.64 / cbrt(Float(max(1, count))))
         cells = max(1, Int(1 / radius))
         heads = [Int32](repeating: -1, count: cells * cells * cells)
@@ -41,7 +45,17 @@ public final class DomePhysics {
             let depth = 0.80 + 0.14 * sin(Float(i) * 12.9898), r = (1 - y * y).squareRoot() * depth
             return SIMD3(cos(angle) * r, y * depth, sin(angle) * r)
         }
-        for _ in 0..<90 { settle() }
+        if !startsEmpty { for _ in 0..<90 { settle() } }
+    }
+
+    /// Toplam `total` küre içeride olana dek sıradakileri tepeden bırakır.
+    public func release(upTo total: Int) {
+        while released < min(total, count) {
+            let angle = Float(released) * 2.39996, spread = min(0.22, radius * 1.4)
+            positions[released] = SIMD3(cos(angle) * spread, 0.93 - radius, sin(angle) * spread)
+            previous[released] = positions[released] + SIMD3(0, 0.012, 0)
+            released += 1
+        }
     }
 
     public func shake() { shakeFrames = 26 }
@@ -98,7 +112,7 @@ public final class DomePhysics {
 
     @discardableResult
     private func settle() -> Int {
-        let count = count, diameter = radius * 2, wall = 0.97 - radius
+        let count = released, diameter = radius * 2, wall = 0.97 - radius
         let limit = SIMD3<Float>(repeating: 0.05), shake: Float = shakeFrames > 0 ? 0.020 : 0
         if shakeFrames > 0 { shakeFrames -= 1 }
         var hits = 0

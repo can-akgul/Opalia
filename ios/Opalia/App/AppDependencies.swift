@@ -13,12 +13,14 @@ final class AppDependencies {
     let toaster = Toaster()
     let router: AppRouter
     let today: TodayViewModel
+    let recap: RecapViewModel
 
     init(options: LaunchOptions = LaunchOptions()) {
-        let day = DayKey(date: Date())
+        let now: () -> Date = { options.demoDay?.date ?? Date() }
+        let day = DayKey(date: now())
         if options.usesDemoData || options.startsEmpty {
             let memory = MemoryRepository(records: options.usesDemoData ? Self.sampleRecords(until: options.fillsToday ? day + 1 : day) : [])
-            store = JournalStore(journal: memory, settings: memory, photos: memory)
+            store = JournalStore(journal: memory, settings: memory, photos: memory, now: now)
         } else {
             let files = FileRepository()
             store = JournalStore(journal: files, settings: files, photos: files)
@@ -31,6 +33,7 @@ final class AppDependencies {
         sound.isEnabled = store.settings.isSoundOn
         router = AppRouter(store: store, toaster: toaster)
         today = TodayViewModel(store: store, sound: sound, haptics: haptics, motion: motion, pairing: pairing, toaster: toaster)
+        recap = RecapViewModel(store: store, haptics: haptics)
         reminders.onOpen = { [store, router] in
             store.refreshToday()
             if store.todayRecord == nil { router.pourToday() } else { router.tab = .today }
