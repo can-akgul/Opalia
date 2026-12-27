@@ -1,3 +1,4 @@
+import Metal
 import OpaliaCore
 import SwiftUI
 
@@ -66,7 +67,8 @@ private final class TierMotion {
     private(set) var isLive = false
 
     @ObservationIgnored private(set) var slide = ShelfSlide()
-    @ObservationIgnored private var liveFrames = 0, calmFrames = 0
+    @ObservationIgnored private var liveFrames = 0
+    @ObservationIgnored private var calmFrames = 0
 
     func configure(_ size: TierSize) {
         slide.configure(count: size.count, limit: Double(size.limit))
@@ -132,29 +134,40 @@ private struct SlidingTier: View {
     private static let bleed: CGFloat = 18
 
     var body: some View {
-        ShelfTier(items: potions, columns: potions.count, bottleWidth: size.bottle, inset: TierSize.inset, wood: row == .upper ? .white : Self.ebony, title: \.name,
-                  glow: { model.airbornePotion == $0.id ? nil : Color($0.color) }) { bottle($0) }
+        slidingBoard
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global).onChanged { moved($0) }.onEnded { ended($0) })
+            .onGeometryChange(for: CGPoint.self) { proxy in proxy.frame(in: .global).origin } action: { origin = $0 }
+            .modifier(publishing)
+            .onDisappear { cancelTouch() }
+    }
+
+    /// Şişelerin yeri değişebilecek her durumda ekrandaki yerlerini yeniden bildirir.
+    private var publishing: TierWatch {
+        TierWatch(size: size, origin: origin, potions: potions, isRunning: motion.isRunning, passed: Int(motion.offset / size.slot),
+                  onResize: { motion.configure(size) }, onMove: publishFrames, onPass: { if motion.isRunning { model.brushShelf() } })
+    }
+
+    private var slidingBoard: some View {
+        board
             .frame(width: size.board)
             .overlay(alignment: .top) { liveBottles }
             .offset(x: TierSize.margin - motion.offset)
             .frame(width: size.width, alignment: .leading)
             .mask { edges }
-            .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global).onChanged(moved).onEnded(ended))
-            .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { origin = $0 }
-            .onChange(of: origin) { publishFrames() }
-            .onChange(of: size, initial: true) { motion.configure(size); publishFrames() }
-            .onChange(of: potions) { publishFrames() }
-            .onChange(of: motion.isRunning) { if !motion.isRunning { publishFrames() } }
-            .onChange(of: Int(motion.offset / size.slot)) { if motion.isRunning { model.brushShelf() } }
-            .onDisappear { cancelTouch() }
+    }
+
+    private var board: some View {
+        let wood: Color = row == .upper ? .white : Self.ebony, airborne = model.airbornePotion
+        return ShelfTier(items: potions, columns: potions.count, bottleWidth: size.bottle, inset: TierSize.inset, wood: wood, title: { $0.name },
+                         glow: { potion -> Color? in airborne == potion.id ? nil : Color(potion.color) }, bottle: { potion in bottle(potion) })
     }
 
     private var edges: some View {
-        let reach = 34 / max(1, size.width)
-        return LinearGradient(stops: [.init(color: .black.opacity(0.25), location: 0), .init(color: .black, location: reach),
-                                      .init(color: .black, location: 1 - reach), .init(color: .black.opacity(0.25), location: 1)], startPoint: .leading, endPoint: .trailing)
-            .padding(.vertical, -30)
+        let reach: CGFloat = 34 / max(1, size.width), dark = Color.black.opacity(0.25)
+        let stops: [Gradient.Stop] = [Gradient.Stop(color: dark, location: 0), Gradient.Stop(color: .black, location: reach),
+                                      Gradient.Stop(color: .black, location: 1 - reach), Gradient.Stop(color: dark, location: 1)]
+        return LinearGradient(stops: stops, startPoint: .leading, endPoint: .trailing).padding(.vertical, -30)
     }
 
     // MARK: Şişeler
@@ -180,27 +193,32 @@ private struct SlidingTier: View {
 
     /// Kayarken şişeleri canlı çizer. Rafla birlikte kaydığı için etiketlerden kopmaz.
     private var liveBottles: some View {
-        let size = size, potions = potions, hidden = model.airbornePotion, isStill = reduceMotion, motion = motion
+        let hidden = model.airbornePotion, isStill = reduceMotion, motion = motion
         return MetalCanvas(isPaused: !motion.isRunning, framesPerSecond: 120) { frame, encoder in
             motion.render(frame) { slide in
-                for (index, potion) in potions.enumerated() where potion.id != hidden && slide.bottles.indices.contains(index) {
-                    let x = size.x(index, offset: CGFloat(slide.offset))
-                    guard x > -size.slot, x < size.width + size.slot else { continue }
-                    let state = slide.bottles[index], angle = isStill ? 0 : state.angle
-                    let unit = Double(size.bottle) / 2 / Double(BottleFrame.shelfHalf.x) * Double(size.scale(index, offset: CGFloat(slide.offset)))
-                    let shift = BottleFrame.lean(potion.shape, angle: angle) * unit
-                    let center = SIMD2(Double(TierSize.inset + (CGFloat(index) + 0.5) * size.slot + Self.bleed) + shift.x,
-                                       Double(size.bottleHeight + Self.bleed) - Double(BottleFrame.shelfHalf.y) * unit + shift.y)
-                    BottleFrame(color: potion.color, shape: potion.shape, angle: Float(angle), time: Float(frame.time.truncatingRemainder(dividingBy: 3600)),
-                                slosh: isStill ? 0 : Float(state.slosh), samples: 2)
-                        .draw(center: center * frame.scale, half: SIMD2(1.02, 1.24), unit: unit * frame.scale, in: encoder)
-                }
+                for index in potions.indices where potions[index].id != hidden && index < slide.bottles.count { draw(index, slide, isStill: isStill, frame, encoder) }
             }
         }
         .frame(width: size.board + 2 * Self.bleed, height: size.bottleHeight + 2 * Self.bleed)
         .offset(y: -Self.bleed)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private func draw(_ index: Int, _ slide: ShelfSlide, isStill: Bool, _ frame: CanvasFrame, _ encoder: MTLRenderCommandEncoder) {
+        let potion = potions[index], state = slide.bottles[index], offset = CGFloat(slide.offset), x = size.x(index, offset: offset)
+        guard x > -size.slot, x < size.width + size.slot else { return }
+        let angle: Double = isStill ? 0 : state.angle
+        let restingUnit: Double = Double(size.bottle) / 2 / Double(BottleFrame.shelfHalf.x)
+        let unit: Double = restingUnit * Double(size.scale(index, offset: offset))
+        let foot = CGPoint(x: TierSize.inset + (CGFloat(index) + 0.5) * size.slot + Self.bleed, y: size.bottleHeight + Self.bleed)
+        let shift: SIMD2<Double> = BottleFrame.lean(potion.shape, angle: angle) * unit
+        let center: SIMD2<Double> = SIMD2(Double(foot.x), Double(foot.y) - Double(BottleFrame.shelfHalf.y) * unit) + shift
+        var bottle = BottleFrame(color: potion.color, shape: potion.shape)
+        bottle.angle = Float(angle)
+        bottle.time = Float(frame.time.truncatingRemainder(dividingBy: 3600))
+        bottle.slosh = isStill ? 0 : Float(state.slosh)
+        bottle.draw(center: center * frame.scale, half: SIMD2<Float>(1.02, 1.24), unit: unit * frame.scale, in: encoder)
     }
 
     // MARK: Yer
@@ -276,6 +294,27 @@ private struct SlidingTier: View {
         current.hold.cancel()
         if case .pour = current.intent { model.release() }
         touch = nil
+    }
+}
+
+/// Sıranın değişimlerini izler. Ayrı durur ki `body` derleyiciyi yormasın.
+private struct TierWatch: ViewModifier {
+    let size: TierSize
+    let origin: CGPoint
+    let potions: [Potion]
+    let isRunning: Bool
+    let passed: Int
+    let onResize: () -> Void
+    let onMove: () -> Void
+    let onPass: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: size, initial: true) { onResize(); onMove() }
+            .onChange(of: origin) { onMove() }
+            .onChange(of: potions) { onMove() }
+            .onChange(of: isRunning) { onMove() }
+            .onChange(of: passed) { onPass() }
     }
 }
 
