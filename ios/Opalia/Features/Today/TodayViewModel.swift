@@ -78,7 +78,7 @@ final class TodayViewModel {
 
     private func publish() {
         let next = session.mix
-        if next.percents != mix.percents || next.map(\.id) != mix.map(\.id) { mix = next }
+        if next.percents != mix.percents || next.map(\.id) != mix.map(\.id) || next.map(\.name) != mix.map(\.name) { mix = next }
         if activeIndex != session.activeIndex { activeIndex = session.activeIndex }
         if canUndo != session.canUndo { canUndo = session.canUndo }
         if isActive != scene.isActive { isActive = scene.isActive }
@@ -322,7 +322,7 @@ final class TodayViewModel {
     private func restoreDraft() {
         guard let draft = store.draft else { return }
         if draft.day == store.today {
-            session = PourSession(day: draft.day, look: draft.look)
+            session = PourSession(day: draft.day, look: store.current(draft.look))
             scene.texture = draft.look.texture
             phase = .pouring
             publish()

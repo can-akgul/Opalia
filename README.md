@@ -59,7 +59,7 @@ Tap an orb and the camera flies to it: the jar turns to bring it forward, the or
 | ![](docs/screenshots/25-dome-close.jpg) | ![](docs/screenshots/26-dome-previous-day.jpg) | ![](docs/screenshots/27-constellation-close.jpg) |
 
 ### Library: Potions
-12 built-in emotions, 5 palettes and your own potions.
+12 built-in emotions, 5 palettes and your own potions. Orbs stay tied to their potions: change a potion's colour or name, or switch the palette, and every past orb, summary and the dome follow. The pattern stays the same.
 
 | Shelf | Palettes | New potion |
 |---|---|---|

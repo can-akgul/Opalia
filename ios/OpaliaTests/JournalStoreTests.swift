@@ -76,6 +76,19 @@ final class JournalStoreTests: XCTestCase {
         XCTAssertEqual(bench.storage.calls, [])
     }
 
+    func testChangingAPotionRecoloursPastOrbs() {
+        let bench = Bench(daysAgo: [0, 40]), mint = HexColor(0x5FE0C0), written = bench.storage.records
+        bench.store.update { $0.shelf.edit("joy", name: "Keyif", color: mint) }
+        for record in bench.store.journal.all {
+            XCTAssertEqual(record.look.mix.map(\.color), [mint])
+            XCTAssertEqual(record.look.mix.map(\.name), ["Keyif"])
+        }
+        XCTAssertEqual(bench.storage.records, written, "Diskteki kayıt döküldüğü günkü haliyle kalır")
+        XCTAssertEqual(Bench(storage: bench.storage).store.todayRecord?.look.mix.first?.color, mint, "Yeniden açılınca da yeni renk")
+        bench.store.update { $0.shelf.restoreDefaults() }
+        XCTAssertEqual(bench.store.todayRecord?.look.mix.first?.color, bench.store.shelf["joy"]?.color)
+    }
+
     func testMidnight() {
         let bench = Bench()
         XCTAssertFalse(bench.store.refreshToday())
