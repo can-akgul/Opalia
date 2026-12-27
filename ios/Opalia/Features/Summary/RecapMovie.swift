@@ -91,7 +91,11 @@ final class RecapMovie {
         let instances = buffer.contents().bindMemory(to: DomeInstance.self, capacity: count)
         let order = (0..<count).sorted { physics.positions[$0].z < physics.positions[$1].z }
         for (slot, index) in order.enumerated() {
-            instances[slot] = DomeInstance(position: physics.positions[index], roll: physics.rolls[index], cell: atlas.cell(index), selected: 0, pad: 0)
+            var orb = DomeInstance()
+            orb.position = physics.positions[index]
+            orb.roll = physics.rolls[index]
+            orb.cell = atlas.cell(index)
+            instances[slot] = orb
         }
         var u = DomeUniforms(viewport: SIMD2(Float(Self.size.width), Float(Self.size.height)), center: SIMD2(Float(Self.dome.center.x), Float(Self.dome.center.y)),
                              glossCell: atlas.glossCell, scale: Float(Self.dome.radius), orbRadius: physics.radius, cells: Float(atlas.columns))

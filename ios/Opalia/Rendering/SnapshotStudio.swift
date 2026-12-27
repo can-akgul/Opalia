@@ -124,8 +124,11 @@ extension SnapshotStudio {
         guard !looks.isEmpty, looks.count == centers.count, let atlas = await atlas(looks, cellPixels: max(24, Int(radius * 2.1))) else { return nil }
         // Fanusun boru hattı kullanılır; en öndeki derinlik küreleri karartmaz.
         let depth: Float = 1, lens = Float(3.6 / 2.6)
-        let instances = centers.enumerated().map { index, center in
-            DomeInstance(position: SIMD3(Float(center.x) / lens, -Float(center.y) / lens, depth), roll: 0, cell: atlas.cell(index), selected: 0, pad: 0)
+        let instances = centers.enumerated().map { index, center -> DomeInstance in
+            var orb = DomeInstance()
+            orb.position = SIMD3(Float(center.x) / lens, -Float(center.y) / lens, depth)
+            orb.cell = atlas.cell(index)
+            return orb
         }
         var u = DomeUniforms(viewport: SIMD2(Float(width), Float(height)), center: .zero, glossCell: atlas.glossCell, scale: 1, orbRadius: Float(radius) / lens, cells: Float(atlas.columns))
         guard let buffer = RenderEngine.shared.device.makeBuffer(bytes: instances, length: MemoryLayout<DomeInstance>.stride * instances.count) else { return nil }
