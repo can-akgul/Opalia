@@ -1,0 +1,33 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output/
+
+# Signing & secrets
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+.env
+.env.*
+
+# Claude Code (local)
+.claude/settings.local.json
