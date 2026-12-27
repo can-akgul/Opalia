@@ -1,0 +1,39 @@
+# Kararlar
+
+`REFERENCE.md` özgün metindir; ikisi çelişirse bu dosya geçerlidir. Tarih: 27 Aralık 2026.
+
+## Geliştirme
+- Tasarım önce HTML prototipte (`prototype/`) oturtulur, onaydan sonra SwiftUI'a geçilir.
+- iOS derlemesi şimdilik bulutta macOS üzerinde yapılır. Apple Developer hesabı olacak.
+- Öncelik küredir. `REFERENCE.md` içindeki sayılar ve örnek duygu adları temsilidir, bağlayıcı değildir.
+
+## Küre doldurma
+- Küre her zaman %100 sayılır; yüzdeler dökülen miktarların birbirine oranıdır. Az dökülmüş küre de kaydedilir, kayıtta dolar.
+- Döküm yavaş başlar, basılı tuttukça hızlanır. Kısa dokunuş bir damla bırakır.
+- Bir kürede en fazla 6 renk.
+- Parmakla karıştırma kaydedilir; ama akışkan simülasyonu yoktur, yalnızca küçük bir kaydırma ızgarası (24×24) saklanır.
+- Kaydırıcıyla oran değişince sarmalın biçimi korunur, renk alanları büyür veya küçülür.
+- Geri al: dokununca bir adım, basılı tutunca onayla sıfırlar.
+- 00:00'da kaydedilmemiş döküm başladığı güne otomatik kaydedilir ve kilitlenir. (Prototipte yok.)
+
+## Duygu ve renk
+- 12 varsayılan duygu: Neşe, Heyecan, Umut, Sevgi, Gurur, Huzur, Odak, Yorgun, Özlem, Üzgün, Kaygı, Öfke. Tonlar ve gerekçeler: `prototype/js/palette.js`.
+- "Sakin", Huzur ile birleşti. "Dalgın / Melankoli", Özlem ve Üzgün olarak ayrıldı.
+- 5 hazır palet: Canlı Kozmik, Yumuşak Pastel, Derin Gece, Kutup Işığı, Gün Batımı. Yalnızca elle düzenlenmemiş varsayılan iksirleri değiştirir.
+- İksirin rengi veya adı değişince geçmiş küreler değişmez.
+- Özel renk serbesttir; çok koyu ve gri tonlar okunacak kadar parlatılır, benzer renkte uyarı çıkar.
+- 12 renk, renk körlüğünde yalnızca renkle ayrılamaz. Bu yüzden 4 şişe silueti var ve duygu adı hep görünür.
+- Doku her gün için ayrı seçilir, son seçilen hatırlanır. Açılan doku seri bozulunca kapanmaz.
+
+## Takvim ve fanus
+- Fanusun kapsamını kullanıcı seçer: Ay, Yıl veya Tümü.
+- Takımyıldızı açılınca fizik durur, küreler dizilir; çizgiler ardışık günleri bağlar.
+- Özet küreler ilk kayıttan itibaren canlı büyür. Her gün eşit ağırlıktadır; kürede en baskın 4 duygu görünür, kalanı çubukta "Diğer" olur.
+- Seri: haftada bir boş gün affedilir.
+
+## Genel
+- Türkçe ve İngilizce. (Prototip yalnızca Türkçe.)
+- İlk sürüm ücretsiz.
+- Eşleşme bitince yeni paylaşım durur, eski Ortak Küreler arşivde kalır.
+- Yalnızca iPhone, dikey, koyu görünüm.
+- iCloud yedekleme kapalı başlar; açılırsa gizlilik metni "Cihazında ve kendi iCloud'unda" olur.
