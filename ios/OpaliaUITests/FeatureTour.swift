@@ -32,6 +32,8 @@ final class FeatureTour: XCTestCase {
 
     private func tap(_ id: String, file: StaticString = #filePath, line: UInt = #line) { element(id, file: file, line: line).tap() }
 
+    private var shelfIsOpen: Bool { app.descendants(matching: .any).matching(identifier: "bottle-joy").firstMatch.exists }
+
     private func pour(_ emotion: String, seconds: TimeInterval) {
         element("bottle-\(emotion)").press(forDuration: seconds)
         Thread.sleep(forTimeInterval: 1.6)
@@ -42,6 +44,13 @@ final class FeatureTour: XCTestCase {
     func testPourStirAndSave() {
         launch("-demo")
         capture("01-today-empty", after: 2)
+        XCTAssertFalse(shelfIsOpen, "Boş günde raf kendiliğinden açılmamalı")
+        tap("orb")
+        capture("22-pour-shelf", after: 1.2)
+        app.buttons["Dökümden vazgeç"].tap()
+        XCTAssertTrue(element("add-orb").exists, "Vazgeçince sade ekrana dönmeli")
+        XCTAssertFalse(shelfIsOpen)
+        tap("add-orb")
         pour("joy", seconds: 2.2)
         pour("peace", seconds: 2)
         pour("love", seconds: 1.8)
@@ -65,11 +74,13 @@ final class FeatureTour: XCTestCase {
         tap("done-editing")
         tap("delete-day")
         tap("confirm-delete")
+        tap("add-orb")
         XCTAssertTrue(element("bottle-joy").exists, "Silinen gün yeniden dökülebilmeli")
     }
 
     func testFirstLaunch() {
         launch("-empty")
+        tap("add-orb")
         XCTAssertTrue(element("bottle-joy").exists)
         pour("hope", seconds: 1.2)
         tap("save")
@@ -178,6 +189,8 @@ final class FeatureTour: XCTestCase {
         tap("tab-profile")
         XCTAssertTrue(app.staticTexts["Partnerin doldurdu"].waitForExistence(timeout: 5))
         capture("16-partner-veiled", after: 1.2)
+        app.buttons["Küreni doldur"].tap()
+        XCTAssertTrue(element("bottle-joy").exists, "Düğme doğrudan döküme götürmeli")
     }
 
     // MARK: Dil

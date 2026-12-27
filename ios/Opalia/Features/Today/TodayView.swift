@@ -15,7 +15,7 @@ struct TodayView: View {
     private var layout: StageLayout {
         var panelTop: CGFloat?
         if router.panel == .day(model.day) { panelTop = router.panelTop }
-        return StageLayout(area: stageArea, isDone: model.phase == .done, panelTop: panelTop)
+        return StageLayout(area: stageArea, isResting: model.phase != .pouring, panelTop: panelTop)
     }
 
     var body: some View {
@@ -28,7 +28,7 @@ struct TodayView: View {
                     .opacity(model.phase == .pouring ? 0.25 : 1)
                     .allowsHitTesting(model.phase != .pouring)
                 stage
-                if model.phase != .done {
+                if model.phase == .pouring {
                     PourShelf(model: model, frames: $bottleFrames).transition(.move(edge: .bottom).combined(with: .opacity))
                 }
                 Color.clear.frame(height: 84)
@@ -96,7 +96,7 @@ struct TodayView: View {
             .accessibilityHidden(true)
     }
 
-    /// Küreye dokunma: dökerken karıştırır, doluyken günü açar.
+    /// Küreye dokunma: dökerken karıştırır, boş günde rafı, dolu günde paneli açar.
     private var stirSurface: some View {
         let orb = layout.orb
         return GlobalPosition(orb.center) {
@@ -106,23 +106,34 @@ struct TodayView: View {
                     .onChanged { model.stir(at: $0.location) }
                     .onEnded { value in
                         model.endStir()
-                        if model.phase == .done, abs(value.translation.width) + abs(value.translation.height) < 12 { router.open(model.day) }
+                        if model.phase != .pouring, abs(value.translation.width) + abs(value.translation.height) < 12 { router.open(model.day) }
                     })
                 .accessibilityElement()
                 .accessibilityIdentifier("orb")
                 .accessibilityLabel(Text("Günün küresi"))
                 .accessibilityValue(Text(verbatim: zip(model.mix, model.mix.percents).map { "\($0.name) \($1.percentText)" }.joined(separator: ", ")))
-                .accessibilityAddTraits(model.phase == .done ? .isButton : [])
-                .accessibilityAction { if model.phase == .done { router.open(model.day) } }
+                .accessibilityAddTraits(model.phase == .pouring ? [] : .isButton)
+                .accessibilityAction { if model.phase != .pouring { router.open(model.day) } }
         }
     }
 
     private var caption: some View {
-        let orb = layout.orb, isDone = model.phase == .done
-        let y = isDone ? orb.center.y + orb.radius + 46 : stageArea.maxY - 25
+        let orb = layout.orb, bottom = orb.center.y + orb.radius
+        let y = switch model.phase {
+        case .empty: bottom + 72
+        case .pouring: stageArea.maxY - 25
+        case .done: bottom + 46
+        }
         return GlobalPosition(CGPoint(x: stageArea.midX, y: y)) {
             Group {
-                if model.mix.isEmpty {
+                if model.phase == .empty {
+                    VStack(spacing: 14) {
+                        Text("Bugün nasıl hissettin?").font(.rounded(19, .bold))
+                        Button { router.open(model.day) } label: { Label("Ekle", systemImage: "plus") }
+                            .buttonStyle(QuietButtonStyle())
+                            .accessibilityIdentifier("add-orb")
+                    }
+                } else if model.mix.isEmpty {
                     VStack(spacing: 2) {
                         Text("Bugün nasıl hissettin?").font(.rounded(18, .bold))
                         if model.isFirstOrb { Text("Bir şişeye basılı tut").font(.rounded(14)).foregroundStyle(Color.gold) }
@@ -135,7 +146,7 @@ struct TodayView: View {
             .frame(width: max(0, stageArea.width - 32))
         }
         .opacity(router.panel == nil ? 1 : 0)
-        .allowsHitTesting(false)
+        .allowsHitTesting(model.phase == .empty)
     }
 
     // MARK: Alt

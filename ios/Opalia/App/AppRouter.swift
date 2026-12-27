@@ -22,6 +22,8 @@ final class AppRouter {
     /// Açık panelin üst kenarı; küre bu çizginin üstüne çekilir.
     var panelTop: CGFloat?
     var summary: PeriodSummary?
+    /// Bugünün rafının açılması istendi; kök ekran yerine getirip kapatır.
+    var isPourRequested = false
 
     @ObservationIgnored private let store: JournalStore
     @ObservationIgnored private let toaster: Toaster
@@ -35,10 +37,17 @@ final class AppRouter {
         if store.journal[day] != nil {
             panel = .day(day)
         } else if day == store.today {
-            tab = .today
+            pourToday()
         } else if day < store.today {
             toaster.show(String(localized: "Bu gün sessiz geçmiş"))
         }
+    }
+
+    func pourToday() {
+        panel = nil
+        summary = nil
+        tab = .today
+        isPourRequested = true
     }
 
     func showPotions() {

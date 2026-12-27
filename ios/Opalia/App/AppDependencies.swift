@@ -31,6 +31,10 @@ final class AppDependencies {
         sound.isEnabled = store.settings.isSoundOn
         router = AppRouter(store: store, toaster: toaster)
         today = TodayViewModel(store: store, sound: sound, haptics: haptics, motion: motion, pairing: pairing, toaster: toaster)
+        reminders.onOpen = { [store, router] in
+            store.refreshToday()
+            if store.todayRecord == nil { router.pourToday() } else { router.tab = .today }
+        }
     }
 
     private static func sampleRecords(until day: DayKey) -> [DayRecord] {

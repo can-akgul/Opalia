@@ -1,14 +1,24 @@
 import UserNotifications
 
-protocol ReminderScheduling {
+@MainActor
+protocol ReminderScheduling: AnyObject {
+    /// Kullanıcı hatırlatmaya dokunup uygulamayı açtığında çağrılır.
+    var onOpen: () -> Void { get set }
     /// Günde tek hatırlatma kurar. İzin verilmediyse `false` döner.
     func schedule(minute: Int) async -> Bool
     func cancel()
 }
 
-struct ReminderScheduler: ReminderScheduling {
+@MainActor
+final class ReminderScheduler: NSObject, ReminderScheduling {
+    var onOpen: () -> Void = {}
     private let identifier = "daily-orb"
     private var center: UNUserNotificationCenter { .current() }
+
+    override init() {
+        super.init()
+        center.delegate = self
+    }
 
     func schedule(minute: Int) async -> Bool {
         guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return false }
@@ -26,4 +36,14 @@ struct ReminderScheduler: ReminderScheduling {
     }
 
     func cancel() { center.removePendingNotificationRequests(withIdentifiers: [identifier]) }
+}
+
+extension ReminderScheduler: UNUserNotificationCenterDelegate {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+        let isOpening = response.actionIdentifier == UNNotificationDefaultActionIdentifier
+        DispatchQueue.main.async {
+            if isOpening { MainActor.assumeIsolated { self.onOpen() } }
+            completionHandler()
+        }
+    }
 }

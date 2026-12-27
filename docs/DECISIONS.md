@@ -33,7 +33,7 @@
 - Sıvılar düz boya değildir: aynı rengin gölgeli ve ışık almış tonları, ince sim. Parıltı ölçülü kalır.
 - Şişeler ve küre 3D görünür (ışık, kırılma, yansıma). Küre önceki boyutun %80'idir; boş küre berrak camdır.
 - Alttan açılan panel ekranın yarısına kadar çıkar (kısa ekranda %58), koyu renktir.
-- Ana ekranda yalnızca küre, raf ve hafta şeridi var. Not, doku, müzik ve fotoğraf küreye dokununca açılan panelde.
+- Ana ekran sade açılır: hafta şeridi ve ortada küre. Gün boşken raf görünmez; küreye ya da "Ekle"ye dokununca, takvimden bugüne basınca veya hatırlatma bildirimiyle gelince açılır. Vazgeçince sade ekrana dönülür. Not, doku, müzik ve fotoğraf küreye dokununca açılan panelde.
 - Panel önce salt okunur açılır: renkler, not, müzik, fotoğraf. Çöp kutusunun yanındaki kalem düzenlemeyi açar; kalem yalnızca bugünde görünür. Değişiklikler anında kaydedilir. (Prototipte eski hali duruyor.)
 
 ## Kütüphane (eski Takvim sekmesi)

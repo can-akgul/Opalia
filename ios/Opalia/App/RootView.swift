@@ -36,6 +36,12 @@ struct RootView: View {
             }
             .onChange(of: app.store.todayRecord) { app.today.syncWithStore() }
             .onChange(of: app.store.today) { router.panel = nil }
+            .onChange(of: router.isPourRequested, initial: true) { _, isRequested in
+                guard isRequested else { return }
+                router.isPourRequested = false
+                app.today.refreshDay()
+                app.today.startPouring()
+            }
             .onChange(of: phase) { _, phase in
                 if phase == .active { app.today.refreshDay() }
                 if phase == .background { app.today.enterBackground() }
@@ -77,10 +83,7 @@ struct RootView: View {
     @ViewBuilder private func panel(_ item: AppRouter.Panel) -> some View {
         switch item {
         case let .day(day):
-            DayPanel(model: app.makeDayPanel(day), showsHero: !isOverToday, height: screen.panelHeight) {
-                router.tab = .today
-                app.today.pourAgain()
-            } onClose: { router.panel = nil }
+            DayPanel(model: app.makeDayPanel(day), showsHero: !isOverToday, height: screen.panelHeight, onPour: router.pourToday) { router.panel = nil }
         case let .potion(id):
             PotionEditor(model: app.makePotionEditor(id)) { router.panel = nil }
         case .palettes:

@@ -5,6 +5,7 @@ import SwiftUI
 /// Bugün ekranının mantığı: döküm, karıştırma, geri alma, kaydetme ve gün dönümü.
 @MainActor @Observable
 final class TodayViewModel {
+    /// `empty` ve `done` sade ekrandır; raf yalnızca `pouring` sırasında görünür.
     enum Phase { case empty, pouring, done }
 
     private(set) var phase = Phase.empty
@@ -100,7 +101,7 @@ final class TodayViewModel {
 
     func press(_ potion: Potion, from frame: CGRect) {
         scene.finishReturn()
-        guard !scene.isBusy, phase != .done else { return }
+        guard !scene.isBusy, phase == .pouring else { return }
         guard session.canPour(potionID: potion.id, color: potion.color) else {
             refusal = (potion.id, refusal.count + 1)
             haptics.warning()
@@ -108,7 +109,6 @@ final class TodayViewModel {
             return
         }
         isAskingDiscard = false
-        withAnimation(.spring(duration: 0.35)) { phase = .pouring }
         airbornePotion = potion.id
         isActive = true
         scene.lift(potion, from: frame)
@@ -199,9 +199,9 @@ final class TodayViewModel {
         store.draft = nil
     }
 
-    /// Kaydedilmiş küreyi yeniden döküme açar.
-    func pourAgain() {
-        guard phase == .done else { return }
+    /// Rafı açar: boş günde ilk döküm, dolu günde kürenin üstüne ekleme.
+    func startPouring() {
+        guard phase != .pouring, pendingRecord == nil else { return }
         withAnimation(.spring(duration: 0.4)) { phase = .pouring }
     }
 

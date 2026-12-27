@@ -1052,6 +1052,23 @@
         }
       }
     },
+    "Ekle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekle"
+          }
+        }
+      }
+    },
     "Elle düzenlediğin ve eklediğin iksirler değişmez.": {
       "extractionState": "manual",
       "localizations": {
