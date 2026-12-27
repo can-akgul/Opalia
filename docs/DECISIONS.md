@@ -47,6 +47,8 @@
 - Fanus ceviz ve pirinç bir kaideye oturur; plakasında dönem yazar.
 - Takvim koyu yapraklı, pirinç telli bir masa takvimidir. Ay değişince yaprak kıvrılıp arkaya atılır.
 - Yıllık takvim görünümü yok. Haftanın ve Ayın Küresi takvimin altında kalır.
+- Döküm rafı iki sıradır: üstte ceviz üzerinde iyi gelenler (Neşe, Heyecan, Umut, Sevgi, Gurur, Huzur, Odak), altta abanoz üzerinde zorlayanlar (Yorgun, Özlem, Üzgün, Kaygı, Öfke). Sıralara başlık yazılmaz. İksirin sırası düzenleme panelindeki "Alt raf" ile değişir.
+- Her sıra kendi başına yana kayar; kenardaki şişe yarım görünür. Kayarken şişeler salınır, sıvının yüzeyi yatay kalıp çalkalanır. Parmak yana giderse raf kayar, yerinde durursa 0,12 saniye sonra döküm başlar.
 - Döküm rafına en fazla 14 iksir sığar.
 
 ## Dönem sonu ve paylaşım

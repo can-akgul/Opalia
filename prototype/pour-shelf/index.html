@@ -1,0 +1,22 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Döküm rafı: iki sıra</title>
+<style>
+body{margin:0;background:#141315;color:#f5f1ea;font:600 16px/1.45 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif}
+main{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;padding:32px 20px}
+figure{margin:0;width:402px}figcaption{padding:0 4px 14px}figcaption b{display:block;font-size:20px}figcaption span{color:#a6a1a0;font-size:15px}
+.phone{position:relative;width:402px;height:874px;border-radius:54px;overflow:hidden;background-size:402px 874px}
+canvas{position:absolute;left:0;top:536px;width:402px;height:232px;touch-action:none;cursor:grab}
+body.still{background:#000}body.still main{padding:0;gap:0}body.still figcaption{display:none}body.still .phone{border-radius:0}
+</style><main id="m"></main>
+<script type="module">
+import { Shelf } from './shelf.js';
+const q = new URLSearchParams(location.search), still = q.has('still'), m = document.getElementById('m');
+const cases = still ? [[q.get('effect') || 'sway', q.get('bg') || 'empty', '', '']] : [['sway', 'empty', 'A · Salınan raf', 'Rafı yana sürükle. Şişeler salınır, sıvı çalkalanır.'], ['round', 'poured', 'B · Döner raf', 'Çevir ya da yandaki şişeye dokun, öne gelir.']];
+document.body.classList.toggle('still', still);
+const shelves = cases.map(([effect, bg, t, s]) => { const f = document.createElement('figure'); f.innerHTML = `<figcaption><b>${t}</b><span>${s}</span></figcaption><div class="phone"></div>`; m.append(f); return new Shelf(f.lastChild, { effect, bg, still, dpr: still ? 3 : undefined }); });
+await Promise.all(shelves.map(s => s.ready));
+if (still) { // x: kayma, v: hız (sıra başına)
+  const s = shelves[0], n = k => (q.get(k) || '').split(',').map(Number);
+  s.rows.forEach((r, i) => { if (q.has('x')) r.x = n('x')[i]; const v = q.has('v') ? n('v')[i] : 0; r.items.forEach((it, j) => { it.angle = Math.max(-.23, Math.min(.23, v * .00026)) * (1 - (j * 37 % 5) * .07); it.slosh = Math.min(1, Math.abs(v) / 700); }); });
+  s.draw(); document.title = 'hazir';
+} else { let p = performance.now(); const f = t => { const dt = Math.min(.033, (t - p) / 1000); p = t; shelves.forEach(s => { s.step(dt / 2); s.step(dt / 2); s.draw(); }); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+</script></html>

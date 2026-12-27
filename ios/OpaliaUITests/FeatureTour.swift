@@ -10,6 +10,12 @@ final class FeatureTour: TourCase {
         XCTAssertFalse(shelfIsOpen, "Boş günde raf kendiliğinden açılmamalı")
         tap("orb")
         capture("22-pour-shelf", after: 3)
+        // Raf savrulurken şişeler eğik yakalansın diye görüntü bırakıştan hemen sonra alınır.
+        element("bottle-love").press(forDuration: 0.02, thenDragTo: element("bottle-joy"), withVelocity: .fast, thenHoldForDuration: 0)
+        capture("45-shelf-sliding", after: 0)
+        reveal("bottle-focus")
+        reveal("bottle-anger")
+        capture("46-shelf-end", after: 0.5)
         app.buttons["Dökümden vazgeç"].tap()
         XCTAssertTrue(element("add-orb").exists, "Vazgeçince sade ekrana dönmeli")
         XCTAssertFalse(shelfIsOpen)

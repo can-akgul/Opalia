@@ -54,6 +54,7 @@ final class TodayViewModel {
     var day: DayKey { store.today }
     var week: [DayKey] { (0..<7).map { store.today.monday + $0 } }
     var potions: [Potion] { store.shelf.visible }
+    func potions(in row: ShelfRow) -> [Potion] { store.shelf.visible(in: row) }
     var streak: Int { store.streak }
     var isFirstOrb: Bool { store.journal.isEmpty && mix.isEmpty }
     func record(for day: DayKey) -> DayRecord? { store.journal[day] }
@@ -128,6 +129,15 @@ final class TodayViewModel {
     }
 
     func release() { scene.release() }
+
+    /// Raf kaymaya başlamadan havadan dönen şişe yerine oturur. Döküm sürüyorsa raf kaymaz.
+    func grabShelf() -> Bool {
+        scene.finishReturn()
+        return !scene.isBusy
+    }
+
+    /// Kayan raftan bir şişe geçti.
+    func brushShelf() { haptics.tap(0.18) }
 
     /// VoiceOver için: tek hareketle ölçülü bir döküm.
     func pourOnce(_ potion: Potion, from frame: CGRect) {

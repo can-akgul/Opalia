@@ -41,7 +41,9 @@ struct GuideOverlay: View {
         case .pour, .blend:
             // Her turda başka bir şişeye uğrar: seçim kullanıcınındır.
             let used = Set(today.mix.map(\.potionID))
-            let free = today.potions.filter { !used.contains($0.id) }.compactMap { bottles[$0.id] }
+            // Rafın dışına kaymış şişe gösterilmez.
+            let shown = 24...(UIScreen.main.bounds.width - 24)
+            let free = today.potions.filter { !used.contains($0.id) }.compactMap { bottles[$0.id] }.filter { shown.contains($0.midX) }
             let points = stride(from: 0, to: free.count, by: 2).map { CGPoint(x: free[$0].midX, y: free[$0].midY + 12) }
             return points.isEmpty ? nil : .press(points)
         case .stir: return .stroke(orb)

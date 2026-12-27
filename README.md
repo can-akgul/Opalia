@@ -5,7 +5,7 @@ A space-themed, privacy-first visual mood diary. Pour the colours of your day fr
 ## Screens
 
 ### Today
-The day starts calm: the week on top and an empty orb in the middle. Tap the orb or Add to bring up the potion shelf, or open the daily reminder to land there directly. Press and hold a bottle to pour, stir with your finger, save. The orb flies to its place in the week strip.
+The day starts calm: the week on top and an empty orb in the middle. Tap the orb or Add to bring up the potion shelf, or open the daily reminder to land there directly. The shelf has two rows, feelings that lift you above and heavier ones below. Each row slides on its own; the bottles sway and the liquid sloshes as it goes. Press and hold a bottle to pour, stir with your finger, save. The orb flies to its place in the week strip.
 
 Stroking the glass hums softly, with a liquid wash and a light rumble that follow the speed of the finger. The saved orb lands in the week strip with a tick, and drops into the dome from the top the next time it is opened.
 
@@ -13,12 +13,16 @@ Stroking the glass hums softly, with a liquid wash and a light rumble that follo
 |---|---|
 | ![](docs/screenshots/23-stirred.jpg) | ![](docs/screenshots/24-dome-arrival.jpg) |
 
-| Empty day | Shelf open | Pouring | Saved |
-|---|---|---|---|
-| ![](docs/screenshots/01-today-empty.jpg) | ![](docs/screenshots/22-pour-shelf.jpg) | ![](docs/screenshots/02-pouring.jpg) | ![](docs/screenshots/03-today-saved.jpg) |
+| Empty day | Shelf open | Shelf sliding | Pouring | Saved |
+|---|---|---|---|---|
+| ![](docs/screenshots/01-today-empty.jpg) | ![](docs/screenshots/22-pour-shelf.jpg) | ![](docs/screenshots/45-shelf-sliding.jpg) | ![](docs/screenshots/02-pouring.jpg) | ![](docs/screenshots/03-today-saved.jpg) |
 
 ### First launch
 Two questions, name and age, both optional and never sent anywhere. Then the first orb is filled together on the real pour screen: a finger shows the gesture and each lesson ends when you have done it yourself. No account, no slides.
+
+| Name | Age | First pour | Stirring |
+|---|---|---|---|
+| ![](docs/screenshots/37-welcome-name.jpg) | ![](docs/screenshots/38-welcome-age.jpg) | ![](docs/screenshots/40-guide-pour.jpg) | ![](docs/screenshots/42-guide-stir.jpg) |
 
 ### Day panel
 Tapping the orb opens it read-only. The pencil unlocks the note, texture, music and photo. Past days have no pencil.
@@ -108,7 +112,7 @@ prototype/              The approved HTML design prototype
 |---|---|---|
 | `tests.yml` | every pull request and push to main, Linux | core tests with at least 95% coverage, translations, SwiftLint, workflow lint, secret scan |
 | `app-tests.yml` | pull request pushes that touch the app, macOS | app unit tests and their coverage |
-| `ios.yml` | when a pull request opens, or by hand, macOS | Release build and the screen tour with screenshots |
+| `ios.yml` | when a pull request opens, or by hand, macOS | Release build and the screen tour with screenshots; a run by hand can take a few test classes, so parts go side by side |
 | `release.yml` | tag `v1.2.0`, or by hand, macOS | tests, then archive, sign and upload to TestFlight |
 
 `release.yml` needs the App Store Connect API secrets listed at the top of the file. It has not run yet: there is no developer account so far.
