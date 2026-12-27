@@ -30,6 +30,7 @@ final class TodayViewModel {
     @ObservationIgnored private let toaster: Toaster
     @ObservationIgnored private var session: PourSession { didSet { scene.session = session } }
     @ObservationIgnored private var pendingRecord: DayRecord?
+    @ObservationIgnored private var isStroking = false
     @ObservationIgnored private var stir: (last: SIMD2<Float>, travelled: Float, hasMoved: Bool)?
 
     init(store: JournalStore, sound: SoundPlaying, haptics: HapticsPlaying, motion: MotionSensing, pairing: PairingService, toaster: Toaster) {
@@ -89,11 +90,13 @@ final class TodayViewModel {
 
     func disappear() {
         motion.stop()
+        silenceStroke()
         finishSave()
     }
 
     func render(_ frame: CanvasFrame, _ encoder: MTLRenderCommandEncoder) {
         scene.render(frame, encoder)
+        followStroke()
         publish()
     }
 
@@ -143,6 +146,10 @@ final class TodayViewModel {
             airbornePotion = nil
             sound.play(.clink())
             haptics.tap(0.8)
+        case .flightLanded:
+            guard pendingRecord != nil else { return }
+            sound.play(.tick)
+            haptics.tick()
         case .flightEnded:
             finishSave()
         }
@@ -165,10 +172,11 @@ final class TodayViewModel {
         }
         if length < 1.1 { session.stir(at: current.last, by: delta) }
         if length < 0.95 { scene.shimmer(at: point) }
+        if length < 1.1 { scene.touch.move(Double(distance)) }
         current.travelled += distance
         if current.travelled > 0.5 {
             current.travelled = 0
-            haptics.tap(0.35)
+            haptics.tap(0.28)
         }
         current.last = p
         stir = current
@@ -177,6 +185,26 @@ final class TodayViewModel {
     func endStir() {
         stir = nil
         session.endStir()
+    }
+
+    /// Ses ve titreşim parmağın hızını izler, parmak durunca kendiliğinden söner.
+    private func followStroke() {
+        let energy = scene.touch.energy
+        guard energy > 0.03 else { return silenceStroke() }
+        if !isStroking {
+            isStroking = true
+            sound.startStir()
+            haptics.startStir()
+        }
+        sound.updateStir(energy: energy)
+        haptics.updateStir(0.15 + 0.85 * energy)
+    }
+
+    private func silenceStroke() {
+        guard isStroking else { return }
+        isStroking = false
+        sound.stopStir()
+        haptics.stopStir()
     }
 
     // MARK: Düzeltme
@@ -237,8 +265,7 @@ final class TodayViewModel {
         let isFirst = store.journal.isEmpty
         withAnimation(.spring(duration: 0.4, bounce: 0.35)) { store.save(record) }
         store.draft = nil
-        sound.play(.clink(volume: 0.14, pitch: 1700))
-        haptics.tap(0.7)
+        store.arrival = record.day
         if store.hasStorageError { toaster.show(String(localized: "Küre kaydedilemedi. Telefonda yer açıp yeniden dene.")) }
         if isFirst, !store.settings.hasSeenShelfTip {
             store.update { $0.hasSeenShelfTip = true }
@@ -265,6 +292,7 @@ final class TodayViewModel {
 
     func enterBackground() {
         release()
+        silenceStroke()
         finishSave()
         if hasUnsavedPour { store.draft = makeRecord() }
         sound.stopAmbience()

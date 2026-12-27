@@ -51,9 +51,14 @@
 
 ## Takvim ve fanus
 - Fanusun kapsamını kullanıcı seçer: Ay, Yıl veya Tümü.
+- Fanus parmakla 360° döner. Küreye dokununca kamera yanına uçar: fanus küreyi öne çevirir, önünü kapatanlar saydamlaşır, küre canlı çizilir. Oklar önceki ve sonraki kayıtlı güne yürür; aynı küreye ikinci dokunuş günü açar, boşluğa dokunmak bütüne döner.
 - Takımyıldızı açılınca fizik durur, küreler dizilir; çizgiler ardışık günleri bağlar.
 - Özet küreler ilk kayıttan itibaren canlı büyür. Her gün eşit ağırlıktadır; kürede en baskın 4 duygu görünür, kalanı çubukta "Diğer" olur.
 - Seri: haftada bir boş gün affedilir.
+
+## Dokunma ritüeli
+- Küreyi okşarken cam uğultusu, sıvı hışırtısı ve hafif titreşim aynı değeri izler: parmağın hızını. Parmak durunca birlikte sönerler. Sesler kodla üretilir, sessiz modda çalmaz.
+- Kaydedilen küre haftalık şeridin üstüne yükselir ve yerine "tık" diye düşer. Fanus ilk açıldığında aynı küre tepeden bırakılır ve seçili kalır.
 
 ## Genel
 - Türkçe ve İngilizce. Telefon Türkçeyse Türkçe, değilse İngilizce açılır. (Prototip yalnızca Türkçe.)

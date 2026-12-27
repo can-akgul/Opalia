@@ -2,14 +2,16 @@ import Observation
 import OpaliaCore
 import SwiftUI
 
-/// Fanus: kapsam, dönem, yakınlaştırma ve seçili küre.
+/// Fanus: kapsam, dönem, kamera ve seçili küre.
 @MainActor @Observable
 final class DomeViewModel {
     private(set) var records: [DayRecord] = []
     private(set) var selected: DayRecord?
     private(set) var isConstellation = false
     private(set) var isLoading = false
-    private(set) var zoom: CGFloat = 1
+    /// Her kare değişebilir; yalnızca fanusun kendisi izler.
+    private(set) var camera = DomeCamera()
+    private(set) var isClose = false
     private(set) var month: MonthKey
 
     @ObservationIgnored let scene: DomeScene
@@ -17,6 +19,7 @@ final class DomeViewModel {
     @ObservationIgnored private let sound: SoundPlaying
     @ObservationIgnored private let haptics: HapticsPlaying
     @ObservationIgnored private let motion: MotionSensing
+    @ObservationIgnored private var arriving: DayRecord?
     @ObservationIgnored private var lastClink = ContinuousClock.now
 
     init(store: JournalStore, sound: SoundPlaying, haptics: HapticsPlaying, motion: MotionSensing) {
@@ -27,6 +30,8 @@ final class DomeViewModel {
         month = store.today.monthKey
         scene = DomeScene(motion: motion)
         scene.onCollisions = { [weak self] in self?.collide($0) }
+        scene.onCameraMove = { [weak self] in self?.follow($0) }
+        scene.onLanding = { [weak self] in self?.land() }
     }
 
     // MARK: Dönem
@@ -65,6 +70,7 @@ final class DomeViewModel {
 
     func load() async {
         selected = nil
+        arriving = nil
         isLoading = true
         let journal = store.journal
         let next: [DayRecord] = switch scope {
@@ -77,20 +83,37 @@ final class DomeViewModel {
         records = next
         isLoading = false
         scene.isConstellation = isConstellation
+        welcomeArrival()
+    }
+
+    /// Son kaydedilen küre, fanus ilk açıldığında tepeden düşer; yerine oturunca kamera yanına gider.
+    private func welcomeArrival() {
+        guard let day = store.arrival, let record = records.first(where: { $0.day == day }) else { return }
+        store.arrival = nil
+        arriving = record
+        scene.drop(day)
+    }
+
+    private func land() {
+        sound.play(.tick)
+        haptics.tick()
+        if let arriving { focus(arriving) }
     }
 
     // MARK: Etkileşim
 
-    func appear() { motion.start() }
+    func appear() {
+        scene.isCalm = UIAccessibility.isReduceMotionEnabled
+        motion.start()
+    }
+
     func disappear() { motion.stop() }
 
-    func zoom(by factor: CGFloat) {
-        zoom = min(2.4, max(0.75, zoom * factor))
-        scene.zoom = Double(zoom)
-    }
+    func zoom(by factor: CGFloat, around point: CGPoint? = nil) { scene.zoom(by: Double(factor), around: point) }
 
     func shake() {
         if isConstellation { toggleConstellation() }
+        showAll()
         scene.shake()
         haptics.tap(1)
     }
@@ -98,14 +121,55 @@ final class DomeViewModel {
     func toggleConstellation() {
         isConstellation.toggle()
         scene.isConstellation = isConstellation
+        showAll()
         haptics.tap(0.5)
     }
 
-    func select(at point: CGPoint) {
-        guard let record = scene.pick(at: point) else { return }
-        withAnimation(.spring(duration: 0.35)) { selected = record }
+    private func follow(_ next: DomeCamera) {
+        camera = next
+        if isClose != next.isClose { withAnimation(.snappy) { isClose = next.isClose } }
+    }
+
+    /// Küreye dokununca yanına gidilir, boşluğa dokununca bütüne dönülür.
+    /// Zaten yanında durulan küreye dokunulduysa açılacak günü döndürür.
+    func select(at point: CGPoint) -> DayKey? {
+        guard let record = scene.pick(at: point) else {
+            showAll()
+            return nil
+        }
+        if camera.isLocked, record.day == selected?.day { return record.day }
+        approach(record)
+        return nil
+    }
+
+    private func approach(_ record: DayRecord) {
+        focus(record)
         sound.play(.clink(volume: 0.08, pitch: 2400))
         haptics.tap(0.6)
+    }
+
+    private func focus(_ record: DayRecord) {
+        arriving = nil
+        withAnimation(.spring(duration: 0.35)) { selected = record }
+        scene.approach(record.day)
+    }
+
+    func showAll() {
+        withAnimation(.spring(duration: 0.35)) { selected = nil }
+        scene.leave()
+    }
+
+    /// Kayıtlı bir önceki ya da sonraki güne yürür.
+    func walk(_ direction: Int) {
+        guard let next = neighbour(direction) else { return }
+        approach(next)
+    }
+
+    func canWalk(_ direction: Int) -> Bool { neighbour(direction) != nil }
+
+    private func neighbour(_ direction: Int) -> DayRecord? {
+        guard let selected, let index = records.firstIndex(where: { $0.day == selected.day }), records.indices.contains(index + direction) else { return nil }
+        return records[index + direction]
     }
 
     private func collide(_ hits: Int) {
