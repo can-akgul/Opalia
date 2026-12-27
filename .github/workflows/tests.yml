@@ -1,0 +1,51 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Core tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ios/Packages/OpaliaCore
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test
+        run: swift test --parallel --enable-code-coverage
+      - name: Coverage
+        run: python3 ../../Scripts/coverage.py "$(swift test --show-codecov-path)" --minimum 95
+
+  checks:
+    name: Static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Every string is translated and the catalog is up to date
+        run: |
+          python3 ios/Scripts/strings.py
+          git diff --exit-code -- ios/Opalia/Resources
+      - name: Workflows
+        if: always()
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.7 -color
+      - name: SwiftLint
+        if: always()
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/realm/swiftlint:0.59.1 swiftlint lint --strict --no-cache --quiet
+      - name: No secrets in the history
+        if: always()
+        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.27.2 git /repo --redact --no-banner
