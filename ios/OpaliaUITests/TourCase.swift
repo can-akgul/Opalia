@@ -34,8 +34,23 @@ class TourCase: XCTestCase {
 
     var shelfIsOpen: Bool { app.descendants(matching: .any).matching(identifier: "bottle-joy").firstMatch.exists }
 
+    /// Kayan rafta ekranın dışında kalan şişeyi öne getirir.
+    @discardableResult
+    func reveal(_ id: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        let bottle = element(id, file: file, line: line), width = app.frame.width, screen = app.coordinate(withNormalizedOffset: .zero)
+        for _ in 0..<5 {
+            let x = bottle.frame.midX, y = bottle.frame.midY
+            guard x < 40 || x > width - 40 else { break }
+            let from = screen.withOffset(CGVector(dx: width * (x > width / 2 ? 0.8 : 0.2), dy: y)), to = screen.withOffset(CGVector(dx: width * (x > width / 2 ? 0.3 : 0.7), dy: y))
+            from.press(forDuration: 0.02, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.1)
+            Thread.sleep(forTimeInterval: 1.5)
+        }
+        XCTAssertTrue((40...(width - 40)).contains(bottle.frame.midX), "\(id) kaydırınca görünmeli", file: file, line: line)
+        return bottle
+    }
+
     func pour(_ emotion: String, seconds: TimeInterval) {
-        element("bottle-\(emotion)").press(forDuration: seconds)
+        reveal("bottle-\(emotion)").press(forDuration: seconds)
         Thread.sleep(forTimeInterval: 1.6)
     }
 }

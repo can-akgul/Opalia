@@ -6,6 +6,9 @@ struct ShelfTier<Item: Identifiable, Bottle: View>: View {
     let items: [Item]
     let columns: Int
     let bottleWidth: CGFloat
+    /// Tahtanın iki ucunda şişesiz kalan pay.
+    var inset: CGFloat = 0
+    var wood = Color.white
     let title: (Item) -> String
     /// Şişenin rafa düşen ışığı; şişe yerinde değilse `nil`.
     let glow: (Item) -> Color?
@@ -14,13 +17,14 @@ struct ShelfTier<Item: Identifiable, Bottle: View>: View {
     var body: some View {
         let metrics = ShelfMetrics(bottleWidth: bottleWidth)
         VStack(spacing: 0) {
-            row { _, item in bottle(item) }.zIndex(1)
+            row { _, item in bottle(item) }.padding(.horizontal, inset).zIndex(1)
             ZStack(alignment: .top) {
-                ShelfBoard(metrics: metrics)
-                row { _, item in if let color = glow(item) { footprint(color, metrics) } }
+                ShelfBoard(metrics: metrics, wood: wood)
+                row { _, item in if let color = glow(item) { footprint(color, metrics) } }.padding(.horizontal, inset)
                 row { index, item in PaperLabel(text: title(item), index: index).opacity(glow(item) == nil ? 0.62 : 1) }
                     .frame(height: ShelfMetrics.faceHeight)
                     .padding(.top, metrics.topHeight)
+                    .padding(.horizontal, inset)
             }
             .frame(height: metrics.height)
             .padding(.top, -metrics.overlap)
@@ -47,12 +51,14 @@ struct ShelfTier<Item: Identifiable, Bottle: View>: View {
 
 private struct ShelfBoard: View {
     let metrics: ShelfMetrics
+    /// Cevizin üstüne çarpılan ton; beyaz, tahtayı olduğu gibi bırakır.
+    let wood: Color
     @Environment(\.displayScale) private var scale
 
     var body: some View {
         GeometryReader { proxy in
             if proxy.size.width > 1 {
-                Image(uiImage: SnapshotStudio.shared.shelf(metrics, width: proxy.size.width, scale: scale)).resizable()
+                Image(uiImage: SnapshotStudio.shared.shelf(metrics, width: proxy.size.width, scale: scale)).resizable().colorMultiply(wood)
             }
         }
         .shadow(color: .black.opacity(0.6), radius: 8, y: 8)

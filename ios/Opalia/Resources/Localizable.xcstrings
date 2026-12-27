@@ -287,6 +287,23 @@
         }
       }
     },
+    "Alt raf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lower shelf"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt raf"
+          }
+        }
+      }
+    },
     "Arka plan": {
       "extractionState": "manual",
       "localizations": {

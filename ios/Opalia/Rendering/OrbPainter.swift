@@ -106,6 +106,18 @@ struct BottleFrame {
     /// Raftaki şişenin görüş alanı: yarı genişlik ve yarı yükseklik (şişe boyu yaklaşık 2 birim).
     static let shelfHalf = SIMD2<Float>(0.72, 1.06)
 
+    /// Rafta eğilen şişe ortasından değil, tabanının kenarından devrilir. Merkezin kayması, şişe birimiyle (y aşağı).
+    static func lean(_ shape: BottleShape, angle: Double) -> SIMD2<Double> {
+        let base = 0.95
+        let foot: Double = switch shape {
+        case .round, .gourd: 0.30
+        case .square: 0.36
+        case .cone: 0.46
+        }
+        let pivot = (angle < 0 ? -foot : foot) * min(1, abs(angle) * 9)
+        return SIMD2(pivot - pivot * cos(angle) + base * sin(angle), base - pivot * sin(angle) - base * cos(angle))
+    }
+
     @MainActor
     func draw(center: SIMD2<Double>, half: SIMD2<Float>, unit: Double, in encoder: MTLRenderCommandEncoder) {
         var u = BottleUniforms()

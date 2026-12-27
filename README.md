@@ -5,7 +5,7 @@ A space-themed, privacy-first visual mood diary. Pour the colours of your day fr
 ## Screens
 
 ### Today
-The day starts calm: the week on top and an empty orb in the middle. Tap the orb or Add to bring up the potion shelf, or open the daily reminder to land there directly. Press and hold a bottle to pour, stir with your finger, save. The orb flies to its place in the week strip.
+The day starts calm: the week on top and an empty orb in the middle. Tap the orb or Add to bring up the potion shelf, or open the daily reminder to land there directly. The shelf has two rows, feelings that lift you above and heavier ones below. Each row slides on its own; the bottles sway and the liquid sloshes as it goes. Press and hold a bottle to pour, stir with your finger, save. The orb flies to its place in the week strip.
 
 Stroking the glass hums softly, with a liquid wash and a light rumble that follow the speed of the finger. The saved orb lands in the week strip with a tick, and drops into the dome from the top the next time it is opened.
 

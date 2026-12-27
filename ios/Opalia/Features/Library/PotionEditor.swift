@@ -21,6 +21,7 @@ final class PotionEditorViewModel {
 
     let potion: Potion?
     var name: String { didSet { if name.count > 14 { name = String(name.prefix(14)) } } }
+    var row: ShelfRow
     private(set) var hue: Double
     /// Diskteki uzaklık, 0…1
     private(set) var saturation: Double
@@ -36,6 +37,7 @@ final class PotionEditorViewModel {
         potion = potionID.flatMap { store.shelf[$0] }
         let color = OKLCH(potion?.color ?? HexColor(0x5FE0C0))
         name = potion?.name ?? ""
+        row = potion?.row ?? .upper
         hue = color.hue
         lightness = color.lightness
         saturation = min(1, max(0, (color.chroma - Self.chromaRange.lowerBound) / (Self.chromaRange.upperBound - Self.chromaRange.lowerBound)))
@@ -73,11 +75,14 @@ final class PotionEditorViewModel {
     func save() {
         let name = name.trimmingCharacters(in: .whitespaces)
         if let potion {
-            store.update { $0.shelf.edit(potion.id, name: name == potion.name ? nil : name, color: color) }
+            store.update {
+                $0.shelf.edit(potion.id, name: name == potion.name ? nil : name, color: color)
+                $0.shelf.move(potion.id, to: row)
+            }
             toaster.show(String(localized: "Kaydedildi"))
         } else {
             var isHidden = false
-            store.update { isHidden = $0.shelf.add(name: name, color: color).isHidden }
+            store.update { isHidden = $0.shelf.add(name: name, color: color, row: row).isHidden }
             toaster.show(isHidden ? String(localized: "\(name) eklendi. Döküm rafı dolu, yer açınca görünür.") : String(localized: "\(name) rafa eklendi"))
         }
     }
@@ -129,6 +134,9 @@ struct PotionEditor: View {
                         ForEach(PotionEditorViewModel.Tone.allCases, id: \.self) { tone in
                             Chip(title: Text(tone.title), isOn: model.tone == tone) { model.pick(tone) }
                         }
+                        Spacer(minLength: 0)
+                        // Zorlayan duygular döküm rafının alt sırasında durur.
+                        Chip(title: Text("Alt raf"), isOn: model.row == .lower) { model.row = model.row == .lower ? .upper : .lower }
                     }
                 }
                 Text(model.warning ?? model.hint).font(.rounded(14)).foregroundStyle(model.warning == nil ? Color.muted : .gold).frame(minHeight: 20)

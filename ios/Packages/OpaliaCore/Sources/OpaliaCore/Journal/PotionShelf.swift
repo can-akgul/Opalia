@@ -5,6 +5,18 @@ public enum BottleShape: Int, Codable, CaseIterable, Sendable {
     case round, square, cone, gourd
 }
 
+/// Döküm rafının sırası: üstte iyi gelen, altta zorlayan duygular.
+public enum ShelfRow: String, Codable, CaseIterable, Sendable { case upper, lower }
+
+extension Emotion {
+    public var row: ShelfRow {
+        switch self {
+        case .joy, .excitement, .hope, .love, .pride, .peace, .focus: .upper
+        case .tired, .longing, .sad, .anxiety, .anger: .lower
+        }
+    }
+}
+
 public struct Potion: Codable, Hashable, Identifiable, Sendable {
     public let id: String
     /// Kullanıcının verdiği ad. Hazır iksirde `nil` ise yerelleştirilmiş ad görünür.
@@ -14,11 +26,14 @@ public struct Potion: Codable, Hashable, Identifiable, Sendable {
     /// Elle değiştirilen hazır iksirlere palet dokunmaz.
     public var isEdited = false
     public var isHidden = false
+    /// Kullanıcının seçtiği sıra. `nil` ise duygunun kendi sırası geçerlidir; eski kayıtlarda da boştur.
+    public var chosenRow: ShelfRow?
 
     public var emotion: Emotion? { Emotion(rawValue: id) }
+    public var row: ShelfRow { chosenRow ?? emotion?.row ?? .upper }
 }
 
-/// Kullanıcının iksirleri. Döküm rafı kaydırılmadığı için yeri sınırlıdır.
+/// Kullanıcının iksirleri. Döküm rafı iki sıradır, toplam yeri sınırlıdır.
 public struct PotionShelf: Codable, Hashable, Sendable {
     public static let capacity = 14
     public static let minimum = 2
@@ -40,6 +55,7 @@ public struct PotionShelf: Codable, Hashable, Sendable {
     private static func shape(_ index: Int) -> BottleShape { BottleShape.allCases[index % BottleShape.allCases.count] }
 
     public var visible: [Potion] { Array(potions.lazy.filter { !$0.isHidden }.prefix(Self.capacity)) }
+    public func visible(in row: ShelfRow) -> [Potion] { visible.filter { $0.row == row } }
     public var isFull: Bool { visible.count >= Self.capacity }
     public var nextShape: BottleShape { Self.shape(potions.count) }
 
@@ -53,8 +69,8 @@ public struct PotionShelf: Codable, Hashable, Sendable {
     }
 
     @discardableResult
-    public mutating func add(name: String, color: HexColor, id: String = UUID().uuidString) -> Potion {
-        let potion = Potion(id: id, customName: name, color: color.legible, shape: nextShape, isHidden: isFull)
+    public mutating func add(name: String, color: HexColor, row: ShelfRow = .upper, id: String = UUID().uuidString) -> Potion {
+        let potion = Potion(id: id, customName: name, color: color.legible, shape: nextShape, isHidden: isFull, chosenRow: row)
         potions.append(potion)
         return potion
     }
@@ -65,6 +81,11 @@ public struct PotionShelf: Codable, Hashable, Sendable {
         if let name { potions[index].customName = name }
         potions[index].isEdited = potions[index].isEdited || name != nil || potions[index].color != color
         potions[index].color = color
+    }
+
+    public mutating func move(_ id: String, to row: ShelfRow) {
+        guard let index = potions.firstIndex(where: { $0.id == id }), potions[index].row != row else { return }
+        potions[index].chosenRow = row
     }
 
     public enum VisibilityError: Error { case tooFew, full }
