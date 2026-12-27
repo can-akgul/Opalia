@@ -17,6 +17,9 @@ Stroking the glass hums softly, with a liquid wash and a light rumble that follo
 |---|---|---|---|
 | ![](docs/screenshots/01-today-empty.jpg) | ![](docs/screenshots/22-pour-shelf.jpg) | ![](docs/screenshots/02-pouring.jpg) | ![](docs/screenshots/03-today-saved.jpg) |
 
+### First launch
+Two questions, name and age, both optional and never sent anywhere. Then the first orb is filled together on the real pour screen: a finger shows the gesture and each lesson ends when you have done it yourself. No account, no slides.
+
 ### Day panel
 Tapping the orb opens it read-only. The pencil unlocks the note, texture, music and photo. Past days have no pencil.
 
@@ -85,6 +88,7 @@ ios/
   Opalia/Services       Storage, sound, haptics, motion, reminders, pairing; all behind protocols
   Opalia/Rendering      Metal: orb, bottles, shelf, dome and the curling page
   Opalia/Design         Shared visual components
+  OpaliaTests           Unit tests of the view models, storage and rendering, with fakes, spies and mocks in Doubles/
   OpaliaUITests         Screen tour
 prototype/              The approved HTML design prototype
 ```
@@ -92,10 +96,22 @@ prototype/              The approved HTML design prototype
 ## Running
 
 - **App:** open `ios/Opalia.xcodeproj` in Xcode 16+. To run on a phone, select your own team.
-- **Core tests:** `cd ios/Packages/OpaliaCore && swift test -c release -Xswiftc -enable-testing`
+- **Core tests** (macOS or Linux): `cd ios/Packages/OpaliaCore && swift test`
+- **App tests:** Cmd+U in Xcode
 - **Translations:** Turkish strings live in the code, English ones in `ios/Scripts/english.json`. After adding a string, run `python3 ios/Scripts/strings.py`; it reports missing translations.
 - **Sample data:** launch options `-demo`, `-demoToday`, `-demoPairing poured`, `-empty`. Sample data is never written to disk.
 - **Prototype:** `python3 -m http.server -d prototype 8123`
+
+## Pipelines
+
+| Workflow | When | What |
+|---|---|---|
+| `tests.yml` | every pull request and push to main, Linux | core tests with at least 95% coverage, translations, SwiftLint, workflow lint, secret scan |
+| `app-tests.yml` | pull request pushes that touch the app, macOS | app unit tests and their coverage |
+| `ios.yml` | when a pull request opens, or by hand, macOS | Release build and the screen tour with screenshots |
+| `release.yml` | tag `v1.2.0`, or by hand, macOS | tests, then archive, sign and upload to TestFlight |
+
+`release.yml` needs the App Store Connect API secrets listed at the top of the file. It has not run yet: there is no developer account so far.
 
 ## Not there yet
 

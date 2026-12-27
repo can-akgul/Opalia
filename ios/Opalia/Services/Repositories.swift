@@ -24,6 +24,18 @@ protocol PhotoRepository {
 
 enum DomeScope: String, Codable, CaseIterable { case month, year, all }
 
+/// Kullanıcının kendisi hakkında söyledikleri. Cihazdan çıkmaz, eşleşilen partnere de gitmez.
+struct Person: Codable, Equatable {
+    static let nameLimit = 16
+
+    var name = ""
+    /// Yaş her yıl değişir, doğum yılı değişmez.
+    var birthYear: Int?
+}
+
+/// İlk açılışın neresinde kalındığı.
+enum OnboardingStage: String, Codable { case asking, pouring, done }
+
 struct AppSettings: Codable, Equatable {
     var shelf = PotionShelf()
     var lastTexture = OrbTexture.glass
@@ -34,6 +46,8 @@ struct AppSettings: Codable, Equatable {
     var hasSeenShelfTip = false
     /// Açılmış ya da kapatılmış ay ve yıl önerileri.
     var seenRecaps: Set<String> = []
+    var person = Person()
+    var onboarding = OnboardingStage.asking
 
     init() {}
 
@@ -48,6 +62,8 @@ struct AppSettings: Codable, Equatable {
         reminderMinute = try? values.decodeIfPresent(Int.self, forKey: .reminderMinute)
         hasSeenShelfTip = read(.hasSeenShelfTip, hasSeenShelfTip)
         seenRecaps = read(.seenRecaps, seenRecaps)
+        person = read(.person, person)
+        onboarding = read(.onboarding, onboarding)
     }
 }
 
@@ -119,10 +135,13 @@ final class FileRepository: JournalRepository, SettingsRepository, PhotoReposito
 final class MemoryRepository: JournalRepository, SettingsRepository, PhotoRepository {
     private var records: [DayKey: DayRecord]
     private var draft: DayRecord?
-    private var settings = AppSettings()
+    private var settings: AppSettings
     private var photos: [DayKey: UIImage] = [:]
 
-    init(records: [DayRecord] = []) { self.records = Dictionary(uniqueKeysWithValues: records.map { ($0.day, $0) }) }
+    init(records: [DayRecord] = [], settings: AppSettings = AppSettings()) {
+        self.records = Dictionary(uniqueKeysWithValues: records.map { ($0.day, $0) })
+        self.settings = settings
+    }
 
     func loadRecords() -> [DayRecord] { Array(records.values) }
     func save(_ record: DayRecord) { records[record.day] = record }

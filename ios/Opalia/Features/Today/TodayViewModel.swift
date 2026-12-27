@@ -18,6 +18,8 @@ final class TodayViewModel {
     private(set) var isActive = false
     /// Reddedilen şişe kısa süre sallanır.
     private(set) var refusal: (potion: String, count: Int) = ("", 0)
+    /// Karıştırırken parmağın aldığı yol; her yarım yarıçapta bir artar.
+    private(set) var strokes = 0
     var isAskingDiscard = false
     var showsShelfTip = false
 
@@ -99,6 +101,12 @@ final class TodayViewModel {
         scene.render(frame, encoder)
         followStroke()
         publish()
+    }
+
+    func celebrate() {
+        scene.celebrate()
+        sound.play(.chime)
+        haptics.success()
     }
 
     // MARK: Döküm
@@ -186,6 +194,7 @@ final class TodayViewModel {
         current.travelled += distance
         if current.travelled > 0.5 {
             current.travelled = 0
+            strokes += 1
             haptics.tap(0.28)
         }
         current.last = p
@@ -274,15 +283,17 @@ final class TodayViewModel {
         pendingRecord = nil
         let isFirst = store.journal.isEmpty
         withAnimation(.spring(duration: 0.4, bounce: 0.35)) { store.save(record) }
-        store.draft = nil
+        // Yazılamadıysa taslak durur; uygulama yeniden açılınca küre geri gelir.
+        if store.hasStorageError { warnStorage() } else { store.draft = nil }
         store.arrival = record.day
-        if store.hasStorageError { toaster.show(String(localized: "Küre kaydedilemedi. Telefonda yer açıp yeniden dene.")) }
         if isFirst, !store.settings.hasSeenShelfTip {
             store.update { $0.hasSeenShelfTip = true }
             withAnimation(.spring) { showsShelfTip = true }
         }
         Task { await pairing.share(PartnerPayload(sharing: record)) }
     }
+
+    private func warnStorage() { toaster.show(String(localized: "Küre kaydedilemedi. Telefonda yer açıp yeniden dene.")) }
 
     // MARK: Gün dönümü ve arka plan
 
@@ -294,9 +305,9 @@ final class TodayViewModel {
         pendingRecord = nil
         if let unsaved {
             store.save(unsaved)
-            toaster.show(String(localized: "Gün bitti. \(unsaved.day.dayAndMonth) küren kaydedildi."))
+            if store.hasStorageError { warnStorage() } else { toaster.show(String(localized: "Gün bitti. \(unsaved.day.dayAndMonth) küren kaydedildi.")) }
         }
-        store.draft = nil
+        if unsaved == nil || !store.hasStorageError { store.draft = nil }
         loadToday()
     }
 
@@ -317,7 +328,7 @@ final class TodayViewModel {
             publish()
         } else {
             store.save(draft)
-            store.draft = nil
+            if !store.hasStorageError { store.draft = nil }
         }
     }
 }

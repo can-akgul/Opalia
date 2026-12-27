@@ -7,6 +7,7 @@ import { Store, DAYS, MON, MONL, TEXTURES, SOUNDS, RACK, key, parse, add, monday
 import { PourSession } from './pour.js';
 import { Fanus } from './fanus.js';
 import { I } from './icons.js';
+import { Onboarding } from './onboarding.js';
 import * as snd from './sound.js';
 
 const $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -47,18 +48,18 @@ function renderHome() {
   geo.cy += before - stage.offsetTop; live(true);
 }
 function renderShelf() {
-  const ps = store.shelf, cols = Math.max(4, Math.ceil(ps.length / 2)), w = Math.min(short() ? 42 : 50, Math.floor((phone.clientWidth - 40) / cols) - 6), first = !Object.keys(store.days).length && session.empty;
+  const ps = store.shelf, cols = Math.max(4, Math.ceil(ps.length / 2)), w = Math.min(short() ? 42 : 50, Math.floor((phone.clientWidth - 40) / cols) - 6), first = !Object.keys(store.days).length && session.empty && !guide.active;
   put($('#shelf'), [ps.slice(0, cols), ps.slice(cols)].filter(r => r.length).map((r, j) => `<div class="tier" style="grid-template-columns:repeat(${cols},1fr)">${r.map((p, i) => `<button class="pot ${first && !i && !j ? 'hintp' : ''}" data-pot="${p.id}" style="--c:${p.hex}" aria-label="${esc(p.name)} dök">${bot(p, w)}<span>${esc(p.name)}</span></button>`).join('')}</div>`).join(''));
 }
 let lastTxt = '';
 function live(force) {
-  const p = session.percents(), it = session.items, on = air?.flow ? session.active : -1, first = !Object.keys(store.days).length;
-  const h = !it.length ? `Bugün nasıl hissettin?${first ? '<small>Bir şişeye basılı tut</small>' : ''}` : `<div class="mixl ${on >= 0 ? 'live' : ''}">${it.map((m, i) => `<span class="${i === on ? 'on' : ''}" style="--c:${m.hex}"><i></i>${esc(m.name)} %${p[i]}</span>`).join('')}</div>`;
+  const p = session.percents(), it = session.items, on = air?.flow ? session.active : -1, first = !Object.keys(store.days).length && !guide.active, who = store.person?.name;
+  const h = !it.length ? `Bugün nasıl hissettin${who ? `, ${esc(who)}` : ''}?${first ? '<small>Bir şişeye basılı tut</small>' : ''}` : `<div class="mixl ${on >= 0 ? 'live' : ''}">${it.map((m, i) => `<span class="${i === on ? 'on' : ''}" style="--c:${m.hex}"><i></i>${esc(m.name)} %${p[i]}</span>`).join('')}</div>`;
   if (h !== lastTxt || force) { lastTxt = h; $('#caption').innerHTML = h; }
   $('#undo').disabled = !session.history.length; $('#save').disabled = session.empty;
 }
 const enterPour = () => { S.pouring = true; closeSheet(); go('home'); };
-const discard = () => { $('#wipe').hidden = true; S.pouring = false; loadToday(); renderHome(); };
+const discard = () => { $('#wipe').hidden = true; S.pouring = false; loadToday(); renderHome(); guide.end(); };
 const leavePour = () => { if (busy()) return; if (session.history.length) $('#wipe').hidden = false; else discard(); };
 function go(tab) {
   S.tab = tab; if (tab !== 'home') S.pouring = false;
@@ -115,7 +116,7 @@ row.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') rel
 phone.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ---------- karıştırma ---------- */
-let stir = null;
+let stir = null, stirred = 0;
 const local = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - geo.cx) / geo.R, -(e.clientY - r.top - geo.cy) / geo.R]; };
 cv.addEventListener('pointerdown', e => { if (!S.pouring || session.empty) return; const p = local(e); if (Math.hypot(...p) > 1.05) return; cv.setPointerCapture(e.pointerId); stir = { p, moved: false }; });
 cv.addEventListener('pointermove', e => {
@@ -123,7 +124,7 @@ cv.addEventListener('pointermove', e => {
   if (!stir.moved) { stir.moved = true; session.mark(); session.stirring = true; session.flow = []; }
   const L = Math.hypot(...p); if (L < 1.1) session.stir(stir.p[0], stir.p[1], dx, dy);
   if (!calm && Math.random() < 0.3 && L < 0.95) spark(geo.cx + p[0] * geo.R, geo.cy - p[1] * geo.R, '#ffffff', 10);
-  stir.d = (stir.d || 0) + Math.hypot(dx, dy); if (stir.d > 0.5) { stir.d = 0; snd.buzz(4); } stir.p = p;
+  stirred += Math.hypot(dx, dy); stir.d = (stir.d || 0) + Math.hypot(dx, dy); if (stir.d > 0.5) { stir.d = 0; snd.buzz(4); } stir.p = p;
 });
 const stirEnd = () => { if (!stir) return; stir = null; session.stirring = false; live(true); };
 cv.addEventListener('pointerup', stirEnd); cv.addEventListener('pointercancel', stirEnd);
@@ -134,14 +135,15 @@ $('#leave').onclick = leavePour; $('#wipeNo').onclick = () => { $('#wipe').hidde
 /* ---------- kare döngüsü ---------- */
 let q = Math.min(2, devicePixelRatio || 1), slow = 0, prev = performance.now(), haloC = '';
 function frame(t) {
-  requestAnimationFrame(frame); const dt = Math.min(0.05, (t - prev) / 1000), raw = t - prev; prev = t; clock += dt; fxStep(dt);
+  requestAnimationFrame(frame); const dt = Math.min(0.05, (t - prev) / 1000), raw = t - prev; prev = t; clock += dt; fxStep(dt); guide.frame(dt);
   if (S.tab === 'lib' && S.view === 'fanus' && fan && $('#overlay').hidden) fan.frame();
   if (S.tab !== 'home' || !$('#overlay').hidden) return;
   const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
   const done = $('#home').classList.contains('done'), panel = !sheet.hidden, half = phone.clientHeight - sheet.offsetHeight - stage.offsetTop;
-  const top = done ? 10 : 84, room = (panel && done ? half - 24 : H - 54) - top, R = Math.min(W * 0.31, room / 2), to = { cx: W / 2, cy: done ? top + room / 2 : top + R + Math.max(0, room - 2 * R) * 0.45, R }, e = geo.set ? 1 - Math.exp(-dt * 8) : 1; geo.set = true; // ilk karede doğrudan yerine oturur
+  const top = done ? 10 : 84, room = (panel && done ? half - 24 : H - 54) - top, R = Math.min(W * 0.31, room / 2), to = { cx: W / 2, cy: done ? top + room / 2 : top + R + Math.max(0, room - 2 * R) * 0.45, R }, e = geo.set ? 1 - Math.exp(-dt * (guide.active ? 5 : 8)) : 1; geo.set = true; // ilk karede doğrudan yerine oturur
+  if (guide.asking) { to.R = Math.min(96, phone.clientHeight * 0.11); to.cy = phone.clientHeight * 0.215 - stage.offsetTop + (calm ? 0 : Math.sin(clock * 1.3) * 5); } // sorular sorulurken küre yukarıda süzülür
   for (const k in to) geo[k] += (to[k] - geo[k]) * e;
-  open += ((done ? 0 : 1) - open) * e;
+  open += ((done || guide.asking ? 0 : 1) - open) * e;
   airStep(dt); streamStep(dt); session.step(dt, clock); glow *= Math.exp(-dt * 2.2); if (air || session.stirring) live();
   // Kare süresi uzarsa çözünürlüğü kademeli düşür
   if (raw > 26 && raw < 200) { if (++slow > 25 && q > 1) { q = Math.max(1, q - 0.25); slow = 0; } } else slow = Math.max(0, slow - 0.5);
@@ -171,6 +173,19 @@ function fxStep(dt) {
 }
 
 
+/* ---------- ilk açılış ---------- */
+const shelfTip = () => { const t = $('#tip'); t.hidden = false; t.innerHTML = '<span>Şişelerin rengi ve adı senin elinde.</span><button id="tipgo">Rafa git</button><button id="tipx">Kapat</button>'; $('#tipgo').onclick = () => { t.hidden = true; S.view = 'iksir'; go('lib'); }; $('#tipx').onclick = () => { t.hidden = true; }; };
+const guide = new Onboarding(phone, store, {
+  still: calm, tick: () => { snd.drop(); snd.buzz(8); },
+  keepOrb(change) { const y = stage.offsetTop; change(); geo.cy += y - stage.offsetTop; }, // üst satırlar gelip giderken küre sıçramaz
+  begin() { stirred = 0; S.pouring = true; go('home'); snd.chime(); },
+  finish(seen) { renderHome(); if (seen) shelfTip(); },
+  glow() { glow = 1; snd.chime(); if (!calm) for (let i = 0; i < 22; i++) spark(geo.cx, geo.cy, '#ffdf8e', 150); },
+  state: () => ({ colors: session.items.length, pouring: !!air, stirred, saved: !!store.get(store.today), flying: !!flight, touching: !!air || !!stir }),
+  orb: () => ({ x: geo.cx + stage.offsetLeft, y: geo.cy + stage.offsetTop, r: geo.R }),
+  bottles: () => $$('.pot').filter(b => !session.items.some(m => m.id === b.dataset.pot)).map(b => { const [x, y] = at(b.querySelector('canvas')); return { x, y: y + 12 }; }),
+});
+
 /* ---------- kaydet ---------- */
 const extras = () => { const d = S.draft; return { tex: d.tex, ...(d.note && { note: d.note }), ...(d.music && { music: d.music }), ...(d.photo && { photo: d.photo }) }; };
 // Panelde yapılan değişiklikler anında kaydedilir.
@@ -182,7 +197,7 @@ function save() {
   renderHome(); rings.push({ x: a[0], y: a[1], r: geo.R, t: 0 }); glow = 1; snd.chime(); snd.buzz([10, 40, 18]);
   flight = { t: 0, dur: calm ? 0.05 : 1.25, img, a, b: at($('.day.today .slot')), c: rec.mix[0].hex, done() {
     store.put(store.today, rec); if (S.tab === 'home') { renderHome(); $('.day.today .slot').classList.add('land'); if (store.streak() !== before) $('#streak').classList.add('bump'); } snd.clink(0.14, 1700);
-    if (fresh) { const t = $('#tip'); t.hidden = false; t.innerHTML = '<span>Şişelerin rengi ve adı senin elinde.</span><button id="tipgo">Rafa git</button><button id="tipx">Kapat</button>'; $('#tipgo').onclick = () => { t.hidden = true; S.view = 'iksir'; go('lib'); }; $('#tipx').onclick = () => { t.hidden = true; }; }
+    if (fresh && !guide.active) shelfTip();
     if (store.partner === 'o') { store.partner = 'iki'; toast('Partnerinin küresi açıldı'); } renderLab();
   } };
 }
@@ -320,9 +335,10 @@ $('#prof').addEventListener('click', e => { const b = e.target.closest('button')
 /* ================= Prototip kontrolleri ================= */
 const labHtml = () => { const c = (k, v, t, on) => `<button class="chip" data-lab="${k}:${v}" ${on === undefined ? '' : `aria-pressed="${on}"`}>${t}</button>`;
   return `<div class="labg"><b>Başlangıç</b><div class="chips">${c('data', 'ilk', 'İlk açılış')}${c('data', 'dolu', 'Dolu arşiv, bugün boş')}</div></div><div class="labg"><b>Partner</b><div class="chips">${c('p', 'tek', 'Yok', !store.paired)}${c('p', 'ben', 'Doldurmadı', store.paired && !['o', 'iki'].includes(store.partner))}${c('p', 'o', 'Doldurdu', store.paired && ['o', 'iki'].includes(store.partner))}</div></div><div class="labg"><b>Dokular ve ses</b><div class="chips">${c('tex', 1, 'Tüm dokular', store.unlock)}${c('snd', 1, 'Ses', store.sound)}</div></div>`; };
+const firstRun = () => { store.days = {}; store.lastTex = 0; store.person = null; store.stage = 'welcome'; store.save(); };
 const renderLab = () => { $('#lab').innerHTML = labHtml(); };
 function labClick(e) { const b = e.target.closest('[data-lab]'); if (!b || air) return; const [k, v] = b.dataset.lab.split(':');
-  if (k === 'data') { onClose = null; closeSheet(); shut(); $('#tip').hidden = true; if (v === 'ilk') { store.days = {}; store.lastTex = 0; store.save(); } else store.demo(); S.pouring = false; loadToday(); S.y = nowY; S.m = nowM; renderLab(); go('home'); return; }
+  if (k === 'data') { onClose = null; closeSheet(); shut(); $('#tip').hidden = true; guide.reset(); if (v === 'ilk') firstRun(); else { store.stage = 'done'; store.demo(); } S.pouring = false; loadToday(); S.y = nowY; S.m = nowM; renderLab(); go('home'); guide.resume(); return; }
   if (k === 'p') { store.paired = v !== 'tek'; store.partner = v; } if (k === 'tex') store.unlock = !store.unlock; if (k === 'snd') { store.sound = !store.sound; snd.setSound(store.sound); }
   store.save(); renderLab(); closeSheet(); refreshAll(); }
 $('#lab').addEventListener('click', labClick);
@@ -335,7 +351,8 @@ addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!ov.hidde
 
 const sky = () => paintSky($('#sky'), phone.clientWidth, phone.clientHeight, Math.min(3, devicePixelRatio || 1));
 const skyRO = new ResizeObserver(sky); skyRO.observe(phone);
-renderLab(); go('home'); requestAnimationFrame(frame);
+if (new URLSearchParams(location.search).has('ilk')) { firstRun(); loadToday(); history.replaceState(null, '', location.pathname); } // bağlantıyla ilk açılış
+renderLab(); go('home'); guide.resume(); requestAnimationFrame(frame);
 // Yazı tipi geç gelirse kâğıt takvimi yeniden çiz
 document.fonts?.ready.then(() => { if (cal && !cal.busy) cal.show(S.y, S.m); });
-window.__opalia = { S, store, get session() { return session; }, get fan() { return fan; }, get air() { return air; }, get cal() { return cal; }, get flight() { return flight; } };
+window.__opalia = { S, store, get session() { return session; }, get fan() { return fan; }, get air() { return air; }, get cal() { return cal; }, get flight() { return flight; }, guide };

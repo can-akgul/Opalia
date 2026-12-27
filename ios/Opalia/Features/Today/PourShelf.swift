@@ -6,6 +6,8 @@ import SwiftUI
 struct PourShelf: View {
     let model: TodayViewModel
     @Binding var frames: [String: CGRect]
+    /// İlk kürede ilk şişe nefes alır; anlatım sürerken yeri parmak gösterir.
+    var showsHint = true
     /// İlk karede de doğru olmalı; yoksa raf açılırken boy değiştirir.
     @State private var width = UIScreen.main.bounds.width
 
@@ -13,7 +15,10 @@ struct PourShelf: View {
         VStack(spacing: 2) {
             ForEach(ShelfRow.allCases, id: \.self) { row in
                 let potions = model.potions(in: row)
-                if !potions.isEmpty { SlidingTier(model: model, row: row, potions: potions, size: TierSize(width: width, count: potions.count), frames: $frames) }
+                if !potions.isEmpty {
+                    SlidingTier(model: model, row: row, potions: potions, size: TierSize(width: width, count: potions.count),
+                                showsHint: showsHint && row == .upper, frames: $frames)
+                }
             }
         }
         .frame(maxWidth: .infinity)
@@ -112,6 +117,7 @@ private struct SlidingTier: View {
     let row: ShelfRow
     let potions: [Potion]
     let size: TierSize
+    let showsHint: Bool
     @Binding var frames: [String: CGRect]
 
     @State private var motion = TierMotion()
@@ -173,7 +179,7 @@ private struct SlidingTier: View {
     // MARK: Şişeler
 
     private func bottle(_ potion: Potion) -> some View {
-        let index = potions.firstIndex(of: potion) ?? 0, isHint = model.isFirstOrb && row == .upper && index == 0
+        let index = potions.firstIndex(of: potion) ?? 0, isHint = showsHint && model.isFirstOrb && index == 0
         return BottleImage(color: potion.color, shape: potion.shape, width: size.bottle)
             .scaleEffect(isHint && breathes ? 1.07 : 1, anchor: .bottom)
             .scaleEffect(size.scale(index, offset: motion.offset), anchor: .bottom)

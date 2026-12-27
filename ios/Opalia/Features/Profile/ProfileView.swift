@@ -38,7 +38,6 @@ struct ProfileView: View {
         HStack(spacing: 0) {
             stat(Text("\(model.streak)"), icon: "flame.fill", "gün seri")
             stat(Text("\(model.orbCount)"), icon: nil, "küre")
-            stat(Text(verbatim: model.hasRestDay ? "1" : "0"), icon: "moon.zzz.fill", "boş gün hakkı")
         }
     }
 
@@ -81,6 +80,19 @@ struct ProfileView: View {
 
     private var settings: some View {
         VStack(spacing: 0) {
+            HStack {
+                rowTitle("Adın")
+                TextField("İsteğe bağlı", text: $model.name)
+                    .textContentType(.givenName)
+                    .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .multilineTextAlignment(.trailing)
+                    .font(.rounded(16))
+                    .foregroundStyle(Color.ink)
+                    .accessibilityIdentifier("profile-name")
+            }
+            .frame(minHeight: 52)
+            divider
             Toggle(isOn: $model.isReminderOn) { rowTitle("Hatırlatma", "Günde en fazla bir kez") }.tint(.gold).padding(.vertical, 10)
             if model.isReminderOn {
                 DatePicker(selection: $model.reminderTime, displayedComponents: .hourAndMinute) { rowTitle("Saat") }.padding(.bottom, 10)

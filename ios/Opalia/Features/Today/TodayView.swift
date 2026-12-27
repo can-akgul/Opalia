@@ -3,6 +3,7 @@ import SwiftUI
 
 struct TodayView: View {
     @Bindable var model: TodayViewModel
+    let onboarding: OnboardingViewModel
     let router: AppRouter
     let recap: RecapViewModel
     let isPaired: Bool
@@ -16,18 +17,24 @@ struct TodayView: View {
     private var layout: StageLayout {
         var panelTop: CGFloat?
         if router.panel == .day(model.day) { panelTop = router.panelTop }
-        return StageLayout(area: stageArea, isResting: model.phase != .pouring, panelTop: panelTop)
+        return StageLayout(area: stageArea, isResting: model.phase != .pouring, panelTop: panelTop, welcomeHeight: onboarding.isAsking ? UIScreen.main.bounds.height : nil)
     }
+
+    /// İlk açılışta üst satırlar soruların ve anlatımın altında kalmaz.
+    private var hidesTop: Bool { onboarding.isAsking || (onboarding.isGuiding && model.phase == .pouring) }
+    /// Karıştırma ve kaydetme anlatılırken göz rafa değil küreye gitsin.
+    private var dimsShelf: Bool { onboarding.step == .stir || onboarding.step == .save }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             OrbGlow(color: model.mix.max { $0.ratio < $1.ratio }.map { Color($0.color) }, orb: layout.orb)
             VStack(spacing: 0) {
-                header
+                header.opacity(hidesTop ? 0 : 1).accessibilityHidden(hidesTop)
                 WeekStrip(days: model.week, today: model.day, record: model.record(for:)) { router.open($0) } onTodayFrame: { todaySlot = $0 }
                     .padding(.top, 14)
-                    .opacity(model.phase == .pouring ? 0.25 : 1)
+                    .opacity(hidesTop ? 0 : model.phase == .pouring ? 0.25 : 1)
                     .allowsHitTesting(model.phase != .pouring)
+                    .accessibilityHidden(hidesTop)
                 if model.phase != .pouring, let offer = recap.offer {
                     RecapBanner(offer: offer) {
                         router.summary = offer
@@ -40,7 +47,7 @@ struct TodayView: View {
                 }
                 stage
                 if model.phase == .pouring {
-                    PourShelf(model: model, frames: $bottleFrames).transition(.move(edge: .bottom).combined(with: .opacity))
+                    PourShelf(model: model, frames: $bottleFrames, showsHint: !onboarding.isGuiding).opacity(dimsShelf ? 0.38 : 1).transition(.move(edge: .bottom).combined(with: .opacity))
                 }
                 Color.clear.frame(height: 84)
             }
@@ -49,6 +56,9 @@ struct TodayView: View {
         }
         .overlay { canvas }
         .overlay(alignment: .bottom) { actions }
+        .overlay {
+            if onboarding.isGuiding { GuideOverlay(model: onboarding, today: model, orb: layout.orb, bottles: bottleFrames, todaySlot: todaySlot) }
+        }
         .onAppear { model.appear() }
         .onDisappear { model.disappear() }
         .ignoresSafeArea(.keyboard)
@@ -143,15 +153,15 @@ struct TodayView: View {
             Group {
                 if model.phase == .empty {
                     VStack(spacing: 14) {
-                        Text("Bugün nasıl hissettin?").font(.rounded(19, .bold))
+                        question.font(.rounded(19, .bold))
                         Button { router.open(model.day) } label: { Label("Ekle", systemImage: "plus") }
                             .buttonStyle(QuietButtonStyle())
                             .accessibilityIdentifier("add-orb")
                     }
                 } else if model.mix.isEmpty {
                     VStack(spacing: 2) {
-                        Text("Bugün nasıl hissettin?").font(.rounded(18, .bold))
-                        if model.isFirstOrb { Text("Bir şişeye basılı tut").font(.rounded(14)).foregroundStyle(Color.gold) }
+                        question.font(.rounded(18, .bold))
+                        if model.isFirstOrb, !onboarding.isGuiding { Text("Bir şişeye basılı tut").font(.rounded(14)).foregroundStyle(Color.gold) }
                     }
                 } else {
                     MixLegend(mix: model.mix, highlighted: model.activeIndex)
@@ -160,8 +170,12 @@ struct TodayView: View {
             .foregroundStyle(Color.ink)
             .frame(width: max(0, stageArea.width - 32))
         }
-        .opacity(router.panel == nil ? 1 : 0)
+        .opacity(router.panel == nil && !onboarding.isAsking ? 1 : 0)
         .allowsHitTesting(model.phase == .empty)
+    }
+
+    private var question: Text {
+        if let name = onboarding.givenName { Text("Bugün nasıl hissettin, \(name)?") } else { Text("Bugün nasıl hissettin?") }
     }
 
     // MARK: Alt
@@ -174,7 +188,7 @@ struct TodayView: View {
                     Button("Sil") { model.discard() }.foregroundStyle(Color.coralText)
                 }
             }
-            if model.showsShelfTip {
+            if model.showsShelfTip, !onboarding.isGuiding {
                 Notice(text: "Şişelerin rengi ve adı senin elinde.") {
                     Button("Rafa git") { model.showsShelfTip = false; router.showPotions() }.foregroundStyle(Color.gold)
                     Button("Kapat") { withAnimation(.spring(duration: 0.3)) { model.showsShelfTip = false } }
@@ -187,6 +201,7 @@ struct TodayView: View {
                     RoundButton(icon: "arrow.uturn.backward", label: "Son adımı geri al", action: model.undo).disabled(!model.canUndo)
                     Button("Kaydet") { model.save(to: todaySlot) }
                         .buttonStyle(GoldButtonStyle())
+                        .background { if onboarding.step == .save { PulseRing(shape: Capsule(), reach: 9) } }
                         .disabled(model.mix.isEmpty)
                         .accessibilityIdentifier("save")
                 }

@@ -34,7 +34,8 @@ final class OrbPainter {
     private let engine = RenderEngine.shared
     private var textures: [MTLTexture]
     private var current = 0
-    private var uploaded: (field: ObjectIdentifier, version: Int)?
+    /// Alan elde tutulur: bırakılsaydı aynı adrese yerleşen başka bir küre, öncekinin ızgarasıyla çizilebilirdi.
+    private var uploaded: (field: ColorField, version: Int)?
 
     /// Canlı küre için 3: ekran kartı bir önceki ızgarayı okurken yenisi yazılabilir.
     init(buffering: Int = 1) {
@@ -44,11 +45,10 @@ final class OrbPainter {
     /// `center` ve `radius` piksel cinsindendir; başlangıç noktası sol üsttür.
     func draw(_ frame: OrbFrame, field: ColorField, center: SIMD2<Double>, radius: Double, reach: Double = 1.02, in encoder: MTLRenderCommandEncoder) {
         guard radius > 1 else { return }
-        let key = (ObjectIdentifier(field), field.version)
-        if uploaded == nil || uploaded! != key {
+        if uploaded?.field !== field || uploaded?.version != field.version {
             current = (current + 1) % textures.count
             RenderEngine.upload(field.warp, to: textures[current])
-            uploaded = key
+            uploaded = (field, field.version)
         }
 
         var u = OrbUniforms()
