@@ -5,7 +5,8 @@ import SwiftUI
 struct PourShelf: View {
     let model: TodayViewModel
     @Binding var frames: [String: CGRect]
-    @State private var width: CGFloat = 0
+    /// İlk karede de doğru olmalı; yoksa raf açılırken boy değiştirir.
+    @State private var width = UIScreen.main.bounds.width
     @State private var pressed: String?
     @State private var breathes = false
 

@@ -5,11 +5,11 @@ A space-themed, privacy-first visual mood diary. Pour the colours of your day fr
 ## Screens
 
 ### Today
-Press and hold a bottle to pour, stir with your finger, save. The orb flies to its place in the week strip.
+The day starts calm: the week on top and an empty orb in the middle. Tap the orb or Add to bring up the potion shelf, or open the daily reminder to land there directly. Press and hold a bottle to pour, stir with your finger, save. The orb flies to its place in the week strip.
 
-| Empty day | Pouring | Saved |
-|---|---|---|
-| ![](docs/screenshots/01-today-empty.jpg) | ![](docs/screenshots/02-pouring.jpg) | ![](docs/screenshots/03-today-saved.jpg) |
+| Empty day | Shelf open | Pouring | Saved |
+|---|---|---|---|
+| ![](docs/screenshots/01-today-empty.jpg) | ![](docs/screenshots/22-pour-shelf.jpg) | ![](docs/screenshots/02-pouring.jpg) | ![](docs/screenshots/03-today-saved.jpg) |
 
 ### Day panel
 Tapping the orb opens it read-only. The pencil unlocks the note, texture, music and photo. Past days have no pencil.

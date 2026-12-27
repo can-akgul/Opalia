@@ -1,47 +1,19 @@
 import XCTest
 
 /// Her özelliği gerçek kullanıcı gibi gezer ve ekran görüntüsünü alır.
-/// Görüntüler `SCREENSHOT_DIR` ortam değişkenindeki klasöre yazılır.
-final class FeatureTour: XCTestCase {
-    private let app = XCUIApplication()
-
-    override func setUp() { continueAfterFailure = false }
-
-    private func launch(_ options: String..., language: String = "tr") {
-        app.launchArguments = options + ["-AppleLanguages", "(\(language))", "-AppleLocale", ["tr": "tr_TR", "de": "de_DE"][language] ?? "en_US"]
-        app.launch()
-    }
-
-    private func capture(_ name: String, after delay: TimeInterval = 0.8) {
-        Thread.sleep(forTimeInterval: delay)
-        let shot = XCUIScreen.main.screenshot()
-        let attachment = XCTAttachment(screenshot: shot)
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
-        guard let folder = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] else { return }
-        try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
-        try? shot.pngRepresentation.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(name).png"))
-    }
-
-    private func element(_ id: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        let element = app.descendants(matching: .any).matching(identifier: id).firstMatch
-        XCTAssertTrue(element.waitForExistence(timeout: 12), "\(id) bulunamadı", file: file, line: line)
-        return element
-    }
-
-    private func tap(_ id: String, file: StaticString = #filePath, line: UInt = #line) { element(id, file: file, line: line).tap() }
-
-    private func pour(_ emotion: String, seconds: TimeInterval) {
-        element("bottle-\(emotion)").press(forDuration: seconds)
-        Thread.sleep(forTimeInterval: 1.6)
-    }
-
+final class FeatureTour: TourCase {
     // MARK: Bugün
 
     func testPourStirAndSave() {
         launch("-demo")
         capture("01-today-empty", after: 2)
+        XCTAssertFalse(shelfIsOpen, "Boş günde raf kendiliğinden açılmamalı")
+        tap("orb")
+        capture("22-pour-shelf", after: 3)
+        app.buttons["Dökümden vazgeç"].tap()
+        XCTAssertTrue(element("add-orb").exists, "Vazgeçince sade ekrana dönmeli")
+        XCTAssertFalse(shelfIsOpen)
+        tap("add-orb")
         pour("joy", seconds: 2.2)
         pour("peace", seconds: 2)
         pour("love", seconds: 1.8)
@@ -65,11 +37,13 @@ final class FeatureTour: XCTestCase {
         tap("done-editing")
         tap("delete-day")
         tap("confirm-delete")
+        tap("add-orb")
         XCTAssertTrue(element("bottle-joy").exists, "Silinen gün yeniden dökülebilmeli")
     }
 
     func testFirstLaunch() {
         launch("-empty")
+        tap("add-orb")
         XCTAssertTrue(element("bottle-joy").exists)
         pour("hope", seconds: 1.2)
         tap("save")
@@ -178,6 +152,8 @@ final class FeatureTour: XCTestCase {
         tap("tab-profile")
         XCTAssertTrue(app.staticTexts["Partnerin doldurdu"].waitForExistence(timeout: 5))
         capture("16-partner-veiled", after: 1.2)
+        app.buttons["Küreni doldur"].tap()
+        XCTAssertTrue(element("bottle-joy").exists, "Düğme doğrudan döküme götürmeli")
     }
 
     // MARK: Dil

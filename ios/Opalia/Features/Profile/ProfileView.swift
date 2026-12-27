@@ -17,7 +17,7 @@ struct ProfileView: View {
                 OrbImage(look: model.monthLook, size: 104).padding(.top, 18)
                 stats
                 textures
-                PairingCard(model: model) { router.tab = .today }
+                PairingCard(model: model, onPour: router.pourToday)
                 settings
             }
             .padding(.horizontal, 16)

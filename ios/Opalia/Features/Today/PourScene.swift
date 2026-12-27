@@ -214,7 +214,7 @@ final class PourScene {
         let ease = radius == 0 || isCalm ? 1 : 1 - exp(-dt * 8)
         center += (SIMD2(Double(target.center.x), Double(target.center.y)) - center) * ease
         radius += (Double(target.radius) - radius) * ease
-        opening += ((layout.isDone ? 0 : 1) - opening) * (1 - exp(-dt * 8))
+        opening += ((layout.isResting ? 0 : 1) - opening) * (1 - exp(-dt * 8))
         glow *= exp(-dt * 2.2)
 
         advanceBottle(dt)
