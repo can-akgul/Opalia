@@ -32,11 +32,17 @@ When the month changes, the page curls up and over the rings.
 | ![](docs/screenshots/06-calendar.jpg) | ![](docs/screenshots/07-calendar-flip.jpg) | ![](docs/screenshots/08-month-summary.jpg) | ![](docs/screenshots/09-share-card.jpg) |
 
 ### Library: Dome
-Every orb in a glass dome, with physics. Shake it, zoom in, line the orbs up as a constellation, or tap one to open its day.
+Every orb in a glass dome, with physics. Shake it, zoom in, line the orbs up as a constellation, or turn it a full 360° with a finger.
+
+Tap an orb and the camera flies to it: the jar turns to bring it forward, the orbs in the way fade and the orb is drawn live. The arrows walk to the previous and next day, and a second tap opens the day.
 
 | Year | Month | Constellation |
 |---|---|---|
 | ![](docs/screenshots/10-dome.jpg) | ![](docs/screenshots/20-dome-month.jpg) | ![](docs/screenshots/11-constellation.jpg) |
+
+| Close to a day | Previous day | Among the stars |
+|---|---|---|
+| ![](docs/screenshots/25-dome-close.jpg) | ![](docs/screenshots/26-dome-previous-day.jpg) | ![](docs/screenshots/27-constellation-close.jpg) |
 
 ### Library: Potions
 12 built-in emotions, 5 palettes and your own potions.
