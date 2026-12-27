@@ -38,7 +38,6 @@ struct ProfileView: View {
         HStack(spacing: 0) {
             stat(Text("\(model.streak)"), icon: "flame.fill", "gün seri")
             stat(Text("\(model.orbCount)"), icon: nil, "küre")
-            stat(Text(verbatim: model.hasRestDay ? "1" : "0"), icon: "moon.zzz.fill", "boş gün hakkı")
         }
     }
 

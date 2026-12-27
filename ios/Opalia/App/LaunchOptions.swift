@@ -15,6 +15,8 @@ struct LaunchOptions {
     var startsEmpty = false
     /// `-welcome`: boş arşivde ilk açılış soruları ve anlatımıyla başlar.
     var showsOnboarding = false
+    /// `-hostsTests`: birim testleri uygulamanın içinde koşar; hiçbir ekran ve servis kurulmaz.
+    var hostsTests = false
     /// `-demoDate 2027-01-01`: örnek arşivi başka bir günde açar.
     var demoDay: DayKey?
 
@@ -23,6 +25,7 @@ struct LaunchOptions {
         fillsToday = arguments.contains("-demoToday")
         showsOnboarding = arguments.contains("-welcome")
         startsEmpty = showsOnboarding || arguments.contains("-empty")
+        hostsTests = arguments.contains("-hostsTests")
         if let index = arguments.firstIndex(of: "-demoPairing"), index + 1 < arguments.count { pairing = Pairing(rawValue: arguments[index + 1]) }
         if usesDemoData, let index = arguments.firstIndex(of: "-demoDate"), index + 1 < arguments.count { demoDay = DayKey(string: arguments[index + 1]) }
     }

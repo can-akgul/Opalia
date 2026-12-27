@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent / "Opalia"
 EN = json.loads((pathlib.Path(__file__).parent / "english.json").read_text())
 
 # Çevrilmeyen ya da yalnızca sayı ve ad birleştiren metinler
-SKIP = re.compile(r'^(-demo\w*|[a-z0-9.\-]+|(bottle|potion|day)-%@|(days|photos)/%@\.\w+|Opalia|[%@lld\s–.·"]*|27 Aralık|Neşe %45|Gölgelendirici.*|Metal kullan.*)$')
+SKIP = re.compile(r'^(-(demo|hosts)\w*|[a-z0-9.\-]+|(bottle|potion|day)-%@|(days|photos)/%@\.\w+|Opalia|[%@lld\s–.·"]*|27 Aralık|Neşe %45|Gölgelendirici.*|Metal kullan.*)$')
 INTS = ("count", "Count", "Streak", "streak", "Left", "maxColors", "capacity", "?? 0", ".day)")
 
 def key(literal):

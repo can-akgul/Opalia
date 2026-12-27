@@ -3500,23 +3500,6 @@
         }
       }
     },
-    "boş gün hakkı": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "rest day left"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "boş gün hakkı"
-          }
-        }
-      }
-    },
     "gün seri": {
       "extractionState": "manual",
       "localizations": {

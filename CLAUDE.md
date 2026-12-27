@@ -26,7 +26,8 @@ Bu depo Linux'ta açıldı; burada Swift ve Xcode yok. iOS derlemesi, simülatö
 
 ## iOS
 Yapı kök `README.md` içinde. Klasörler Xcode'a otomatik yansır (senkron gruplar), dosya eklerken `project.pbxproj` değişmez.
-Derleme ve ekran turu: `.github/workflows/ios.yml` (PR açılınca ya da elle). macOS dakikaları pahalı; az ve dolu çalıştır.
+İş akışları (`.github/workflows`): `tests.yml` Linux'ta çekirdek testleri ve denetimler, `app-tests.yml` macOS'ta birim testleri, `ios.yml` ekran turu (PR açılınca ya da elle), `release.yml` TestFlight. macOS dakikaları pahalı; az ve dolu çalıştır.
+Yeni mantık testle gelir: arayüzsüz kurallar `OpaliaCoreTests`, ekran modelleri `ios/OpaliaTests` (sahte servisler `Doubles/` içinde, `Bench` hepsini kurar).
 Yeni arayüz metni eklenince İngilizcesini `ios/Scripts/english.json` içine yaz ve `python3 ios/Scripts/strings.py` çalıştır.
 
 ## Prototip

@@ -1,0 +1,50 @@
+# Biçim tartışması değil, hata ve mimari denetimi. Kurallar bilerek az tutuldu.
+included: [ios]
+excluded: [ios/Packages/OpaliaCore/.build, ios/build]
+
+only_rules:
+  - class_delegate_protocol
+  - colon
+  - comma
+  - compiler_protocol_init
+  - contains_over_filter_count
+  - custom_rules
+  - duplicate_conditions
+  - duplicate_enum_cases
+  - duplicate_imports
+  - first_where
+  - force_cast
+  - force_try
+  - identical_operands
+  - invalid_swiftlint_command
+  - leading_whitespace
+  - legacy_random
+  - mark
+  - private_over_fileprivate
+  - redundant_optional_initialization
+  - syntactic_sugar
+  - todo
+  - trailing_newline
+  - trailing_semicolon
+  - trailing_whitespace
+  - unused_closure_parameter
+  - unused_optional_binding
+  - vertical_whitespace
+  - weak_delegate
+
+custom_rules:
+  concrete_service:
+    name: "Concrete service"
+    message: "Services are created only in AppDependencies; depend on the protocol instead."
+    regex: '\b(SoundEngine|Haptics|MotionSensor|ReminderScheduler|FileRepository|MemoryRepository|UnavailablePairing|DemoPairing)\('
+    included: 'ios/Opalia/.*\.swift'
+    excluded: ['.*/AppDependencies\.swift', '.*/Services/.*']
+    match_kinds: [identifier, typeidentifier]
+    severity: error
+  no_print:
+    name: "Print"
+    message: "Notes and moods must not end up in device logs."
+    regex: '\b(print|NSLog|debugPrint)\('
+    included: 'ios/Opalia/.*\.swift'
+    match_kinds: [identifier]
+    severity: error

@@ -10,11 +10,18 @@
 		0FA11A000000000000000006 = { isa = PBXTargetDependency; target = 0FA11A000000000000000005 /* Opalia */; targetProxy = 0FA11A000000000000000003; };
 		0FA11A000000000000000007 /* Opalia.app */ = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Opalia.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0FA11A000000000000000008 /* OpaliaUITests.xctest */ = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OpaliaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0FA11A00000000000000001F = { isa = PBXContainerItemProxy; containerPortal = 0FA11A000000000000000004; proxyType = 1; remoteGlobalIDString = 0FA11A000000000000000005; remoteInfo = Opalia; };
+		0FA11A000000000000000020 = { isa = PBXTargetDependency; target = 0FA11A000000000000000005 /* Opalia */; targetProxy = 0FA11A00000000000000001F; };
+		0FA11A000000000000000021 /* OpaliaTests.xctest */ = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OpaliaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0FA11A000000000000000022 /* OpaliaTests */ = { isa = PBXFileSystemSynchronizedRootGroup; path = OpaliaTests; sourceTree = "<group>"; };
+		0FA11A000000000000000023 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		0FA11A000000000000000024 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		0FA11A000000000000000025 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		0FA11A000000000000000009 /* Info.plist */ = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = Config/Info.plist; sourceTree = "<group>"; };
 		0FA11A00000000000000000A /* Opalia */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Opalia; sourceTree = "<group>"; };
 		0FA11A00000000000000000B /* OpaliaUITests */ = { isa = PBXFileSystemSynchronizedRootGroup; path = OpaliaUITests; sourceTree = "<group>"; };
-		0FA11A00000000000000000C /* Products */ = { isa = PBXGroup; children = (0FA11A000000000000000007, 0FA11A000000000000000008); name = Products; sourceTree = "<group>"; };
-		0FA11A00000000000000000D = { isa = PBXGroup; children = (0FA11A00000000000000000A, 0FA11A00000000000000000B, 0FA11A000000000000000009, 0FA11A00000000000000000C); sourceTree = "<group>"; };
+		0FA11A00000000000000000C /* Products */ = { isa = PBXGroup; children = (0FA11A000000000000000007, 0FA11A000000000000000021, 0FA11A000000000000000008); name = Products; sourceTree = "<group>"; };
+		0FA11A00000000000000000D = { isa = PBXGroup; children = (0FA11A00000000000000000A, 0FA11A000000000000000022, 0FA11A00000000000000000B, 0FA11A000000000000000009, 0FA11A00000000000000000C); sourceTree = "<group>"; };
 		0FA11A00000000000000000E = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		0FA11A00000000000000000F = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (0FA11A000000000000000001); runOnlyForDeploymentPostprocessing = 0; };
 		0FA11A000000000000000010 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
@@ -46,12 +53,24 @@
 			productReference = 0FA11A000000000000000008;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		0FA11A000000000000000026 /* OpaliaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0FA11A000000000000000027;
+			buildPhases = (0FA11A000000000000000023, 0FA11A000000000000000024, 0FA11A000000000000000025);
+			buildRules = ();
+			dependencies = (0FA11A000000000000000020);
+			fileSystemSynchronizedGroups = (0FA11A000000000000000022 /* OpaliaTests */);
+			name = OpaliaTests;
+			productName = OpaliaTests;
+			productReference = 0FA11A000000000000000021;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		0FA11A000000000000000004 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastUpgradeCheck = 1600;
-				TargetAttributes = { 0FA11A000000000000000015 = { TestTargetID = 0FA11A000000000000000005; }; };
+				TargetAttributes = { 0FA11A000000000000000026 = { TestTargetID = 0FA11A000000000000000005; }; 0FA11A000000000000000015 = { TestTargetID = 0FA11A000000000000000005; }; };
 			};
 			buildConfigurationList = 0FA11A000000000000000017;
 			developmentRegion = en;
@@ -63,7 +82,7 @@
 			productRefGroup = 0FA11A00000000000000000C;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (0FA11A000000000000000005 /* Opalia */, 0FA11A000000000000000015 /* OpaliaUITests */);
+			targets = (0FA11A000000000000000005 /* Opalia */, 0FA11A000000000000000026 /* OpaliaTests */, 0FA11A000000000000000015 /* OpaliaUITests */);
 		};
 		0FA11A000000000000000018 /* XCLocalSwiftPackageReference "OpaliaCore" */ = { isa = XCLocalSwiftPackageReference; relativePath = Packages/OpaliaCore; };
 		0FA11A000000000000000002 /* OpaliaCore */ = { isa = XCSwiftPackageProductDependency; productName = OpaliaCore; };
@@ -181,6 +200,34 @@
 				TEST_TARGET_NAME = Opalia;
 			};
 			name = Release;
+		};
+		0FA11A000000000000000028 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.opalia.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Opalia.app/Opalia";
+			};
+			name = Debug;
+		};
+		0FA11A000000000000000029 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.opalia.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Opalia.app/Opalia";
+			};
+			name = Release;
+		};
+		0FA11A000000000000000027 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (0FA11A000000000000000028 /* Debug */, 0FA11A000000000000000029 /* Release */);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
 		};
 		0FA11A000000000000000017 = {
 			isa = XCConfigurationList;
