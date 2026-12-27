@@ -76,4 +76,12 @@ typedef struct {
     int rows;
 } CurlUniforms;
 
+typedef struct {
+    vector_float2 extent;   // görüş alanının yarısı
+    vector_float2 offset;   // görüş alanının merkezi
+    vector_float3 board;    // rafın yarı ölçüleri
+    float pixel;
+    int part;               // FurniturePart ile aynı sıra
+} FurnitureUniforms;
+
 #endif

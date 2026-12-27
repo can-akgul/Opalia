@@ -23,7 +23,7 @@ struct RootView: View {
             .background { NightSkyView() }
             .ignoresSafeArea(.keyboard)
             .accessibilityHidden(router.panel != nil || router.summary != nil)
-            .panel(item: $router.panel, dims: !isOverToday) { panel($0).id($0) }
+            .panel(item: $router.panel, dims: !isOverToday && router.panel != .palettes) { panel($0).id($0) }
             .overlay { summary }
             .overlay { ToastOverlay(toaster: app.toaster) }
             .onGeometryChange(for: Screen.self) { proxy in
@@ -83,6 +83,8 @@ struct RootView: View {
             } onClose: { router.panel = nil }
         case let .potion(id):
             PotionEditor(model: app.makePotionEditor(id)) { router.panel = nil }
+        case .palettes:
+            PalettePanel(model: app.makePotionShelf()) { router.panel = nil }
         }
     }
 

@@ -24,7 +24,7 @@ struct ProfileView: View {
             .padding(.bottom, 110)
         }
         .scrollIndicators(.hidden)
-        .statusBarFade()
+        .edgeFade(top: 18, bottom: 104)
         .sheet(item: $info) { info in
             InfoSheet(title: info == .privacy ? "Gizlilik" : "Hakkında", lines: info == .privacy ? Self.privacy : Self.about)
                 .presentationDetents([.medium, .large])
@@ -153,17 +153,6 @@ private struct InfoSheet: View {
 }
 
 extension View {
-    /// Kaydırılan içerik saatin altına girmeden kaybolur.
-    func statusBarFade() -> some View {
-        mask {
-            VStack(spacing: 0) {
-                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 18)
-                Color.black
-            }
-            .ignoresSafeArea(edges: .bottom)
-        }
-    }
-
     /// Profildeki gruplanmış koyu kart.
     func card(vertical: CGFloat = 18) -> some View {
         padding(.horizontal, 16)

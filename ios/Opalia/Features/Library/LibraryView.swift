@@ -17,7 +17,7 @@ struct LibraryView: View {
             switch router.libraryPage {
             case .calendar: CalendarView(model: app.makeCalendar(), router: router)
             case .dome: DomeView(model: app.makeDome(), router: router)
-            case .potions: PotionsView(store: app.store, sound: app.sound, toaster: app.toaster, router: router)
+            case .potions: PotionsView(model: app.makePotionShelf(), router: router)
             }
         }
     }

@@ -35,9 +35,9 @@ Tüm küreler cam fanusta, fizikle. Karıştır, yakınlaştır, takımyıldız�
 ### Kütüphane: İksirler
 Hazır 12 duygu, 5 palet ve kendi iksirlerin.
 
-| Raf | Yeni iksir |
-|---|---|
-| ![](docs/screenshots/12-potions.jpg) | ![](docs/screenshots/13-potion-editor.jpg) |
+| Raf | Hazır paletler | Yeni iksir |
+|---|---|---|
+| ![](docs/screenshots/12-potions.jpg) | ![](docs/screenshots/19-palettes.jpg) | ![](docs/screenshots/13-potion-editor.jpg) |
 
 ### Profil ve eşleşme
 Seri, açılan dokular, eşleşme ve ayarlar. Eşleşme ekranları örnek veriyle gösterilmiştir; sunucu tarafı henüz yok.
@@ -45,6 +45,8 @@ Seri, açılan dokular, eşleşme ve ayarlar. Eşleşme ekranları örnek veriyl
 | Profil | Ayarlar | Sisli partner küresi | İngilizce |
 |---|---|---|---|
 | ![](docs/screenshots/14-profile.jpg) | ![](docs/screenshots/15-settings.jpg) | ![](docs/screenshots/16-partner-veiled.jpg) | ![](docs/screenshots/17-english.jpg) |
+
+Seri, küreler ve partner örnek veridir; uygulama normal açılışta boş başlar ve kayıtlar yalnızca o telefonda durur.
 
 Görüntüler GitHub Actions'taki iPhone 16 Pro simülatöründe, `ios/OpaliaUITests` turu tarafından alınır.
 
@@ -57,7 +59,7 @@ ios/
   Opalia/Features       Today, Day, Library, Summary, Profile. Her biri View + ViewModel
   Opalia/Domain         JournalStore: arşivin ve tercihlerin tek kaynağı
   Opalia/Services       Kayıt, ses, titreşim, hareket, hatırlatma, eşleşme; hepsi protokol arkasında
-  Opalia/Rendering      Metal: küre, şişe, fanus ve kıvrılan yaprak
+  Opalia/Rendering      Metal: küre, şişe, raf, fanus ve kıvrılan yaprak
   Opalia/Design         Ortak görsel bileşenler
   OpaliaUITests         Ekran turu
 prototype/              Onaylanan HTML tasarım prototipi

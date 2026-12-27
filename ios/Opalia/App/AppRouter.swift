@@ -11,6 +11,7 @@ final class AppRouter {
     enum Panel: Identifiable, Hashable {
         case day(DayKey)
         case potion(String?)
+        case palettes
 
         var id: Self { self }
     }

@@ -2,7 +2,7 @@ import Metal
 import OpaliaCore
 import UIKit
 
-/// Duran küre ve şişe görselleri. Aynı istek ikinci kez çizilmez.
+/// Duran küre, şişe, raf ve fanus görselleri. Aynı istek ikinci kez çizilmez.
 @MainActor
 final class SnapshotStudio {
     static let shared = SnapshotStudio()
@@ -10,6 +10,7 @@ final class SnapshotStudio {
     private enum Key: Hashable {
         case orb(OrbLook?, pixels: Int)
         case bottle(HexColor, BottleShape, pixels: Int)
+        case furniture(FurniturePart, width: Int, height: Int)
     }
 
     private let engine = RenderEngine.shared
@@ -39,6 +40,28 @@ final class SnapshotStudio {
         return cached(.bottle(color, shape, pixels: w)) {
             image(width: w, height: h, scale: scale) { encoder in
                 BottleFrame(color: color, shape: shape, samples: 3).draw(center: SIMD2(Double(w), Double(h)) / 2, half: half, unit: unit, in: encoder)
+            }
+        }
+    }
+
+    func shelf(_ metrics: ShelfMetrics, width: CGFloat, scale: CGFloat) -> UIImage {
+        furniture(.shelf, size: CGSize(width: width, height: metrics.height), half: SIMD2(Float(width), Float(metrics.height)) / Float(metrics.unit * 2), board: metrics.halfSize(width: width), scale: scale)
+    }
+
+    func dome(_ part: FurniturePart, radius: CGFloat, scale: CGFloat) -> UIImage {
+        let (half, center) = DomeFurniture.frame(part)
+        return furniture(part, size: CGSize(width: radius * CGFloat(half.x) * 2, height: radius * CGFloat(half.y) * 2), half: half, center: center, scale: scale)
+    }
+
+    private func furniture(_ part: FurniturePart, size: CGSize, half: SIMD2<Float>, center: SIMD2<Float> = .zero, board: SIMD3<Float> = .one, scale: CGFloat) -> UIImage {
+        let width = max(8, Int((size.width * scale).rounded())), height = max(8, Int((size.height * scale).rounded()))
+        return cached(.furniture(part, width: width, height: height)) {
+            image(width: width, height: height, scale: scale) { encoder in
+                var u = FurnitureUniforms(extent: half, offset: center, board: board, pixel: half.x * 2 / Float(width), part: part.rawValue)
+                self.engine.use(.furniture, in: encoder)
+                encoder.setVertexBytes(&u, length: MemoryLayout<FurnitureUniforms>.stride, index: 0)
+                encoder.setFragmentBytes(&u, length: MemoryLayout<FurnitureUniforms>.stride, index: 0)
+                encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
             }
         }
     }

@@ -48,10 +48,23 @@ struct DomeView: View {
     private var dome: some View {
         GeometryReader { proxy in
             let layout = DomeScene.geometry(in: proxy.size, zoom: Double(model.zoom))
+            let resting = DomeScene.geometry(in: proxy.size, zoom: 1)
             ZStack {
-                DomeGlass(layer: .back, center: layout.center, radius: layout.radius)
+                Ellipse().fill(.black.opacity(0.5)).frame(width: layout.radius * 1.9, height: layout.radius * 0.2).blur(radius: 12)
+                    .position(x: layout.center.x, y: layout.center.y + layout.radius * 1.34)
+                DomeFurnitureImage(part: .baseBack, layout: layout, baseRadius: resting.radius)
+                DomeFurnitureImage(part: .glassBack, layout: layout, baseRadius: resting.radius)
                 MetalCanvas(isPaused: router.panel != nil, framesPerSecond: 60, render: model.scene.render)
-                DomeGlass(layer: .front, center: layout.center, radius: layout.radius)
+                DomeFurnitureImage(part: .glassFront, layout: layout, baseRadius: resting.radius)
+                DomeFurnitureImage(part: .baseFront, layout: layout, baseRadius: resting.radius)
+                Text(verbatim: model.periodTitle)
+                    .font(.rounded(layout.radius * 0.073, .heavy))
+                    .foregroundStyle(Color(HexColor(0x3A2407)))
+                    .shadow(color: Color(HexColor(0xFFE9B0)).opacity(0.55), radius: 0, y: 0.8)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(width: layout.radius * 0.46)
+                    .position(x: layout.center.x, y: layout.center.y + layout.radius * DomeFurniture.plaqueY)
                 if model.isLoading { ProgressView().tint(.gold).position(layout.center) }
             }
         }
@@ -121,45 +134,22 @@ struct DomeView: View {
     }
 }
 
-private struct DomeGlass: View {
-    enum Layer { case back, front }
-
-    let layer: Layer
-    let center: CGPoint
-    let radius: Double
+/// Kaide ya da camın bir katmanı. Yakınlaştırırken yeniden çizilmez, büyütülür.
+private struct DomeFurnitureImage: View {
+    let part: FurniturePart
+    let layout: (center: CGPoint, radius: Double)
+    let baseRadius: Double
+    @Environment(\.displayScale) private var scale
 
     var body: some View {
-        Canvas { context, _ in
-            let r = radius * 1.03, circle = Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))
-            switch layer {
-            case .back:
-                base(&context)
-                let glass = Gradient(stops: [.init(color: Color(HexColor(0x788296)).opacity(0.14), location: 0.1), .init(color: Color(HexColor(0x282E3C)).opacity(0.22), location: 0.8), .init(color: Color(HexColor(0xAAB8D2)).opacity(0.24), location: 1)])
-                context.fill(circle, with: .radialGradient(glass, center: center, startRadius: 0, endRadius: r))
-            case .front:
-                let rim = Gradient(stops: [.init(color: .clear, location: 0.82), .init(color: .white.opacity(0.10), location: 0.95), .init(color: .white.opacity(0.42), location: 1)])
-                context.fill(circle, with: .radialGradient(rim, center: center, startRadius: 0, endRadius: r))
-                context.stroke(circle, with: .color(Color(HexColor(0xFFE096)).opacity(0.75)), lineWidth: 1.6)
-                context.translateBy(x: center.x - radius * 0.46, y: center.y - radius * 0.60)
-                context.rotate(by: .radians(-0.66))
-                let shine = CGRect(x: -radius * 0.34, y: -radius * 0.115, width: radius * 0.68, height: radius * 0.23)
-                context.fill(Path(ellipseIn: shine), with: .linearGradient(Gradient(colors: [.white.opacity(0.42), .white.opacity(0.02)]), startPoint: CGPoint(x: 0, y: shine.minY), endPoint: CGPoint(x: 0, y: shine.maxY)))
-            }
+        if baseRadius > 1 {
+            let (half, center) = DomeFurniture.frame(part)
+            Image(uiImage: SnapshotStudio.shared.dome(part, radius: baseRadius, scale: scale))
+                .resizable()
+                .frame(width: layout.radius * Double(half.x) * 2, height: layout.radius * Double(half.y) * 2)
+                .position(x: layout.center.x, y: layout.center.y - layout.radius * Double(center.y))
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
-    private func base(_ context: inout GraphicsContext) {
-        let top = center.y + radius * 0.94, half = radius * 0.52
-        context.fill(Path(ellipseIn: CGRect(x: center.x - half * 1.25, y: top + radius * 0.10, width: half * 2.5, height: radius * 0.14)), with: .color(.black.opacity(0.4)))
-        var path = Path()
-        path.move(to: CGPoint(x: center.x - half * 0.8, y: top - radius * 0.06))
-        path.addLine(to: CGPoint(x: center.x - half, y: top + radius * 0.12))
-        path.addQuadCurve(to: CGPoint(x: center.x + half, y: top + radius * 0.12), control: CGPoint(x: center.x, y: top + radius * 0.24))
-        path.addLine(to: CGPoint(x: center.x + half * 0.8, y: top - radius * 0.06))
-        path.closeSubpath()
-        let gold = Gradient(colors: [0x7A4C12, 0xFFDF8E, 0xC98A2B, 0xFFE9B0, 0x6F430E].map { Color(HexColor($0)) })
-        context.fill(path, with: .linearGradient(gold, startPoint: CGPoint(x: center.x - half, y: top), endPoint: CGPoint(x: center.x + half, y: top)))
     }
 }

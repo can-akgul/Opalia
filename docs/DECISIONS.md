@@ -37,7 +37,8 @@
 - Panel önce salt okunur açılır: renkler, not, müzik, fotoğraf. Çöp kutusunun yanındaki kalem düzenlemeyi açar; kalem yalnızca bugünde görünür. Değişiklikler anında kaydedilir. (Prototipte eski hali duruyor.)
 
 ## Kütüphane (eski Takvim sekmesi)
-- Üç bölüm: Takvim, Fanus, İksirler. İksirler ve hazır paletler katlı rafta durur.
+- Üç bölüm: Takvim, Fanus, İksirler. İksirler katlı ceviz rafta durur; adları rafın ön kenarındaki kâğıt etiketlerdedir. Hazır paletler ayrı bir panelde açılır, arkadaki raf canlı değişir.
+- Fanus ceviz ve pirinç bir kaideye oturur; plakasında dönem yazar.
 - Takvim koyu yapraklı, pirinç telli bir masa takvimidir. Ay değişince yaprak kıvrılıp arkaya atılır.
 - Yıllık takvim görünümü yok. Haftanın ve Ayın Küresi takvimin altında kalır.
 - Döküm rafına en fazla 14 iksir sığar.

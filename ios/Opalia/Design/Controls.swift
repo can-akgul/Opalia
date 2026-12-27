@@ -122,3 +122,19 @@ struct PillPicker<Value: Hashable>: View {
         .background(.white.opacity(0.11), in: Capsule())
     }
 }
+
+extension View {
+    /// Kaydırılan içerik saatin ve sekme çubuğunun altına girmeden kaybolur.
+    /// `bottom`, ekranın en altından başlayan ve sekme çubuğunu örten paydır.
+    func edgeFade(top: CGFloat, bottom: CGFloat) -> some View {
+        mask {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: top)
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 28)
+                Color.clear.frame(height: bottom)
+            }
+            .ignoresSafeArea(edges: .bottom)
+        }
+    }
+}

@@ -46,6 +46,7 @@ final class AppDependencies {
     func makeCalendar() -> CalendarViewModel { CalendarViewModel(store: store, sound: sound, haptics: haptics) }
     func makeDome() -> DomeViewModel { DomeViewModel(store: store, sound: sound, haptics: haptics, motion: motion) }
     func makeDayPanel(_ day: DayKey) -> DayPanelViewModel { DayPanelViewModel(day: day, store: store, sound: sound, haptics: haptics, toaster: toaster) }
+    func makePotionShelf() -> PotionShelfViewModel { PotionShelfViewModel(store: store, sound: sound, haptics: haptics, toaster: toaster) }
     func makePotionEditor(_ id: String?) -> PotionEditorViewModel { PotionEditorViewModel(potionID: id, store: store, toaster: toaster) }
     func makeProfile() -> ProfileViewModel { ProfileViewModel(store: store, sound: sound, haptics: haptics, pairing: pairing, reminders: reminders, toaster: toaster) }
 }

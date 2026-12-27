@@ -1035,6 +1035,23 @@
         }
       }
     },
+    "Elle düzenlediğin ve eklediğin iksirler değişmez.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potions you edited or added stay as they are."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle düzenlediğin ve eklediğin iksirler değişmez."
+          }
+        }
+      }
+    },
     "Eşleş": {
       "extractionState": "manual",
       "localizations": {
@@ -2102,23 +2119,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ortak Küre doğdu"
-          }
-        }
-      }
-    },
-    "Palet, elle düzenlediğin ve kendi eklediğin iksirlere dokunmaz. Geçmiş küreler değişmez.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Palettes leave potions you edited or added alone. Past orbs don't change."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Palet, elle düzenlediğin ve kendi eklediğin iksirlere dokunmaz. Geçmiş küreler değişmez."
           }
         }
       }

@@ -135,6 +135,14 @@ final class FeatureTour: XCTestCase {
         tap("tab-library")
         app.buttons["İksirler"].tap()
         capture("12-potions", after: 1.2)
+        tap("open-palettes")
+        Thread.sleep(forTimeInterval: 0.9) // panel yerine otursun
+        let sunset = app.buttons["Gün Batımı"]
+        sunset.tap()
+        capture("19-palettes", after: 1.2)
+        XCTAssertTrue(sunset.isSelected, "Dokunulan palet seçilmeli")
+        tap("close-panel")
+        Thread.sleep(forTimeInterval: 0.8)
         tap("new-potion")
         capture("13-potion-editor", after: 1.2)
         tap("close-panel")

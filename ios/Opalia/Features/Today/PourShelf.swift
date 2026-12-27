@@ -12,9 +12,9 @@ struct PourShelf: View {
     var body: some View {
         let potions = model.potions, columns = max(4, (potions.count + 1) / 2)
         let bottleWidth = max(24, min(UIScreen.main.bounds.height < 700 ? 42 : 50, (width - 40) / CGFloat(columns) - 6))
-        VStack(spacing: 4) {
+        VStack(spacing: 6) {
             ForEach(Array(stride(from: 0, to: potions.count, by: columns)), id: \.self) { start in
-                ShelfTier(items: Array(potions[start..<min(potions.count, start + columns)]), columns: columns, title: \.name,
+                ShelfTier(items: Array(potions[start..<min(potions.count, start + columns)]), columns: columns, bottleWidth: bottleWidth, title: \.name,
                           glow: { model.airbornePotion == $0.id ? nil : Color($0.color) }) { potion in
                     bottle(potion, width: bottleWidth, isHint: model.isFirstOrb && potion == potions.first)
                 }

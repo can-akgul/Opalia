@@ -44,7 +44,9 @@ final class DomeScene {
 
     /// SwiftUI'daki cam ve kaide aynı ölçüyü kullanır.
     static func geometry(in size: CGSize, zoom: Double) -> (center: CGPoint, radius: Double) {
-        (CGPoint(x: size.width / 2, y: size.height * 0.465), min(Double(size.width) * 0.46, Double(size.height) * 0.44) * zoom)
+        let radius = min(Double(size.width) * 0.46, Double(size.height) / DomeFurniture.totalHeight)
+        let top = (Double(size.height) - radius * DomeFurniture.totalHeight) / 2
+        return (CGPoint(x: size.width / 2, y: top + radius * 1.04), radius * zoom)
     }
 
     private func project(_ p: SIMD3<Float>) -> (point: CGPoint, scale: Double) {

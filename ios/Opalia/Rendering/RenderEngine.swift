@@ -9,7 +9,7 @@ final class RenderEngine {
     static let shared = RenderEngine()
     static let pixelFormat: MTLPixelFormat = .bgra8Unorm
 
-    enum Pass: String, CaseIterable { case orb, bottle, spark, dome, constellation, curl }
+    enum Pass: String, CaseIterable { case orb, bottle, spark, dome, constellation, curl, furniture }
 
     let device: MTLDevice
     let queue: MTLCommandQueue
