@@ -136,7 +136,9 @@ final class FeatureTour: XCTestCase {
         app.buttons["Fanus"].tap()
         app.buttons["Ay"].tap()
         capture("20-dome-month", after: 4)
+        let pill = app.buttons["Tümü"].frame.width
         app.buttons["Önceki"].tap()
+        XCTAssertEqual(app.buttons["Tümü"].frame.width, pill, accuracy: 1, "Kapsam düğmeleri kısalmamalı")
         capture("21-dome-previous-month", after: 4)
         let previous = Calendar.current.date(byAdding: .month, value: -1, to: Calendar.current.dateInterval(of: .month, for: .now)!.start)!
         let title = previous.formatted(.dateTime.month(.abbreviated).locale(Locale(identifier: "tr_TR")))

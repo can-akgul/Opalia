@@ -70,8 +70,8 @@ private struct PaperLabel: View {
             .font(.rounded(11.5, .heavy))
             .foregroundStyle(Color(HexColor(0x2B2016)))
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .padding(.horizontal, 6)
+            .minimumScaleFactor(0.6)
+            .padding(.horizontal, 4)
             .frame(height: 17)
             .background {
                 RoundedRectangle(cornerRadius: 2)
@@ -79,7 +79,7 @@ private struct PaperLabel: View {
                     .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(Color(HexColor(0xA98A55)).opacity(0.35)))
                     .shadow(color: .black.opacity(0.65), radius: 1.2, y: 1)
             }
-            .padding(.horizontal, 2)
+            .padding(.horizontal, 1)
             .rotationEffect(.degrees([-1.1, 0.7, -0.4, 1.2, -0.8, 0.5][index % 6]))
     }
 }

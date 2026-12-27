@@ -29,7 +29,7 @@ struct DomeView: View {
                 Text(model.periodTitle).font(.rounded(15, .bold)).foregroundStyle(Color.muted)
             } else {
                 step(-1, "chevron.left", "Önceki")
-                Text(model.periodTitle).font(.rounded(15, .heavy)).foregroundStyle(Color.ink)
+                Text(model.periodTitle).font(.rounded(15, .heavy)).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.8)
                 step(1, "chevron.right", "Sonraki")
             }
         }
