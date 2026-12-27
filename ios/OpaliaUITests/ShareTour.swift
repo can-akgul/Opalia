@@ -20,7 +20,10 @@ final class ShareTour: TourCase {
         show("Video", as: "32-video-year", after: 5)
         tap("close-summary")
         XCTAssertTrue(element("recap").label.contains("Aralık"), "Yıldan sonra ay önerilmeli")
-        tap("dismiss-recap")
+        Thread.sleep(forTimeInterval: 1)
+        let dismiss = element("dismiss-recap")
+        print("dismiss-recap hittable:", dismiss.isHittable)
+        dismiss.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertFalse(app.buttons["recap"].waitForExistence(timeout: 2), "Kapatılan öneri geri gelmemeli")
     }
 

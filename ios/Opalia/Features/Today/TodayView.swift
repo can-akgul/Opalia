@@ -33,6 +33,7 @@ struct TodayView: View {
                         router.summary = offer
                         recap.finish()
                     } onDismiss: { withAnimation(.spring(duration: 0.35)) { recap.finish() } }
+                        .id(offer.id) // yeni öneri yeni banddır; erişilebilirlik kaydı bayatlamaz
                         .padding(.horizontal, 16)
                         .padding(.top, 16)
                         .transition(.move(edge: .top).combined(with: .opacity))
