@@ -9,6 +9,13 @@ final class WidgetTour: TourCase {
         return found.waitForExistence(timeout: timeout) ? found : nil
     }
 
+    /// Takılırsa sebebi görülsün: ekranın görüntüsü ve öğe ağacı.
+    private func record(_ step: String) {
+        capture("widget-\(step)", after: 0)
+        guard let folder = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] else { return }
+        try? home.debugDescription.write(toFile: "\(folder)/widget-\(step).txt", atomically: true, encoding: .utf8)
+    }
+
     /// Galeride Opalia'nın sayfaları: gün, hafta (2), ay, ikili (2).
     private func addWidget(page: Int) throws {
         if button("Edit", timeout: 1) == nil {
@@ -16,14 +23,20 @@ final class WidgetTour: TourCase {
         }
         try XCTUnwrap(button("Edit"), "Ana ekran düzenlemeye geçmedi").tap()
         try XCTUnwrap(button("Add Widget"), "Widget menüsü açılmadı").tap()
-        let search = home.searchFields.firstMatch
+        // Uygulama Arşivi'nin arama kutusu da ağaçtadır; galerininki seçilir.
+        let search = home.searchFields.matching(NSPredicate(format: "identifier != 'dewey-search-field'")).firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 10), "Galeri açılmadı")
         search.tap()
-        search.typeText("Opalia")
-        let result = home.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Opalia' AND NOT (elementType == %lu)", XCUIElement.ElementType.icon.rawValue)).firstMatch
+        XCTAssertTrue(home.keyboards.firstMatch.waitForExistence(timeout: 8), "Klavye açılmadı")
+        home.typeText("Opalia")
+        Thread.sleep(forTimeInterval: 2)
+        record("search-\(page)")
+        let named = NSPredicate(format: "label BEGINSWITH 'Opalia'"), cell = home.cells.matching(named).firstMatch
+        let result = cell.exists ? cell : home.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Opalia' AND elementType != %lu", XCUIElement.ElementType.icon.rawValue)).firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 10), "Opalia galeride yok")
         result.tap()
         Thread.sleep(forTimeInterval: 2)
+        record("sizes-\(page)")
         for _ in 0..<page {
             home.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.55)).press(forDuration: 0.05, thenDragTo: home.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.55)))
             Thread.sleep(forTimeInterval: 1)
