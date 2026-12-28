@@ -75,6 +75,10 @@ Streak, unlocked textures, pairing and settings.
 ### Widgets
 Orb of the Day, Orb of the Week, Orb of the Month and Orb for Two. All come in small; the week and the pair also in medium. The app draws the orbs and leaves only their pictures in the shared App Group folder, so notes, photos and emotion names never reach a widget. Day, week and month empty themselves at midnight. A tap opens the matching screen.
 
+| On the Home Screen |
+|---|
+| ![](docs/screenshots/48-widgets-home.jpg) |
+
 ### Languages
 Turkish on Turkish phones, English everywhere else.
 
