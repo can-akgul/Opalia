@@ -44,12 +44,16 @@ struct WeekFace: View {
         }
     }
 
-    /// Yedi gün; bugünün altında altın nokta.
+    /// Yedi gün; boş gün uygulamadaki gibi soluk bir nokta, bugünün altında altın nokta.
     private var days: some View {
         HStack(spacing: 4) {
             ForEach(0..<7, id: \.self) { index in
                 VStack(spacing: 4) {
-                    OrbPicture(data: entry.board?.weekDays[index], empty: entry.board?.empty)
+                    if let orb = entry.board?.weekDays[index] {
+                        OrbPicture(data: orb, empty: nil)
+                    } else {
+                        Color.clear.aspectRatio(1, contentMode: .fit).overlay { Circle().fill(.white.opacity(0.16)).frame(width: 6, height: 6) }
+                    }
                     Circle().fill(Color.gold).frame(width: 4, height: 4).opacity(index == entry.day.weekday ? 1 : 0)
                 }
             }
@@ -98,7 +102,7 @@ struct PairFace: View {
             VStack(spacing: 8) {
                 GeometryReader { proxy in
                     let name: CGFloat = 20, side = min(proxy.size.height - name, proxy.size.width / 3.1)
-                    HStack(spacing: 0) {
+                    HStack(alignment: .bottom, spacing: 0) {
                         named("Sen") { orb(pair?.mine, side * 0.84) }
                         if let shared = pair?.shared { named("Ortak") { orb(shared, side) } }
                         named("Partnerin") { partner(side * 0.84) }

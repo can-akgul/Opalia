@@ -27,13 +27,11 @@ final class WidgetTour: TourCase {
         let search = home.searchFields.matching(NSPredicate(format: "identifier != 'dewey-search-field'")).firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 10), "Galeri açılmadı")
         Thread.sleep(forTimeInterval: 2.5)
-        record("gallery-\(page)")
         search.tap()
         // Simülatörde donanım klavyesi bağlıdır, ekran klavyesi çıkmaz; yalnızca odağa bakılır.
         let focused = home.descendants(matching: .any).matching(NSPredicate(format: "hasKeyboardFocus == 1")).firstMatch
         if focused.waitForExistence(timeout: 5) { home.typeText("Opalia") }
         Thread.sleep(forTimeInterval: 2)
-        record("search-\(page)")
         let named = NSPredicate(format: "label BEGINSWITH 'Opalia' AND elementType != %lu", XCUIElement.ElementType.icon.rawValue)
         let cells = home.cells.matching(named), result = cells.firstMatch.exists ? cells.firstMatch : home.descendants(matching: .any).matching(named).firstMatch
         for _ in 0..<6 where !(result.exists && result.isHittable) {
@@ -44,7 +42,6 @@ final class WidgetTour: TourCase {
         XCTAssertTrue(result.exists, "Opalia galeride yok")
         result.tap()
         Thread.sleep(forTimeInterval: 2)
-        record("sizes-\(page)")
         for _ in 0..<page {
             home.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.55)).press(forDuration: 0.05, thenDragTo: home.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.55)))
             Thread.sleep(forTimeInterval: 1)
