@@ -31,7 +31,8 @@ public struct WidgetBoard<Orb> {
     public let week: Period?
     /// Pazartesiden pazara
     public let weekDays: [Orb?]
-    public let month: Period?
+    /// Ayın birinden son gününe
+    public let monthDays: [Orb?]
     public let pairing: Pairing
 }
 
@@ -56,10 +57,11 @@ extension WidgetBoard {
         var pairing = pairing
         if case .paired = pairing { pairing = .paired(Pair(mine: nil, partner: nil, shared: nil)) }
         return WidgetBoard(day: day, empty: empty, today: nil, week: isSameWeek ? week : nil,
-                           weekDays: isSameWeek ? weekDays : weekDays.map { _ in nil }, month: isSameMonth ? month : nil, pairing: pairing)
+                           weekDays: isSameWeek ? weekDays : weekDays.map { _ in nil },
+                           monthDays: isSameMonth ? monthDays : Array(repeating: nil, count: day.monthKey.count), pairing: pairing)
     }
 
-    /// Her küreyi başka bir türe çevirir; haftanın günleri küçük, kalanı büyük gösterilir.
+    /// Her küreyi başka bir türe çevirir; haftanın ve ayın günleri küçük, kalanı büyük gösterilir.
     public func map<New>(_ transform: (Orb, Size) async throws -> New) async rethrows -> WidgetBoard<New> {
         func large(_ orb: Orb?) async throws -> New? {
             guard let orb else { return nil }
@@ -69,9 +71,12 @@ extension WidgetBoard {
             guard let period else { return nil }
             return WidgetBoard<New>.Period(orb: try await transform(period.orb, .large), dayCount: period.dayCount)
         }
-        var days: [New?] = []
-        for orb in weekDays {
-            if let orb { days.append(try await transform(orb, .small)) } else { days.append(nil) }
+        func small(_ orbs: [Orb?]) async throws -> [New?] {
+            var days: [New?] = []
+            for orb in orbs {
+                if let orb { days.append(try await transform(orb, .small)) } else { days.append(nil) }
+            }
+            return days
         }
         let pairing: WidgetBoard<New>.Pairing
         switch self.pairing {
@@ -80,7 +85,7 @@ extension WidgetBoard {
         case let .paired(pair): pairing = .paired(.init(mine: try await large(pair.mine), partner: try await large(pair.partner), shared: try await large(pair.shared)))
         }
         return WidgetBoard<New>(day: day, empty: try await transform(empty, .large), today: try await large(today), week: try await period(week),
-                                weekDays: days, month: try await period(month), pairing: pairing)
+                                weekDays: try await small(weekDays), monthDays: try await small(monthDays), pairing: pairing)
     }
 }
 
@@ -102,7 +107,7 @@ extension WidgetBoard where Orb == OrbLook {
         today = journal[day]?.look
         week = period(journal.weekSummary(containing: day))
         weekDays = (0..<7).map { journal[day.monday + $0]?.look }
-        month = period(journal.monthSummary(day.monthKey))
+        monthDays = (0..<day.monthKey.count).map { journal[day.monthKey.first + $0]?.look }
         self.pairing = pairing
     }
 }

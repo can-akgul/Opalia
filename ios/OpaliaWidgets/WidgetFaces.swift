@@ -62,12 +62,46 @@ struct WeekFace: View {
     }
 }
 
+/// Uygulamadaki takvim yaprağının küçüğü: dolu gün küre, boş gün sayı, bugün altın halka.
 struct MonthFace: View {
     let entry: BoardEntry
 
     var body: some View {
-        OrbFace(orb: entry.board?.month?.orb, empty: entry.board?.empty) {
-            Text(verbatim: entry.day.monthKey.name)
+        let month = entry.day.monthKey, cells = month.gridDays
+        VStack(alignment: .leading, spacing: 5) {
+            Text(verbatim: month.name).font(.rounded(14, .heavy)).foregroundStyle(Color.ink).lineLimit(1)
+            VStack(spacing: 2) {
+                ForEach(0..<cells.count / 7, id: \.self) { row in
+                    HStack(spacing: 2) {
+                        ForEach(cells[row * 7..<row * 7 + 7]) { day in
+                            cell(day.monthKey == month ? day : nil).frame(maxWidth: .infinity, maxHeight: .infinity)
+                        }
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(month.name), \(entry.board?.monthDays.compactMap { $0 }.count ?? 0) gün"))
+    }
+
+    /// Komşu ayın günleri boş bırakılır.
+    @ViewBuilder private func cell(_ day: DayKey?) -> some View {
+        if let day {
+            let isToday = day == entry.day
+            ZStack {
+                if let orb = entry.board?.monthDays[day.day - 1] {
+                    OrbPicture(data: orb, empty: nil).padding(isToday ? 2 : 0)
+                } else {
+                    Text(verbatim: "\(day.day)")
+                        .font(.rounded(10, .bold))
+                        .foregroundStyle(isToday ? Color.ink : Color.muted.opacity(day > entry.day ? 0.45 : 0.9))
+                        .minimumScaleFactor(0.7)
+                }
+                if isToday { Circle().strokeBorder(Color.gold, lineWidth: 1.5) }
+            }
+            .aspectRatio(1, contentMode: .fit)
+        } else {
+            Color.clear
         }
     }
 }

@@ -23,8 +23,9 @@ final class WidgetBoardTests: XCTestCase {
         XCTAssertEqual(board.week?.orb, journal.weekSummary(containing: today)?.look)
         XCTAssertEqual(board.week?.dayCount, 3)
         XCTAssertEqual(board.weekDays.map { $0 != nil }, [true, false, false, false, true, false, true])
-        XCTAssertEqual(board.month?.orb, journal.monthSummary(today.monthKey)?.look)
-        XCTAssertEqual(board.month?.dayCount, 5, "30 Kasım sayılmaz")
+        XCTAssertEqual(board.monthDays.count, 31)
+        XCTAssertEqual(board.monthDays.indices.filter { board.monthDays[$0] != nil }, [0, 19, 20, 24, 26], "30 Kasım sayılmaz")
+        XCTAssertEqual(board.monthDays[26], board.today)
         XCTAssertTrue(board.empty.mix.isEmpty)
     }
 
@@ -32,7 +33,7 @@ final class WidgetBoardTests: XCTestCase {
         let board = board(daysAgo: [])
         XCTAssertNil(board.today)
         XCTAssertNil(board.week)
-        XCTAssertNil(board.month)
+        XCTAssertEqual(board.monthDays, Array(repeating: nil, count: 31))
         XCTAssertEqual(board.weekDays, Array(repeating: nil, count: 7))
     }
 
@@ -48,10 +49,10 @@ final class WidgetBoardTests: XCTestCase {
         XCTAssertNil(monday.today)
         XCTAssertNil(monday.week)
         XCTAssertEqual(monday.weekDays, Array(repeating: nil, count: 7))
-        XCTAssertEqual(monday.month, board.month)
+        XCTAssertEqual(monday.monthDays, board.monthDays)
         XCTAssertEqual(monday.pairing, .paired(pair(mine: false, partner: nil)), "Dünkü Ortak Küre bugünün değil")
 
-        XCTAssertNil(board.on(DayKey(year: 2027, month: 1, day: 1)).month)
+        XCTAssertEqual(board.on(DayKey(year: 2027, month: 2, day: 1)).monthDays, Array(repeating: nil, count: 28), "Yeni ay kendi gün sayısıyla başlar")
     }
 
     func testTheWeekGoesOnAfterAMidweekMidnight() {
@@ -87,12 +88,12 @@ final class WidgetBoardTests: XCTestCase {
             sizes.append(size)
             return "\(look.seed)"
         }
-        XCTAssertEqual(sizes.filter { $0 == .small }.count, 2)
+        XCTAssertEqual(sizes.filter { $0 == .small }.count, 4, "İki gün hem haftada hem ayda")
         XCTAssertEqual(names.today, board.today.map { "\($0.seed)" })
         XCTAssertEqual(names.week?.orb, board.week.map { "\($0.orb.seed)" })
         XCTAssertEqual(names.week?.dayCount, 2)
         XCTAssertEqual(names.weekDays.map { $0 != nil }, board.weekDays.map { $0 != nil })
-        XCTAssertEqual(names.month?.orb, board.month.map { "\($0.orb.seed)" })
+        XCTAssertEqual(names.monthDays, board.monthDays.map { $0.map { "\($0.seed)" } })
         guard case let .paired(pair) = names.pairing else { return XCTFail("Eşleşme kayboldu") }
         XCTAssertTrue(pair.mine != nil && pair.partner != nil && pair.shared != nil)
         for state in [Board.Pairing.unavailable, .unpaired] {
@@ -105,7 +106,7 @@ final class WidgetBoardTests: XCTestCase {
     func testFileCarriesOnlyTheseFields() async throws {
         let board = await board(daysAgo: [0], pairing: .paired(pair(mine: true, partner: today))).map { _, _ in Data([1]) }
         let object = try JSONSerialization.jsonObject(with: JSONEncoder().encode(board)) as? [String: Any]
-        XCTAssertEqual(Set(try XCTUnwrap(object).keys), ["day", "empty", "today", "week", "weekDays", "month", "pairing"])
+        XCTAssertEqual(Set(try XCTUnwrap(object).keys), ["day", "empty", "today", "week", "weekDays", "monthDays", "pairing"])
         XCTAssertEqual(Set(try XCTUnwrap(object?["week"] as? [String: Any]).keys), ["orb", "dayCount"])
         let encoded = try PropertyListEncoder().encode(board)
         XCTAssertEqual(try PropertyListDecoder().decode(WidgetBoard<Data>.self, from: encoded), board)

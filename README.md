@@ -73,7 +73,7 @@ Streak, unlocked textures, pairing and settings.
 | ![](docs/screenshots/14-profile.jpg) | ![](docs/screenshots/15-settings.jpg) | ![](docs/screenshots/16-partner-veiled.jpg) |
 
 ### Widgets
-Orb of the Day, Orb of the Week, Orb of the Month and Orb for Two. All come in small; the week and the pair also in medium. The app draws the orbs and leaves only their pictures in the shared App Group folder, so notes, photos and emotion names never reach a widget. Day, week and month empty themselves at midnight. A tap opens the matching screen.
+Orb of the Day, Orb of the Week, Orbs of the Month (a small calendar) and Orb for Two. All come in small; the week and the pair also in medium. The app draws the orbs and leaves only their pictures in the shared App Group folder, so notes, photos and emotion names never reach a widget. Day, week and month empty themselves at midnight. A tap opens the matching screen.
 
 | On the Home Screen |
 |---|

@@ -144,7 +144,7 @@ final class WidgetTests: XCTestCase {
         let empty = Bench(), start = AppRouter(store: empty.store, toaster: empty.toaster)
         start.open(.today)
         XCTAssertTrue(start.isPourRequested, "Boş gün rafı açar")
-        start.open(.month)
+        start.open(.week)
         XCTAssertNil(start.summary)
         XCTAssertEqual(start.tab, .library)
 
@@ -153,8 +153,11 @@ final class WidgetTests: XCTestCase {
         router.open(.week)
         XCTAssertNil(router.panel)
         XCTAssertEqual(router.summary?.kind, .week)
+        router.libraryPage = .dome
         router.open(.month)
-        XCTAssertEqual(router.summary?.kind, .month)
+        XCTAssertNil(router.summary)
+        XCTAssertEqual(router.tab, .library)
+        XCTAssertEqual(router.libraryPage, .calendar)
         router.open(.pair)
         XCTAssertNil(router.summary)
         XCTAssertEqual(router.tab, .profile)

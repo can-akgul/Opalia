@@ -38,8 +38,8 @@ struct MonthWidget: Widget {
         StaticConfiguration(kind: "month", provider: BoardProvider()) { entry in
             MonthFace(entry: entry).onNight(opens: .month)
         }
-        .configurationDisplayName("Ayın Küresi")
-        .description("Bu ayın günlerinden doğan küre")
+        .configurationDisplayName("Ayın Küreleri")
+        .description("Bu ayın takvimi, günlerin küreleriyle")
         .supportedFamilies([.systemSmall])
     }
 }

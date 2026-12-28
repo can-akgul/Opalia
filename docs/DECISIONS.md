@@ -69,12 +69,13 @@
 - Kaydedilen küre haftalık şeridin üstüne yükselir ve yerine "tık" diye düşer. Fanus ilk açıldığında aynı küre tepeden bırakılır ve seçili kalır.
 
 ## Widget'lar
-- Dört widget: Günün Küresi, Haftanın Küresi, Ayın Küresi ve İkinizin Küresi. Hepsinin küçük boyu var; hafta (yedi günüyle) ve ikili (sen, ortak, partnerin) orta boyda da durur. Kilit ekranı widget'ı yok.
-- Görünüm uygulamayla aynı temadadır ve sadedir: yıldızlı gece zemini, bir küre, altında tek satır yazı.
+- Dört widget: Günün Küresi, Haftanın Küresi, Ayın Küreleri ve İkinizin Küresi. Hepsinin küçük boyu var; hafta (yedi günüyle) ve ikili (sen, ortak, partnerin) orta boyda da durur. Kilit ekranı widget'ı yok.
+- Görünüm uygulamayla aynı temadadır ve sadedir: yıldızlı gece zemini, küreler ve en çok tek satır yazı.
+- Ayın Küreleri tek küre değil, uygulamadaki takvimin küçüğüdür: dolu gün küre, boş gün sayı, bugün altın halka (28 Aralık 2026).
 - Küreleri uygulama çizer ve App Group klasörüne tek bir dosya olarak bırakır; widget yalnızca hazır resmi gösterir. Arşiv ortak klasöre konmaz: dosyada not, fotoğraf, müzik ve duygu adı yoktur. Dosya telefon kilitliyken de okunabilir, iCloud yedeğine girmez.
-- Gece yarısı günün küresi, pazartesi haftanınki, ayın birinde ayınki uygulama açılmadan boşalır.
+- Gece yarısı günün küresi, pazartesi haftanınki, ayın birinde ayın takvimi uygulama açılmadan boşalır.
 - İkili widget'ta partnerin küresi, kendi küreni doldurana kadar sislidir. Eşleşme arka ucu gelene kadar "Eşleşme yakında" yazar.
-- Dokununca: boş gün döküm rafını, dolu gün Bugün'ü, hafta ve ay kendi özetini (küre yoksa takvimi), ikili Profil'i açar.
+- Dokununca: boş gün döküm rafını, dolu gün Bugün'ü, hafta kendi özetini (küre yoksa takvimi), ay takvimi, ikili Profil'i açar.
 
 ## Seçiciler
 - Sekme çubuğu ve bütün seçiciler (Kütüphane sayfaları, fanus kapsamı, paylaşım biçimi) dokunarak ya da parmağı üstünde gezdirerek kullanılır. Kapsül parmağı izler, yazılar kapsülün örttüğü kadar renk değiştirir, sayfa parmak kalkınca açılır.

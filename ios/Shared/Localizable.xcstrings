@@ -406,6 +406,23 @@
         }
       }
     },
+    "Ayın Küreleri": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orbs of the Month"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayın Küreleri"
+          }
+        }
+      }
+    },
     "Ayın Küresi": {
       "extractionState": "manual",
       "localizations": {
@@ -695,19 +712,19 @@
         }
       }
     },
-    "Bu ayın günlerinden doğan küre": {
+    "Bu ayın takvimi, günlerin küreleriyle": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "One orb made from the days of this month"
+            "value": "This month's calendar, with the orb of each day"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu ayın günlerinden doğan küre"
+            "value": "Bu ayın takvimi, günlerin küreleriyle"
           }
         }
       }
