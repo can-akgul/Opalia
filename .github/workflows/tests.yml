@@ -39,7 +39,7 @@ jobs:
       - name: Every string is translated and the catalog is up to date
         run: |
           python3 ios/Scripts/strings.py
-          git diff --exit-code -- ios/Opalia/Resources
+          git diff --exit-code -- ios/Shared
       - name: Workflows
         if: always()
         run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.7 -color

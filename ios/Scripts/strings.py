@@ -5,11 +5,11 @@
 """
 import json, pathlib, re, sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent / "Opalia"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 EN = json.loads((pathlib.Path(__file__).parent / "english.json").read_text())
 
 # Çevrilmeyen ya da yalnızca sayı ve ad birleştiren metinler
-SKIP = re.compile(r'^(-(demo|hosts)\w*|[a-z0-9.\-]+|(bottle|potion|day)-%@|(days|photos)/%@\.\w+|Opalia|[%@lld\s–.·"]*|27 Aralık|Neşe %45|Gölgelendirici.*|Metal kullan.*)$')
+SKIP = re.compile(r'^(-(demo|hosts)\w*|[a-z0-9.\-]+|(bottle|potion|day)-%@|(days|photos)/%@\.\w+|%@://%@|Opalia|[%@lld\s–.·"]*|27 Aralık|Neşe %45|Gölgelendirici.*|Metal kullan.*)$')
 INTS = ("count", "Count", "Streak", "streak", "Left", "maxColors", "capacity", "?? 0", ".day)")
 
 def key(literal):
@@ -39,7 +39,7 @@ def literals(text):
         i = j + 1
 
 used = set()
-for file in ROOT.rglob("*.swift"):
+for file in (file for folder in ("Opalia", "OpaliaWidgets", "Shared") for file in (ROOT / folder).rglob("*.swift")):
     if "Rendering" in file.parts: continue
     used |= {key(l) for l in literals(file.read_text())}
 # İki bilgi satırındaki gibi birden çok değer taşıyan metinler sıra numarasıyla çevrilir.
@@ -55,6 +55,6 @@ for k in sorted(EN):
     en = {"variations": {"plural": {form: unit(text) for form, text in v.items()}}} if isinstance(v, dict) else unit(v)
     strings[k] = {"extractionState": "manual", "localizations": {"en": en, "tr": unit(k)}}
 catalog = {"sourceLanguage": "tr", "strings": strings, "version": "1.0"}
-(ROOT / "Resources/Localizable.xcstrings").write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n")
+(ROOT / "Shared/Localizable.xcstrings").write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n")
 print(f"{len(strings)} metin yazıldı")
 sys.exit(bool(missing))

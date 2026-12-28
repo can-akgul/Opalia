@@ -9,7 +9,7 @@ iOS native (Swift / SwiftUI) görsel duygu günlüğü: kullanıcı iksir şişe
 2. Tasarım çıktısı ve geri bildirim (bitti, `prototype/` altındaki HTML prototip)
 3. Geliştirme  ← şu anki aşama, `ios/`. Kullanıcı 27 Aralık 2026'da Swift'e geçişi onayladı.
 
-Widget'lar şimdilik kapsam dışı.
+Widget'lar `ios/OpaliaWidgets` içinde; uygulamayla ortak kod `ios/Shared`.
 
 **Kararlar: `docs/DECISIONS.md`.** REFERENCE.md ile çelişirse kararlar geçerlidir.
 

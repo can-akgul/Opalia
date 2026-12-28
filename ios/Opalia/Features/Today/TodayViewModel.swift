@@ -311,6 +311,9 @@ final class TodayViewModel {
         loadToday()
     }
 
+    /// Uygulamadan çıkılırken süren kayıt hemen biter; widget'ın küresi arka plana geçince çizilemez.
+    func resignActive() { finishSave() }
+
     func enterBackground() {
         release()
         silenceStroke()

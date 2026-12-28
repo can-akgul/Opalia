@@ -45,8 +45,17 @@ struct RootView: View {
                 app.today.startPouring()
             }
             .onChange(of: phase) { _, phase in
-                if phase == .active { app.today.refreshDay() }
+                if phase == .active {
+                    app.today.refreshDay()
+                    app.widgets.refresh()
+                }
+                if phase == .inactive { app.today.resignActive() }
                 if phase == .background { app.today.enterBackground() }
+            }
+            .task { app.widgets.refresh() }
+            .onOpenURL { url in
+                // İlk açılış soruları bitmeden widget yönlendirmez.
+                if let link = AppLink(url: url), !app.onboarding.isAsking, !app.onboarding.isGuiding { router.open(link) }
             }
             .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in app.today.refreshDay() }
     }

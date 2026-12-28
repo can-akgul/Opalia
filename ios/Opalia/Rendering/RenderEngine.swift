@@ -80,7 +80,8 @@ final class RenderEngine {
         encoder.endEncoding()
         buffer.commit()
         buffer.waitUntilCompleted()
-        return texture
+        // Uygulama arka plandaysa çizim reddedilir ve doku boş kalır.
+        return buffer.status == .completed ? texture : nil
     }
 
     // MARK: Film kareleri

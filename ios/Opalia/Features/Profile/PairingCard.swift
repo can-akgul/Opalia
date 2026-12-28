@@ -80,20 +80,9 @@ struct PairingCard: View {
     private func orb(_ look: OrbLook?, size: CGFloat, label: LocalizedStringKey, isVeiled: Bool = false) -> some View {
         VStack(spacing: 6) {
             OrbImage(look: look, size: size)
-                .blur(radius: isVeiled ? 13 : 0)
-                .saturation(isVeiled ? 0.75 : 1)
-                .overlay { if isVeiled { mist(size) } }
-                .clipShape(Circle())
+                .veiled(isVeiled, size: size)
             Text(label).font(.rounded(14, .bold)).foregroundStyle(Color.muted)
         }
         .frame(maxWidth: .infinity)
-    }
-
-    /// Buzlu cam: rengi sezdirir, deseni göstermez.
-    private func mist(_ size: CGFloat) -> some View {
-        Circle()
-            .fill(RadialGradient(colors: [.white.opacity(0.62), Color(HexColor(0xDEE4EE)).opacity(0.30), Color(HexColor(0xB4BCCC)).opacity(0.26)],
-                                 center: UnitPoint(x: 0.34, y: 0.26), startRadius: 0, endRadius: size * 0.75))
-            .overlay(Circle().strokeBorder(.white.opacity(0.5), lineWidth: 1.5))
     }
 }
