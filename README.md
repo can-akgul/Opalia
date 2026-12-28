@@ -1,5 +1,7 @@
 # Opalia
 
+<img src="ios/Opalia/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="128" alt="Opalia app icon">
+
 A space-themed, privacy-first visual mood diary. Pour the colours of your day from potion bottles into a glass orb, stir them with your finger and keep the result. iPhone, iOS 17+, Swift / SwiftUI / Metal. (Opalia is a working title.)
 
 ## Screens
@@ -103,6 +105,7 @@ ios/
   Opalia/Design         Shared visual components
   OpaliaTests           Unit tests of the view models, storage and rendering, with fakes, spies and mocks in Doubles/
   OpaliaUITests         Screen tour
+docs/brand/icon.svg     Vector source of the app icon
 prototype/              The approved HTML design prototype
 ```
 

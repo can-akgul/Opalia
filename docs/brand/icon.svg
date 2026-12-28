@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-512 -512 1024 1024" width="1024" height="1024">
+  <title>Opalia</title>
+  <defs>
+    <radialGradient id="night" gradientUnits="userSpaceOnUse" cx="120" cy="-420" r="1150">
+      <stop offset="0" stop-color="#34353d"/><stop offset=".45" stop-color="#1b1b21"/><stop offset="1" stop-color="#0b0b0f"/>
+    </radialGradient>
+    <linearGradient id="porcelain" gradientUnits="userSpaceOnUse" x1="90" y1="-361" x2="-90" y2="361">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e4e8"/>
+    </linearGradient>
+    <!-- Soft light from above: the lower edge of each band turns away, then the whole mark casts a shadow. -->
+    <filter id="relief" filterUnits="userSpaceOnUse" x="-512" y="-512" width="1024" height="1024" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="soft"/>
+      <feOffset in="soft" dx="-2" dy="-9" result="lifted"/>
+      <feComposite in="SourceAlpha" in2="lifted" operator="out" result="edge"/>
+      <feFlood flood-color="#4a4c58" flood-opacity=".75"/><feComposite in2="edge" operator="in" result="shade"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="16"/><feOffset dy="14" result="cast"/>
+      <feFlood flood-color="#000" flood-opacity=".6"/><feComposite in2="cast" operator="in" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/></feMerge>
+    </filter>
+    <!-- The strands swap places: one passes over in the upper right, the other in the lower left. -->
+    <clipPath id="upper"><rect x="60" y="-170" width="150" height="180"/></clipPath>
+    <filter id="contact" filterUnits="userSpaceOnUse" x="-512" y="-512" width="1024" height="1024"><feGaussianBlur stdDeviation="6"/></filter>
+    <mask id="strands" maskUnits="userSpaceOnUse" x="-512" y="-512" width="1024" height="1024">
+      <g fill="none" stroke="#fff" stroke-width="52"><path d="M-52 -331 C28 -284 134 -160 134 -56 C134 24 78 84 0 84 C-46 84 -84 78 -128 82 C-196 89 -244 132 -266 206"/><path d="M-52 -331 C28 -284 134 -160 134 -56 C134 24 78 84 0 84 C-46 84 -84 78 -128 82 C-196 89 -244 132 -266 206" transform="rotate(180)"/></g>
+    </mask>
+    <mask id="weave" maskUnits="userSpaceOnUse" x="-512" y="-512" width="1024" height="1024">
+      <circle r="335" fill="#fff"/>
+      <circle r="335" fill="none" stroke="#000" stroke-width="52"/>
+      <path d="M-52 -331 C28 -284 134 -160 134 -56 C134 24 78 84 0 84 C-46 84 -84 78 -128 82 C-196 89 -244 132 -266 206" transform="rotate(180)" clip-path="url(#upper)" fill="none" stroke="#000" stroke-width="68"/>
+    </mask>
+  </defs>
+  <rect x="-512" y="-512" width="1024" height="1024" fill="url(#night)"/>
+  <g filter="url(#relief)" fill="none" stroke="url(#porcelain)" stroke-width="52">
+    <g mask="url(#weave)"><path d="M-52 -331 C28 -284 134 -160 134 -56 C134 24 78 84 0 84 C-46 84 -84 78 -128 82 C-196 89 -244 132 -266 206"/></g>
+    <g transform="rotate(180)"><g mask="url(#weave)"><path d="M-52 -331 C28 -284 134 -160 134 -56 C134 24 78 84 0 84 C-46 84 -84 78 -128 82 C-196 89 -244 132 -266 206"/></g></g>
+    <g mask="url(#strands)"><circle r="335" stroke="#3b3d49" stroke-opacity=".6" stroke-width="66" filter="url(#contact)"/></g>
+    <circle r="335"/>
+  </g>
+</svg>

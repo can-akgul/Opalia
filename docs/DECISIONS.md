@@ -81,6 +81,9 @@
 - Sekme çubuğu ve bütün seçiciler (Kütüphane sayfaları, fanus kapsamı, paylaşım biçimi) dokunarak ya da parmağı üstünde gezdirerek kullanılır. Kapsül parmağı izler, yazılar kapsülün örttüğü kadar renk değiştirir, sayfa parmak kalkınca açılır.
 - Sayfanın kendisi yana kaydırılmaz: aynı hareket fanusu döndürür, yaprağı çevirir ve küreyi karıştırır.
 
+## İkon
+- Koyu zeminde, bir çemberin içinde birbirinin üstünden ve altından geçen iki beyaz kol. Vektör kaynağı `docs/brand/icon.svg`.
+
 ## Genel
 - Türkçe ve İngilizce. Telefon Türkçeyse Türkçe, değilse İngilizce açılır. (Prototip yalnızca Türkçe.)
 - İlk sürüm ücretsiz.
