@@ -1,5 +1,7 @@
 import Foundation
 import OpaliaCore
+import UIKit
+import WidgetKit
 
 /// Uygulamanın parçalarının birleştiği tek yer. Ekranlar somut türleri değil protokolleri görür.
 @MainActor
@@ -15,6 +17,7 @@ final class AppDependencies {
     let today: TodayViewModel
     let onboarding: OnboardingViewModel
     let recap: RecapViewModel
+    let widgets: WidgetPublisher
 
     init(options: LaunchOptions = LaunchOptions()) {
         let now: () -> Date = { options.demoDay?.date ?? Date() }
@@ -38,6 +41,11 @@ final class AppDependencies {
         today = TodayViewModel(store: store, sound: sound, haptics: haptics, motion: motion, pairing: pairing, toaster: toaster)
         onboarding = OnboardingViewModel(store: store, today: today, haptics: haptics)
         recap = RecapViewModel(store: store, haptics: haptics)
+        // Örnek arşiv de widget'lara yansır; uygulama normal açılınca kullanıcının küreleri geri gelir.
+        widgets = WidgetPublisher(store: store, pairing: pairing, file: WidgetBoardFile(),
+                                  canDraw: { UIApplication.shared.applicationState != .background },
+                                  draw: { await SnapshotStudio.shared.picture($0, pixels: $1) },
+                                  reload: { WidgetCenter.shared.reloadAllTimelines() })
         reminders.onOpen = { [store, router] in
             store.refreshToday()
             if store.todayRecord == nil { router.pourToday() } else { router.tab = .today }

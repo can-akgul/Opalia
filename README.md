@@ -72,6 +72,9 @@ Streak, unlocked textures, pairing and settings.
 |---|---|---|
 | ![](docs/screenshots/14-profile.jpg) | ![](docs/screenshots/15-settings.jpg) | ![](docs/screenshots/16-partner-veiled.jpg) |
 
+### Widgets
+Orb of the Day, Orb of the Week, Orb of the Month and Orb for Two. All come in small; the week and the pair also in medium. The app draws the orbs and leaves only their pictures in the shared App Group folder, so notes, photos and emotion names never reach a widget. Day, week and month empty themselves at midnight. A tap opens the matching screen.
+
 ### Languages
 Turkish on Turkish phones, English everywhere else.
 
@@ -86,8 +89,10 @@ The streak, orbs and partner in these screenshots are sample data. A normal laun
 ```
 ios/
   Packages/OpaliaCore   Business rules: colour field, pouring, journal, streaks, dome physics. No UI, also tested on Linux.
+  OpaliaWidgets         Home Screen widgets; they only show pictures the app has drawn
+  Shared                Code and strings used by both the app and the widgets
   Opalia/App            Launch, tabs and AppDependencies, the single place where dependencies are wired
-  Opalia/Features       Today, Day, Library, Summary, Profile
+  Opalia/Features       Today, Day, Library, Summary, Profile, Widgets
   Opalia/Domain         JournalStore: the single source of truth for the archive and preferences
   Opalia/Services       Storage, sound, haptics, motion, reminders, pairing; all behind protocols
   Opalia/Rendering      Metal: orb, bottles, shelf, dome and the curling page
@@ -120,7 +125,7 @@ prototype/              The approved HTML design prototype
 ## Not there yet
 
 - Pairing backend and iCloud backup. Both need an Apple Developer account.
-- Home Screen widgets.
+- The widget for two says so until pairing works.
 
 ## Documents (Turkish)
 

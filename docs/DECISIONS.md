@@ -5,7 +5,7 @@
 ## Geliştirme
 - Tasarım önce HTML prototipte (`prototype/`) oturtulur, onaydan sonra SwiftUI'a geçilir.
 - Kullanıcı 27 Aralık 2026'da Swift'e geçişi onayladı. iOS derlemesi ve ekran görüntüleri GitHub Actions'ta macOS üzerinde yapılır. Apple Developer hesabı olacak.
-- Widget'lar şimdilik kapsam dışı.
+- Widget'lar 28 Aralık 2026'da kapsama alındı (bkz. Widget'lar).
 - Öncelik küredir. `REFERENCE.md` içindeki sayılar ve örnek duygu adları temsilidir, bağlayıcı değildir.
 
 ## Küre doldurma
@@ -67,6 +67,14 @@
 ## Dokunma ritüeli
 - Küreyi okşarken cam uğultusu, sıvı hışırtısı ve hafif titreşim aynı değeri izler: parmağın hızını. Parmak durunca birlikte sönerler. Sesler kodla üretilir, sessiz modda çalmaz.
 - Kaydedilen küre haftalık şeridin üstüne yükselir ve yerine "tık" diye düşer. Fanus ilk açıldığında aynı küre tepeden bırakılır ve seçili kalır.
+
+## Widget'lar
+- Dört widget: Günün Küresi, Haftanın Küresi, Ayın Küresi ve İkinizin Küresi. Hepsinin küçük boyu var; hafta (yedi günüyle) ve ikili (sen, ortak, partnerin) orta boyda da durur. Kilit ekranı widget'ı yok.
+- Görünüm uygulamayla aynı temadadır ve sadedir: yıldızlı gece zemini, bir küre, altında tek satır yazı.
+- Küreleri uygulama çizer ve App Group klasörüne tek bir dosya olarak bırakır; widget yalnızca hazır resmi gösterir. Arşiv ortak klasöre konmaz: dosyada not, fotoğraf, müzik ve duygu adı yoktur. Dosya telefon kilitliyken de okunabilir, iCloud yedeğine girmez.
+- Gece yarısı günün küresi, pazartesi haftanınki, ayın birinde ayınki uygulama açılmadan boşalır.
+- İkili widget'ta partnerin küresi, kendi küreni doldurana kadar sislidir. Eşleşme arka ucu gelene kadar "Eşleşme yakında" yazar.
+- Dokununca: boş gün döküm rafını, dolu gün Bugün'ü, hafta ve ay kendi özetini (küre yoksa takvimi), ikili Profil'i açar.
 
 ## Seçiciler
 - Sekme çubuğu ve bütün seçiciler (Kütüphane sayfaları, fanus kapsamı, paylaşım biçimi) dokunarak ya da parmağı üstünde gezdirerek kullanılır. Kapsül parmağı izler, yazılar kapsülün örttüğü kadar renk değiştirir, sayfa parmak kalkınca açılır.

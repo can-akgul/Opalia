@@ -20,8 +20,8 @@
 		0FA11A000000000000000009 /* Info.plist */ = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = Config/Info.plist; sourceTree = "<group>"; };
 		0FA11A00000000000000000A /* Opalia */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Opalia; sourceTree = "<group>"; };
 		0FA11A00000000000000000B /* OpaliaUITests */ = { isa = PBXFileSystemSynchronizedRootGroup; path = OpaliaUITests; sourceTree = "<group>"; };
-		0FA11A00000000000000000C /* Products */ = { isa = PBXGroup; children = (0FA11A000000000000000007, 0FA11A000000000000000021, 0FA11A000000000000000008); name = Products; sourceTree = "<group>"; };
-		0FA11A00000000000000000D = { isa = PBXGroup; children = (0FA11A00000000000000000A, 0FA11A000000000000000022, 0FA11A00000000000000000B, 0FA11A000000000000000009, 0FA11A00000000000000000C); sourceTree = "<group>"; };
+		0FA11A00000000000000000C /* Products */ = { isa = PBXGroup; children = (0FA11A000000000000000007, 0FA11A000000000000000030, 0FA11A000000000000000021, 0FA11A000000000000000008); name = Products; sourceTree = "<group>"; };
+		0FA11A00000000000000000D = { isa = PBXGroup; children = (0FA11A00000000000000000A, 0FA11A000000000000000031, 0FA11A000000000000000032, 0FA11A000000000000000022, 0FA11A00000000000000000B, 0FA11A000000000000000009, 0FA11A000000000000000040, 0FA11A000000000000000041, 0FA11A00000000000000000C); sourceTree = "<group>"; };
 		0FA11A00000000000000000E = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		0FA11A00000000000000000F = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (0FA11A000000000000000001); runOnlyForDeploymentPostprocessing = 0; };
 		0FA11A000000000000000010 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
@@ -31,10 +31,10 @@
 		0FA11A000000000000000005 /* Opalia */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 0FA11A000000000000000014;
-			buildPhases = (0FA11A00000000000000000E, 0FA11A00000000000000000F, 0FA11A000000000000000010);
+			buildPhases = (0FA11A00000000000000000E, 0FA11A00000000000000000F, 0FA11A000000000000000010, 0FA11A00000000000000003C);
 			buildRules = ();
-			dependencies = ();
-			fileSystemSynchronizedGroups = (0FA11A00000000000000000A /* Opalia */);
+			dependencies = (0FA11A000000000000000039);
+			fileSystemSynchronizedGroups = (0FA11A00000000000000000A /* Opalia */, 0FA11A000000000000000032 /* Shared */);
 			name = Opalia;
 			packageProductDependencies = (0FA11A000000000000000002 /* OpaliaCore */);
 			productName = Opalia;
@@ -82,7 +82,7 @@
 			productRefGroup = 0FA11A00000000000000000C;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (0FA11A000000000000000005 /* Opalia */, 0FA11A000000000000000026 /* OpaliaTests */, 0FA11A000000000000000015 /* OpaliaUITests */);
+			targets = (0FA11A000000000000000005 /* Opalia */, 0FA11A00000000000000003B /* OpaliaWidgets */, 0FA11A000000000000000026 /* OpaliaTests */, 0FA11A000000000000000015 /* OpaliaUITests */);
 		};
 		0FA11A000000000000000018 /* XCLocalSwiftPackageReference "OpaliaCore" */ = { isa = XCLocalSwiftPackageReference; relativePath = Packages/OpaliaCore; };
 		0FA11A000000000000000002 /* OpaliaCore */ = { isa = XCSwiftPackageProductDependency; productName = OpaliaCore; };
@@ -142,6 +142,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/Opalia.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Opalia;
@@ -164,6 +165,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/Opalia.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Opalia;
@@ -244,6 +246,69 @@
 		0FA11A000000000000000016 = {
 			isa = XCConfigurationList;
 			buildConfigurations = (0FA11A00000000000000001D /* Debug */, 0FA11A00000000000000001E /* Release */);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0FA11A000000000000000030 /* OpaliaWidgets.appex */ = { isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OpaliaWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		0FA11A000000000000000031 /* OpaliaWidgets */ = { isa = PBXFileSystemSynchronizedRootGroup; path = OpaliaWidgets; sourceTree = "<group>"; };
+		0FA11A000000000000000032 /* Shared */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
+		0FA11A000000000000000033 /* OpaliaCore */ = { isa = XCSwiftPackageProductDependency; productName = OpaliaCore; };
+		0FA11A000000000000000034 /* OpaliaCore in Frameworks */ = { isa = PBXBuildFile; productRef = 0FA11A000000000000000033 /* OpaliaCore */; };
+		0FA11A000000000000000035 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		0FA11A000000000000000036 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (0FA11A000000000000000034); runOnlyForDeploymentPostprocessing = 0; };
+		0FA11A000000000000000037 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		0FA11A000000000000000038 = { isa = PBXContainerItemProxy; containerPortal = 0FA11A000000000000000004; proxyType = 1; remoteGlobalIDString = 0FA11A00000000000000003B; remoteInfo = OpaliaWidgets; };
+		0FA11A000000000000000039 = { isa = PBXTargetDependency; target = 0FA11A00000000000000003B /* OpaliaWidgets */; targetProxy = 0FA11A000000000000000038; };
+		0FA11A00000000000000003A /* OpaliaWidgets.appex in Embed Foundation Extensions */ = { isa = PBXBuildFile; fileRef = 0FA11A000000000000000030 /* OpaliaWidgets.appex */; settings = { ATTRIBUTES = (RemoveHeadersOnCopy); }; };
+		0FA11A00000000000000003C /* Embed Foundation Extensions */ = { isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (0FA11A00000000000000003A); name = "Embed Foundation Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+		0FA11A000000000000000040 /* Widgets-Info.plist */ = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Widgets-Info.plist"; path = "Config/Widgets-Info.plist"; sourceTree = "<group>"; };
+		0FA11A000000000000000041 /* Opalia.entitlements */ = { isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = Opalia.entitlements; path = Config/Opalia.entitlements; sourceTree = "<group>"; };
+		0FA11A00000000000000003B /* OpaliaWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0FA11A00000000000000003D;
+			buildPhases = (0FA11A000000000000000035, 0FA11A000000000000000036, 0FA11A000000000000000037);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (0FA11A000000000000000031 /* OpaliaWidgets */, 0FA11A000000000000000032 /* Shared */);
+			name = OpaliaWidgets;
+			packageProductDependencies = (0FA11A000000000000000033 /* OpaliaCore */);
+			productName = OpaliaWidgets;
+			productReference = 0FA11A000000000000000030;
+			productType = "com.apple.product-type.app-extension";
+		};
+		0FA11A00000000000000003E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Opalia.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Opalia;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = com.opalia.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		0FA11A00000000000000003F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Opalia.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Opalia;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = com.opalia.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		0FA11A00000000000000003D = {
+			isa = XCConfigurationList;
+			buildConfigurations = (0FA11A00000000000000003E /* Debug */, 0FA11A00000000000000003F /* Release */);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};

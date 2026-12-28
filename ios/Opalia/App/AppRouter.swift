@@ -43,6 +43,26 @@ final class AppRouter {
         }
     }
 
+    /// Widget'tan gelinen yer. Küresi olmayan hafta ve ay takvimi açar.
+    func open(_ link: AppLink) {
+        store.refreshToday()
+        panel = nil
+        summary = nil
+        switch link {
+        case .today: if store.todayRecord == nil { pourToday() } else { tab = .today }
+        case .week: show(.week(containing: store.today, in: store.journal))
+        case .month: show(.month(store.today.monthKey, in: store.journal))
+        case .pair: tab = .profile
+        }
+    }
+
+    private func show(_ period: PeriodSummary?) {
+        summary = period
+        guard period == nil else { return }
+        libraryPage = .calendar
+        tab = .library
+    }
+
     func pourToday() {
         panel = nil
         summary = nil

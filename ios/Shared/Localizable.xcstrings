@@ -695,6 +695,23 @@
         }
       }
     },
+    "Bu ayın günlerinden doğan küre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One orb made from the days of this month"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ayın günlerinden doğan küre"
+          }
+        }
+      }
+    },
     "Bu dönemde küre yok": {
       "extractionState": "manual",
       "localizations": {
@@ -780,6 +797,23 @@
         }
       }
     },
+    "Bu haftanın günlerinden doğan küre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One orb made from the days of this week"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu haftanın günlerinden doğan küre"
+          }
+        }
+      }
+    },
     "Bu kadar yeter": {
       "extractionState": "manual",
       "localizations": {
@@ -827,6 +861,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bugün"
+          }
+        }
+      }
+    },
+    "Bugün döktüğün küre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The orb you poured today"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün döktüğün küre"
           }
         }
       }
@@ -1545,6 +1596,23 @@
         }
       }
     },
+    "Günün Küresi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orb of the Day"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günün Küresi"
+          }
+        }
+      }
+    },
     "Günün fotoğrafı": {
       "extractionState": "manual",
       "localizations": {
@@ -1558,23 +1626,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Günün fotoğrafı"
-          }
-        }
-      }
-    },
-    "Günün küresi": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Orb of the day"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Günün küresi"
           }
         }
       }
@@ -1796,6 +1847,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hazırlanamadı"
+          }
+        }
+      }
+    },
+    "Henüz küre yok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No orbs yet"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz küre yok"
           }
         }
       }
@@ -3666,6 +3734,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Üzgün"
+          }
+        }
+      }
+    },
+    "İkinizin Küresi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orb for Two"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İkinizin Küresi"
+          }
+        }
+      }
+    },
+    "İkinizin bugünkü küreleri ve onlardan doğan Ortak Küre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's orb from each of you, and the shared orb they make"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İkinizin bugünkü küreleri ve onlardan doğan Ortak Küre"
           }
         }
       }

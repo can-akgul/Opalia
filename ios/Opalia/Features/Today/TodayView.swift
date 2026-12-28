@@ -135,7 +135,7 @@ struct TodayView: View {
                     })
                 .accessibilityElement()
                 .accessibilityIdentifier("orb")
-                .accessibilityLabel(Text("Günün küresi"))
+                .accessibilityLabel(Text("Günün Küresi"))
                 .accessibilityValue(Text(verbatim: zip(model.mix, model.mix.percents).map { "\($0.name) \($1.percentText)" }.joined(separator: ", ")))
                 .accessibilityAddTraits(model.phase == .pouring ? [] : .isButton)
                 .accessibilityAction { if model.phase != .pouring { router.open(model.day) } }

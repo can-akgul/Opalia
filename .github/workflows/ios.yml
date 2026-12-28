@@ -25,6 +25,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
+      # Signed to run locally: without a signature the app and its widgets have no shared folder.
       - name: Build
         working-directory: ios
         run: |
@@ -33,7 +34,7 @@ jobs:
           echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
           xcrun simctl boot "$DEVICE" &
           xcodebuild build-for-testing -project Opalia.xcodeproj -scheme Opalia -configuration Release -only-testing:OpaliaUITests \
-            -destination "id=$DEVICE" -derivedDataPath build CODE_SIGNING_ALLOWED=NO ENABLE_TESTABILITY=YES 2>&1 | tee build.log | grep -E "error:|warning:|BUILD|TEST" | sort -u
+            -destination "id=$DEVICE" -derivedDataPath build CODE_SIGN_IDENTITY=- ENABLE_TESTABILITY=YES 2>&1 | tee build.log | grep -E "error:|warning:|BUILD|TEST" | sort -u
       - name: Screen tour
         working-directory: ios
         env:

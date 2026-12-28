@@ -20,18 +20,26 @@ final class SnapshotStudio {
 
     func orb(_ look: OrbLook?, size: CGFloat, scale: CGFloat) -> UIImage {
         let pixels = max(8, Int((size * scale).rounded())), look = look.flatMap { $0.mix.isEmpty ? nil : $0 }
-        return cached(.orb(look, pixels: pixels)) {
-            var frame = OrbFrame.empty
-            var field = emptyField
-            if let look {
-                field = look.makeField(small: size < 60)
-                frame = OrbFrame(colors: look.mix.map(\.color), texture: look.texture)
-            }
-            return image(width: pixels, height: pixels, scale: scale) { encoder in
-                let middle = Double(pixels) / 2
-                self.painter.draw(frame, field: field, center: SIMD2(middle, middle), radius: middle * 0.985, in: encoder)
-            }
+        return cached(.orb(look, pixels: pixels)) { orb(look, field: look?.makeField(small: size < 60), pixels: pixels, scale: scale) }
+    }
+
+    /// `field` yoksa boş cam çizilir.
+    private func orb(_ look: OrbLook?, field: ColorField?, pixels: Int, scale: CGFloat) -> UIImage {
+        var frame = OrbFrame.empty
+        if let look { frame = OrbFrame(colors: look.mix.map(\.color), texture: look.texture) }
+        return image(width: pixels, height: pixels, scale: scale) { encoder in
+            let middle = Double(pixels) / 2
+            self.painter.draw(frame, field: field ?? self.emptyField, center: SIMD2(middle, middle), radius: middle * 0.985, in: encoder)
         }
+    }
+
+    /// Widget için PNG. Renk çözümü ve sıkıştırma arka planda yapılır, arayüzü bekletmez. Çizilemezse `nil`.
+    func picture(_ look: OrbLook, pixels: Int) async -> Data? {
+        let look = look.mix.isEmpty ? nil : look
+        var field: ColorField?
+        if let look { field = await Task.detached(priority: .userInitiated) { FieldBatch([look], small: pixels < 180) }.value.fields.first }
+        let image = orb(look, field: field, pixels: pixels, scale: 1)
+        return await Task.detached(priority: .userInitiated) { image.pngData() }.value
     }
 
     func bottle(_ color: HexColor, shape: BottleShape, width: CGFloat, scale: CGFloat) -> UIImage {
@@ -147,11 +155,11 @@ extension SnapshotStudio {
 private struct FieldBatch: @unchecked Sendable {
     let fields: [ColorField]
 
-    init(_ looks: [OrbLook]) {
+    init(_ looks: [OrbLook], small: Bool = true) {
         var fields = [ColorField?](repeating: nil, count: looks.count)
         fields.withUnsafeMutableBufferPointer { buffer in
             let slots = Slots(base: buffer.baseAddress)
-            DispatchQueue.concurrentPerform(iterations: looks.count) { slots.base![$0] = looks[$0].makeField(small: true) }
+            DispatchQueue.concurrentPerform(iterations: looks.count) { slots.base![$0] = looks[$0].makeField(small: small) }
         }
         self.fields = fields.compactMap { $0 }
     }
