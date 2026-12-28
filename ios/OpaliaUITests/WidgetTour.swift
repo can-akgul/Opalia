@@ -26,14 +26,22 @@ final class WidgetTour: TourCase {
         // Uygulama Arşivi'nin arama kutusu da ağaçtadır; galerininki seçilir.
         let search = home.searchFields.matching(NSPredicate(format: "identifier != 'dewey-search-field'")).firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 10), "Galeri açılmadı")
+        Thread.sleep(forTimeInterval: 2.5)
+        record("gallery-\(page)")
         search.tap()
-        XCTAssertTrue(home.keyboards.firstMatch.waitForExistence(timeout: 8), "Klavye açılmadı")
-        home.typeText("Opalia")
+        // Simülatörde donanım klavyesi bağlıdır, ekran klavyesi çıkmaz; yalnızca odağa bakılır.
+        let focused = home.descendants(matching: .any).matching(NSPredicate(format: "hasKeyboardFocus == 1")).firstMatch
+        if focused.waitForExistence(timeout: 5) { home.typeText("Opalia") }
         Thread.sleep(forTimeInterval: 2)
         record("search-\(page)")
-        let named = NSPredicate(format: "label BEGINSWITH 'Opalia'"), cell = home.cells.matching(named).firstMatch
-        let result = cell.exists ? cell : home.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Opalia' AND elementType != %lu", XCUIElement.ElementType.icon.rawValue)).firstMatch
-        XCTAssertTrue(result.waitForExistence(timeout: 10), "Opalia galeride yok")
+        let named = NSPredicate(format: "label BEGINSWITH 'Opalia' AND elementType != %lu", XCUIElement.ElementType.icon.rawValue)
+        let cells = home.cells.matching(named), result = cells.firstMatch.exists ? cells.firstMatch : home.descendants(matching: .any).matching(named).firstMatch
+        for _ in 0..<6 where !(result.exists && result.isHittable) {
+            home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)).press(forDuration: 0.05, thenDragTo: home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
+            Thread.sleep(forTimeInterval: 1)
+        }
+        if !result.exists { record("missing-\(page)") }
+        XCTAssertTrue(result.exists, "Opalia galeride yok")
         result.tap()
         Thread.sleep(forTimeInterval: 2)
         record("sizes-\(page)")
