@@ -7,6 +7,11 @@ on:
       only:
         description: "Test classes to run, separated by spaces. Empty runs them all. Start several runs to split the tour."
         default: ""
+      device:
+        description: Simulator. The App Store wants the Pro Max screenshots.
+        type: choice
+        options: [iPhone 16 Pro, iPhone 16 Pro Max]
+        default: iPhone 16 Pro
   pull_request:
     types: [opened, reopened, ready_for_review]
     paths: ["ios/**", ".github/workflows/ios.yml"]
@@ -15,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ios-${{ github.ref }}-${{ inputs.only }}
+  group: ios-${{ github.ref }}-${{ inputs.only }}-${{ inputs.device }}
   cancel-in-progress: true
 
 jobs:
@@ -28,9 +33,11 @@ jobs:
       # Signed to run locally: without a signature the app and its widgets have no shared folder.
       - name: Build
         working-directory: ios
+        env:
+          MODEL: ${{ inputs.device || 'iPhone 16 Pro' }}
         run: |
           set -o pipefail
-          DEVICE=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone 16 Pro \([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
+          DEVICE=$(xcrun simctl list devices available | grep -m1 -oE "$MODEL \([0-9A-F-]{36}\)" | grep -oE '[0-9A-F-]{36}')
           echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
           xcrun simctl boot "$DEVICE" &
           xcodebuild build-for-testing -project Opalia.xcodeproj -scheme Opalia -configuration Release -only-testing:OpaliaUITests \
