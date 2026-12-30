@@ -81,6 +81,58 @@ final class PourSessionTests: XCTestCase {
         XCTAssertEqual(session.look(texture: .glass).warp, pattern)
     }
 
+    /// `frames` kare boyunca desenin değişip değişmediği.
+    private func flows(_ frames: Int) -> Bool {
+        let before = session.field.warp
+        run(Double(frames) / 60)
+        return session.field.warp != before
+    }
+
+    private func swipe() {
+        session.beginStir()
+        for step in 0..<20 {
+            session.stir(at: SIMD2(Float(step) * 0.03 - 0.3, 0), by: SIMD2(0.03, 0))
+            run(1 / 60)
+        }
+    }
+
+    func testLiquidKeepsFlowingAfterTheFingerLiftsThenSettles() {
+        pour(.joy)
+        pour(.peace)
+        run(1)
+        swipe()
+        session.endStir()
+        XCTAssertTrue(session.isFlowing)
+        XCTAssertTrue(flows(6), "Hareket birden kesilmemeli")
+        run(1.2)
+        XCTAssertFalse(session.isFlowing)
+        XCTAssertFalse(flows(30))
+    }
+
+    func testLiquidSettlesUnderAStillFinger() {
+        pour(.joy)
+        pour(.peace)
+        run(1)
+        swipe()
+        XCTAssertTrue(flows(12), "Duran parmağın altında akış yumuşakça söner")
+        run(2)
+        session.endStir()
+        run(0.1)
+        XCTAssertFalse(session.isFlowing, "Duran parmak kalkınca sıvı yeniden fırlamaz")
+    }
+
+    func testSavedPatternDoesNotDriftAway() {
+        pour(.joy)
+        pour(.peace)
+        run(1)
+        swipe()
+        session.endStir()
+        let saved = session.look(texture: .glass)
+        session.seal()
+        run(1)
+        XCTAssertEqual(session.look(texture: .glass).warp, saved.warp)
+    }
+
     func testSealingClosesHistory() {
         pour(.joy, 0.3)
         session.seal()

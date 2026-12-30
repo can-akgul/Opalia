@@ -49,7 +49,24 @@ fragment float4 domeFragment(DomeVertex in [[stage_in]], constant DomeUniforms &
         float2 turned = float2(a * in.point.x - b * in.point.y, b * in.point.x + a * in.point.y);
         float2 uv = float2(turned.x, -turned.y) * .5 + .5, shine = float2(in.point.x, -in.point.y) * .5 + .5;
         float4 paint = atlas.sample(s, (in.cell + uv) / u.cells), gloss = atlas.sample(s, (u.glossCell + shine) / u.cells);
+        float pearl = u.pearl * (1. - in.selected), z = sqrt(1. - r * r);
+        if (pearl > 0.) {
+            // Cam inci: renk canlı kalır, ortası içten ışır, çeper kürenin kendi renginde derinleşir.
+            float3 own = paint.rgb / max(paint.a, 1e-3);
+            float grey = dot(own, float3(.30, .59, .11));
+            own = max(mix(float3(grey), own, 1. + .06 * pearl), 0.);
+            float3 deep = own * mix(float3(.22, .20, .26), float3(.80), own);
+            float lit = smoothstep(-.35, .95, dot(float3(in.point, z), normalize(float3(-.45, .55, .70))));
+            float through = smoothstep(.45, .85, r) * (1. - smoothstep(.88, 1., r)) * smoothstep(.2, 1., dot(in.point / max(r, 1e-3), float2(.54, -.84)));
+            own = mix(own, mix(deep, own, max(lit, through * .9)), pearl);
+            paint.a = mix(paint.a, max(paint.a, .93 * smoothstep(0., .35, paint.a)), pearl); // arkadaki kürenin rengi öne pek karışmaz
+            paint.rgb = min(own, 1.) * paint.a;
+        }
         c = gloss + paint * (1. - gloss.a);
+        // Üst solda küçük, yumuşak ışık; küreyle birlikte dönmez.
+        float2 spot = (in.point - float2(-.36, .46)) / float2(.24, .17);
+        c.rgb += (1. - c.rgb) * exp(-dot(spot, spot) * 1.6) * .50 * pearl;
+        c.rgb = min(c.rgb, float3(c.a));
         c.rgb *= 1. - .62 * (1. - (in.depth + 1.) / 2.);
     }
     if (in.selected > .5) {

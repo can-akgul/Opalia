@@ -11,11 +11,20 @@ struct QuadVertex {
 
 static inline float2 quadCorner(uint id) { return float2(id & 1 ? 1.0 : -1.0, id & 2 ? 1.0 : -1.0); }
 
-static inline float3 studio(float3 d) {
+/// Lambasız oda: yukarıdan inen soğuk ışık ve raftan dönen sıcaklık. İnce camlı küre yalnızca bunu yansıtır.
+static inline float3 room(float3 d) {
     using namespace metal;
     d = normalize(d);
     float3 c = mix(float3(.022, .026, .036), float3(.23, .255, .31), smoothstep(-.4, 1., d.y));
     c += float3(.42, .26, .12) * (1. - smoothstep(-1., -.25, d.y)) * .55;           // raftan dönen sıcak ışık
+    return c + float3(1., .84, .66) * pow(max(dot(d, normalize(float3(-.80, -.40, .35))), 0.), 18.) * .55; // küçük yan lamba
+}
+
+/// Oda ve lambaları: şişelerin, pirincin ve fanus camının keskin yansımaları.
+static inline float3 studio(float3 d) {
+    using namespace metal;
+    d = normalize(d);
+    float3 c = room(d);
     float3 key = normalize(float3(-.52, .60, .61)), right = normalize(cross(float3(0, 1, 0), key)), up = cross(key, right);
     float facing = dot(d, key);
     if (facing > 0.) {                                                              // büyük yumuşak pencere
@@ -30,8 +39,6 @@ static inline float3 studio(float3 d) {
         float2 q = float2(dot(d, side), d.y) / edge;
         c += float3(.80, .88, 1.) * (1. - smoothstep(.07, .17, abs(q.x))) * (1. - smoothstep(.45, .85, abs(q.y))) * 1.25;
     }
-    // Küçük yan lambalar: tek pencere yerine zengin yansıma
-    c += float3(1., .84, .66) * pow(max(dot(d, normalize(float3(-.80, -.40, .35))), 0.), 18.) * .55;
     c += float3(.86, .94, 1.) * pow(max(dot(d, normalize(float3(.42, .80, .42))), 0.), 160.) * 1.5;
     return c;
 }

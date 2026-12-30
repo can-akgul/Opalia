@@ -38,6 +38,11 @@
 - Mor gradyan kullanılmaz. Arayüz nötr koyu gri ve altın vurgudur; renk kürelerden ve şişelerden gelir.
 - Sıvılar düz boya değildir: aynı rengin gölgeli ve ışık almış tonları, ince sim. Parıltı ölçülü kalır.
 - Şişeler ve küre 3D görünür (ışık, kırılma, yansıma). Küre önceki boyutun %80'idir; boş küre berrak camdır.
+- Küre ışıklı iksirdir, opak misket değil (30 Aralık 2026; prototipte eski hali duruyor). Renkler keskin şeritlerle değil sulu boya gibi yumuşak geçer, kesiştikleri yerde ışık gibi toplanır; sıvı yarı saydamdır, içindeki toz tanecikleri seçilir. Desen ve oranlar değişmedi.
+- Kürede pencere yansıması yoktur: üst solda ince bir hilal, çeperde opal bir kenar. Pencere yansıması şişelerde, pirinçte ve fanusun kendi camında kalır.
+- Dolu küre, baskın üç duygunun rengiyle arkasına geniş ve yumuşak bir ışık yayar.
+- Fanustaki küçük küreler canlı renkli cam incilerdir: içten ışır, çeperi kendi renginde derinleşir, üstünde küçük yumuşak bir ışık durur. Solgun ve buğulu hali denendi, beğenilmedi (30 Aralık 2026).
+- Parmak durunca ya da kalkınca sıvı yarım saniye kadar süzülerek durur; kaydedince hemen durur.
 - Alttan açılan panel ekranın yarısına kadar çıkar (kısa ekranda %58), koyu renktir.
 - Ana ekran sade açılır: hafta şeridi ve ortada küre. Gün boşken raf görünmez; küreye ya da "Ekle"ye dokununca, takvimden bugüne basınca veya hatırlatma bildirimiyle gelince açılır. Vazgeçince sade ekrana dönülür. Not, doku, müzik ve fotoğraf küreye dokununca açılan panelde.
 - Panel önce salt okunur açılır: renkler, not, müzik, fotoğraf. Çöp kutusunun yanındaki kalem düzenlemeyi açar; kalem yalnızca bugünde görünür. Değişiklikler anında kaydedilir. (Prototipte eski hali duruyor.)

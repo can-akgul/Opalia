@@ -27,7 +27,7 @@ struct TodayView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            OrbGlow(color: model.mix.max { $0.ratio < $1.ratio }.map { Color($0.color) }, orb: layout.orb)
+            OrbGlow(mix: model.mix, orb: layout.orb)
             VStack(spacing: 0) {
                 header.opacity(hidesTop ? 0 : 1).accessibilityHidden(hidesTop)
                 WeekStrip(days: model.week, today: model.day, record: model.record(for:)) { router.open($0) } onTodayFrame: { todaySlot = $0 }
@@ -252,17 +252,30 @@ private struct Notice<Buttons: View>: View {
     }
 }
 
-/// Kürenin arkasındaki hafif ışık ve altındaki yansıma.
+/// Kürenin arkasına yayılan ortam ışığı ve altındaki yansıma. Dolu küre baskın üç duygunun rengiyle ışır.
 private struct OrbGlow: View {
-    let color: Color?
+    let mix: [ColorShare]
     let orb: StageLayout.Orb
 
+    /// Işıkların küre merkezine göre yönü; renkler arkada tek noktada toplanmaz.
+    private static let angles = [-2.4, 0.35, 1.75]
+
     var body: some View {
-        let tint = color ?? Color(HexColor(0x8A94A6))
+        let lights = Array(mix.sorted { $0.ratio > $1.ratio }.prefix(Self.angles.count))
+        let tint = lights.first.map { Color($0.color) } ?? Color(HexColor(0x8A94A6))
         GlobalPosition(orb.center) {
             ZStack {
-                Circle().fill(RadialGradient(colors: [tint.opacity(0.13), tint.opacity(0.04), .clear], center: .center, startRadius: 0, endRadius: orb.radius * 1.8))
-                    .frame(width: orb.radius * 3.6, height: orb.radius * 3.6)
+                if lights.isEmpty {
+                    halo(tint, strength: 0.13, reach: 1.8)
+                } else {
+                    ForEach(Array(lights.enumerated()), id: \.element.id) { index, share in
+                        let angle = Self.angles[index], shift = lights.count > 1 ? orb.radius * 0.42 : 0
+                        halo(Color(share.color), strength: 0.15 + 0.28 * share.ratio, reach: 2.1)
+                            .offset(x: cos(angle) * shift, y: sin(angle) * shift)
+                            .blendMode(.plusLighter)
+                            .transition(.opacity)
+                    }
+                }
                 Ellipse().fill(RadialGradient(colors: [tint.opacity(0.42), .clear], center: .center, startRadius: 0, endRadius: orb.radius * 0.65))
                     .frame(width: orb.radius * 1.3, height: orb.radius * 1.3)
                     .scaleEffect(y: 0.13)
@@ -270,7 +283,14 @@ private struct OrbGlow: View {
             }
         }
         .animation(.spring(duration: 0.5), value: orb)
+        .animation(.easeInOut(duration: 0.6), value: mix)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private func halo(_ color: Color, strength: Double, reach: CGFloat) -> some View {
+        let radius = orb.radius * reach
+        let stops = [Gradient.Stop(color: color.opacity(strength), location: 0), .init(color: color.opacity(strength * 0.38), location: 0.45), .init(color: color.opacity(0), location: 1)]
+        return Circle().fill(RadialGradient(stops: stops, center: .center, startRadius: 0, endRadius: radius)).frame(width: radius * 2, height: radius * 2)
     }
 }

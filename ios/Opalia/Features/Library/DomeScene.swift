@@ -144,7 +144,7 @@ final class DomeScene {
         let orbRadius = drawnRadius, layout = Self.geometry(in: size)
         let center = SIMD2(Double(layout.center.x), Double(layout.center.y)) + camera.offset * layout.radius
         var u = DomeUniforms(viewport: frame.viewport, center: SIMD2<Float>(center), glossCell: atlas.glossCell,
-                             scale: Float(layout.radius * camera.zoom), orbRadius: orbRadius, cells: Float(atlas.columns))
+                             scale: Float(layout.radius * camera.zoom), orbRadius: orbRadius, cells: Float(atlas.columns), pearl: 1)
         frame.resetViewport(encoder)
         drawConstellation(&u, encoder)
 

@@ -98,7 +98,7 @@ final class RecapMovie {
             instances[slot] = orb
         }
         var u = DomeUniforms(viewport: SIMD2(Float(Self.size.width), Float(Self.size.height)), center: SIMD2(Float(Self.dome.center.x), Float(Self.dome.center.y)),
-                             glossCell: atlas.glossCell, scale: Float(Self.dome.radius), orbRadius: physics.radius, cells: Float(atlas.columns))
+                             glossCell: atlas.glossCell, scale: Float(Self.dome.radius), orbRadius: physics.radius, cells: Float(atlas.columns), pearl: 1)
         engine.use(.dome, in: encoder)
         encoder.setVertexBuffer(buffer, offset: 0, index: 0)
         encoder.setVertexBytes(&u, length: MemoryLayout<DomeUniforms>.stride, index: 1)

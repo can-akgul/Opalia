@@ -36,7 +36,7 @@ final class PourScene {
 
     var isBusy: Bool { bottle != nil || flight != nil }
     /// Hareket varken ekranın en yüksek hızı istenir.
-    var isActive: Bool { isBusy || stream != nil || session.isStirring || !sparks.isEmpty }
+    var isActive: Bool { isBusy || stream != nil || session.isStirring || session.isFlowing || !sparks.isEmpty }
 
     /// Döküm sırasında şişe ağzının yüksekliği.
     private var mouthY: Double { center.y - radius - 30 }
