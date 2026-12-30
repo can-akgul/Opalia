@@ -61,6 +61,7 @@ typedef struct {
     float scale;
     float orbRadius;
     float cells;
+    float pearl;            // 1 fanustaki canlı cam inciler, 0 kürenin kendi hali
 } DomeUniforms;
 
 typedef struct {

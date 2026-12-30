@@ -15,10 +15,27 @@ public final class PourSession {
         let isFull: Bool
     }
 
-    private struct Drift {
-        var point: SIMD2<Float>
-        var delta: SIMD2<Float>
-        var life: Float
+    /// Parmağın sıvıya verdiği hız. Parmak durunca ya da kalkınca akış ağdalı biçimde sönerek sürer.
+    private struct Current {
+        static let damping: Float = 6, topSpeed: Float = 2.4, stillSpeed: Float = 0.03
+        /// Parmak bu kadar süre kıpırdamazsa durmuş sayılır.
+        static let patience = 0.05
+
+        var point = SIMD2<Float>()
+        var velocity = SIMD2<Float>()
+        var moved = SIMD2<Float>()
+        var idle = 0.0
+
+        var speed: Float { (velocity * velocity).sum().squareRoot() }
+
+        /// Son karede alınan yoldan hızı yumuşakça izler.
+        mutating func follow(_ dt: Double) {
+            guard moved != SIMD2() else { return idle += dt }
+            velocity += (moved / Float(dt) - velocity) * Float(1 - exp(-dt * 20))
+            if speed > Self.topSpeed { velocity *= Self.topSpeed / speed }
+            moved = SIMD2()
+            idle = 0
+        }
     }
 
     public let day: DayKey
@@ -34,7 +51,7 @@ public final class PourSession {
     private var isFull: Bool
     private var plumeIsFed = false
     private var history: [Step] = []
-    private var drifts: [Drift] = []
+    private var current: Current?
     private var pendingSolves = 60
 
     public init(day: DayKey, look: OrbLook? = nil) {
@@ -49,6 +66,8 @@ public final class PourSession {
     // MARK: Durum
 
     public var isEmpty: Bool { portions.isEmpty }
+    /// Parmak kalktıktan sonra sıvı hâlâ süzülüyor mu?
+    public var isFlowing: Bool { current != nil }
     public var canUndo: Bool { !history.isEmpty }
     public var total: Double { portions.reduce(0) { $0 + $1.amount } }
     public var ratios: [Double] {
@@ -102,13 +121,15 @@ public final class PourSession {
     public func beginStir() {
         mark()
         isStirring = true
-        drifts = []
+        current = nil
     }
 
     public func stir(at point: SIMD2<Float>, by delta: SIMD2<Float>) {
         field.push(at: point, by: delta)
-        drifts.append(Drift(point: point, delta: delta, life: 1))
-        if drifts.count > 5 { drifts.removeFirst() }
+        var next = current ?? Current()
+        next.point = point + delta
+        next.moved += delta
+        current = next
         pendingSolves = max(pendingSolves, 12)
     }
 
@@ -134,14 +155,15 @@ public final class PourSession {
         field.restore(step.field)
         isFull = step.isFull
         plume = nil
-        drifts = []
+        current = nil
         slosh = 0.6
         pendingSolves = 60
         return true
     }
 
-    /// Kayıttan sonra küre dolu görünür ve geri alma geçmişi kapanır.
+    /// Kayıttan sonra küre dolu görünür ve geri alma geçmişi kapanır. Akış da durur: görünen desen kaydedilendir.
     public func seal() {
+        current = nil
         isFull = true
         history = []
     }
@@ -187,16 +209,17 @@ public final class PourSession {
             }
         }
 
-        // Parmak kalkınca akış kısa süre kendi ataletiyle sürer.
-        if !isStirring, !drifts.isEmpty {
-            for i in drifts.indices {
-                let move = drifts[i].delta * (drifts[i].life * Float(dt) * 5)
-                field.push(at: drifts[i].point, by: move, radius: 0.42)
-                drifts[i].point += move
-                drifts[i].life -= Float(dt) * 2.4
+        if dt > 0, var flow = current {
+            flow.follow(dt)
+            if !isStirring || flow.idle > Current.patience {
+                let move = flow.velocity * Float(dt)
+                field.push(at: flow.point, by: move, radius: 0.42)
+                flow.point += move
+                flow.velocity *= exp(-Float(dt) * Current.damping)
+                pendingSolves = max(pendingSolves, 12)
             }
-            drifts.removeAll { $0.life <= 0.05 }
-            pendingSolves = max(pendingSolves, 12)
+            // Parmak camdayken duran akış yeniden başlayabilir; kalkınca biter.
+            current = !isStirring && flow.speed < Current.stillSpeed ? nil : flow
         }
 
         let total = total

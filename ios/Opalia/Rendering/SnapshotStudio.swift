@@ -138,7 +138,7 @@ extension SnapshotStudio {
             orb.cell = atlas.cell(index)
             return orb
         }
-        var u = DomeUniforms(viewport: SIMD2(Float(width), Float(height)), center: .zero, glossCell: atlas.glossCell, scale: 1, orbRadius: Float(radius) / lens, cells: Float(atlas.columns))
+        var u = DomeUniforms(viewport: SIMD2(Float(width), Float(height)), center: .zero, glossCell: atlas.glossCell, scale: 1, orbRadius: Float(radius) / lens, cells: Float(atlas.columns), pearl: 0)
         guard let buffer = RenderEngine.shared.device.makeBuffer(bytes: instances, length: MemoryLayout<DomeInstance>.stride * instances.count) else { return nil }
         return image(width: width, height: height, scale: scale) { encoder in
             RenderEngine.shared.use(.dome, in: encoder)
